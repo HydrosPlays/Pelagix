@@ -302,6 +302,25 @@
   font-variant-numeric: tabular-nums;
 }
 
+.living-stored {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.living-stored__label {
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+.living-stored__select {
+  width: auto;
+  min-width: 150px;
+  max-width: 220px;
+}
+
 .living-toolbar__search {
   flex: 1 1 180px;
   min-width: 150px;
@@ -633,6 +652,11 @@
   box-shadow:
     0 0 0 2px var(--living-tint),
     0 0 20px var(--living-tint-soft);
+}
+
+/* A slot "Stored in" does not match, in the box view: it keeps its place, faded. */
+.living-slot.is-dim .living-slot__art {
+  opacity: 0.28;
 }
 
 /* A caught slot under "Missing only": it keeps its place in the box, as a tick. */

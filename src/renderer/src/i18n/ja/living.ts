@@ -142,7 +142,15 @@ const messages: Translation<'living'> = {
   'drawer.regularOnly': {
     other: 'ここには通常色の記録が{count}件あります。色違いリビング図鑑では、色違いだけがこの枠を埋めます。'
   },
-  'drawer.inHome': 'Pokémon HOMEにいます'
+  'drawer.inHome': 'Pokémon HOMEにいます',
+
+  'toolbar.stored': '保管場所',
+  'toolbar.stored.anywhere': 'すべて',
+  'toolbar.stored.none': '未設定',
+  'toolbar.missingOnly.unavailable': '「保管場所」で絞り込んでいる間はオフです。未ゲットの枠には保管されたポケモンがいません。',
+  'find.bodyStored': '{name}はその場所に保管されていないため、「保管場所」を「すべて」に戻しました。',
+  'empty.stored.title': 'その場所に保管されたポケモンはいません',
+  'empty.stored.description': 'この表示には、その保管場所のゲット済みポケモンがいません。保管場所は記録の詳細で設定できます。'
 }
 
 export default messages

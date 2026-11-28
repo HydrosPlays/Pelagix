@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { EntryCard, FormCategoryTag, GenderIcon, ShinyMark, Sprite, SpriteStage, TypeBadges, typeColor } from '@renderer/components/pokemon'
 import type { CatchEntry } from '@shared/save-types'
+import { isInHome } from '@shared/storage-locations'
 import { Button, Chip, Drawer, Icon, IconButton, Switch } from '@renderer/components/ui'
 import type { Collection, LivingSlot } from '@renderer/domain/slots'
 import { rich, t, useT } from '@renderer/i18n'
@@ -181,7 +182,7 @@ export function SlotDrawer({ slot, index, collection, mode, onClose, onPrevious,
                   onHome ? (
                     <div key={entry.id} className="living-drawer__entry">
                       <EntryCard entry={entry} variant="card" showSpecies={false} onOpen={(e) => void editEntry(e.id)} menu={ENTRY_MENU} />
-                      <Switch reverse className="living-drawer__home" checked={entry.inHome === true} onChange={(on) => onHome(entry, on)} label={t('living.drawer.inHome')} />
+                      <Switch reverse className="living-drawer__home" checked={isInHome(entry)} onChange={(on) => onHome(entry, on)} label={t('living.drawer.inHome')} />
                     </div>
                   ) : (
                     <EntryCard key={entry.id} entry={entry} variant="card" showSpecies={false} onOpen={(e) => void editEntry(e.id)} menu={ENTRY_MENU} />

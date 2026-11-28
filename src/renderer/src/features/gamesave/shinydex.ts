@@ -235,7 +235,7 @@ export function entryFromRow(dex: Dex, row: ShinyDexRow, pokemon: readonly [numb
     pid: '',
     ivs: [],
     evs: [],
-    inHome: false,
+    storage: '',
     attempts: null,
     attemptUnit: null
   }

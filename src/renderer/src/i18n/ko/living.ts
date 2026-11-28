@@ -134,7 +134,15 @@ const messages: Translation<'living'> = {
   'drawer.regularOnly': {
     other: '여기에 일반 기록이 {count}개 있습니다. 색이 다른 리빙 도감에서는 색이 다른 포켓몬만 이 칸을 채웁니다.'
   },
-  'drawer.inHome': 'Pokémon HOME에 있음'
+  'drawer.inHome': 'Pokémon HOME에 있음',
+
+  'toolbar.stored': '보관 장소',
+  'toolbar.stored.anywhere': '전체',
+  'toolbar.stored.none': '설정 안 함',
+  'toolbar.missingOnly.unavailable': '“보관 장소”로 거르는 동안에는 꺼집니다. 빠진 칸에는 보관된 포켓몬이 없습니다.',
+  'find.bodyStored': '{name}은(는) 그곳에 보관되어 있지 않으므로 “보관 장소”를 “전체”로 되돌렸습니다.',
+  'empty.stored.title': '그곳에 보관된 포켓몬이 없습니다',
+  'empty.stored.description': '이 화면의 잡은 포켓몬 중 그 보관 장소에 있는 포켓몬이 없습니다. 보관 장소는 기록의 세부 정보에서 설정합니다.'
 }
 
 export default messages

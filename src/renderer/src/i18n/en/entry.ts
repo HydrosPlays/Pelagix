@@ -127,8 +127,11 @@ const messages = {
   'gmax.description': 'It has the Gigantamax Factor.',
   'alpha.label': 'Alpha',
   'alpha.description': 'A larger, red-eyed Alpha Pokémon.',
-  'home.label': 'In Pokémon HOME',
-  'home.description': 'You have sent this Pokémon to Pokémon HOME.',
+  'storage.label': 'Storage location',
+  'storage.hint': 'Where this Pokémon is kept now.',
+  'storage.noMatch': 'No place matches',
+  // Under the option for the game chosen under Game.
+  'storage.ownGame': 'The game you got it in',
 
   // The counter of a shiny hunt, shown with the Shiny switch on: a number and what it counts.
   'attempts.label': 'Hunt counter',

@@ -103,8 +103,10 @@ const messages: Translation<'entry'> = {
   'gmax.description': 'Es hat den Gigadynamax-Faktor.',
   'alpha.label': 'Elite',
   'alpha.description': 'Ein größeres Elite-Pokémon mit roten Augen.',
-  'home.label': 'In Pokémon HOME',
-  'home.description': 'Du hast dieses Pokémon an Pokémon HOME gesendet.',
+  'storage.label': 'Aufbewahrungsort',
+  'storage.hint': 'Wo dieses Pokémon jetzt ist.',
+  'storage.noMatch': 'Kein passender Ort',
+  'storage.ownGame': 'Das Spiel, in dem du es erhalten hast',
 
   'attempts.label': 'Hunt-Zähler',
   'attempts.unitLabel': 'Gezählt wurden',

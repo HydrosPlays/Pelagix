@@ -82,6 +82,15 @@ export function originGames(pokemon: Pick<GameSavePokemon, 'version' | 'encounte
   return narrowed.length > 0 ? narrowed : wide
 }
 
+/**
+ * Where the Pokémon of a save are kept: the save's own game, when the reader's game is exactly one
+ * game of the app; "" (not set) for a pair, a game the app does not have, or no game at all.
+ */
+export function saveStorage(contents: Pick<GameSaveContents, 'save'>): string {
+  const games = gamesOfVersion(contents.save?.version)
+  return games.length === 1 ? games[0]!.id : ''
+}
+
 /** "Pokémon Red", "Pokémon Red / Green / Blue", or what PKHeX calls the save when the app has no such game. */
 export function saveGameName(contents: Pick<GameSaveContents, 'save'>): string {
   const games = gamesOfVersion(contents.save.version)
@@ -117,8 +126,9 @@ function place(location: { name: string } | null | undefined, gameId: string): s
  * - A Pokémon that has since evolved is recorded like the editor's "evolved from" source: kind
  *   "evolved", `origin` the species it was obtained as, and the original way as the method.
  * - Whatever the reader could not tell (no ball, no met level, no date ...) is left out.
+ * - `storage` is where it is kept now (see `saveStorage`); "" leaves that not set.
  */
-export function entryFromPokemon(dex: Dex, pokemon: GameSavePokemon, gameId: string, today: string): EntryInput {
+export function entryFromPokemon(dex: Dex, pokemon: GameSavePokemon, gameId: string, today: string, storage = ''): EntryInput {
   const met = pokemon.encounter
   const first: EntryKind = met ? met.kind : 'other'
   const evolved = met !== null && met.species !== pokemon.species
@@ -151,7 +161,7 @@ export function entryFromPokemon(dex: Dex, pokemon: GameSavePokemon, gameId: str
     pid: typeof pokemon.pid === 'string' ? pokemon.pid : '',
     ivs: Array.isArray(pokemon.ivs) ? pokemon.ivs : [],
     evs: Array.isArray(pokemon.evs) ? pokemon.evs : [],
-    inHome: false,
+    storage,
     attempts: null,
     attemptUnit: null
   }
@@ -248,6 +258,8 @@ export function buildPreview(dex: Dex, contents: GameSaveContents, existing: rea
   const collection = collectionFor(dex, existing, rules)
   const claimed = new Set<string>()
   const asked = new Set<GameDef>()
+  // New entries are stored in the game of the save they were read from; earlier entries are never moved.
+  const storage = saveStorage(contents)
   const counts = { new: 0, imported: 0, egg: 0, unsupported: 0, fills: 0, completes: 0 }
   const list: readonly unknown[] = Array.isArray(contents?.pokemon) ? contents.pokemon : []
 
@@ -272,7 +284,7 @@ export function buildPreview(dex: Dex, contents: GameSaveContents, existing: rea
         if (!game) return cannot(name, options.game ? t('gamesave.reason.wrongGame') : t('gamesave.reason.askGame'))
       }
 
-      const entry = entryFromPokemon(dex, pokemon, game.id, options.today)
+      const entry = entryFromPokemon(dex, pokemon, game.id, options.today, storage)
       const slotKey = slotKeyFor(entry, dex, rules) ?? undefined
       const earlier = known.get(pokemon.fingerprint)
       if (earlier) {

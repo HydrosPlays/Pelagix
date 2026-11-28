@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { DEFAULT_RULES, DEFAULT_SETTINGS, SAVE_VERSION, type CatchEntry, type SaveFile } from '@shared/save-types'
 import {
   checkEntry, createApiBackend, createMemoryBackend, createStorageBackend, exportFileName, parseSave, parseSaveReport, sanitizeEntry, sanitizeRules,
-  sanitizeSettings, SAVE_STORAGE_KEY
+  sanitizeSettings, SAVE_STORAGE_KEY, toStoredSave
 } from './storage'
 
 const NOW = '2026-10-09T12:00:00.000Z'
@@ -316,10 +316,11 @@ describe('parseSave: entries', () => {
     }
   })
 
-  it('keeps the Pokémon HOME flag only when it is true, after the fingerprint', () => {
+  it('reads the Pokémon HOME flag of 0.9.0 as stored in HOME, after the fingerprint, and only when it is true', () => {
     const kept = parseEntries([{ ...minimalEntry, fingerprint: '44:1:2', inHome: true }])
-    expect(kept.save.entries[0]?.inHome).toBe(true)
-    expect(Object.keys(kept.save.entries[0]!).slice(-4)).toEqual(['fingerprint', 'inHome', 'createdAt', 'updatedAt'])
+    expect(kept.save.entries[0]?.storage).toBe('home')
+    expect(kept.save.entries[0]).not.toHaveProperty('inHome')
+    expect(Object.keys(kept.save.entries[0]!).slice(-4)).toEqual(['fingerprint', 'storage', 'createdAt', 'updatedAt'])
     expect(kept.repaired).toBe(0)
     const off = parseEntries([{ ...minimalEntry, inHome: false }])
     expect(off.save.entries[0]).toEqual(minimalEntry)
@@ -329,6 +330,69 @@ describe('parseSave: entries', () => {
       expect(report.save.entries[0]).toEqual(minimalEntry)
       expect(report.repaired).toBe(1)
     }
+  })
+
+  it('brings every HOME mark of a save written by 0.9.0 over as stored in HOME, without calling it a repair', () => {
+    const old = {
+      version: 1,
+      entries: [
+        { ...minimalEntry, id: 'a', inHome: true },
+        { ...minimalEntry, id: 'b' },
+        { ...fullEntry, id: 'c', inHome: true }
+      ],
+      settings: { rules: DEFAULT_RULES, theme: 'dark', reduceMotion: false, trainerName: '', language: 'en' },
+      achievements: {},
+      createdAt: T1,
+      updatedAt: T2
+    }
+    const report = parseSaveReport(old, NOW)
+    expect(report.save.entries.map((e) => e.storage)).toEqual(['home', undefined, 'home'])
+    expect(report.save.entries.some((e) => 'inHome' in e)).toBe(false)
+    expect(report).toMatchObject({ dropped: 0, repaired: 0 })
+    expect(report.warnings).toEqual([])
+  })
+
+  it('keeps a valid storage location, drops an unknown one, and lets it win over the old flag', () => {
+    for (const storage of ['crystal', 'home', 'bank', 'boxrubysapphire', 'go']) expect(parseEntries([{ ...minimalEntry, storage }]).save.entries[0]?.storage).toBe(storage)
+    for (const bad of ['pokebank', 'Bank', '', 7, {}, ['home']]) {
+      const report = parseEntries([{ ...minimalEntry, storage: bad }])
+      expect(report.save.entries[0]).toEqual(minimalEntry)
+      expect(report.repaired).toBe(1)
+    }
+    // Both written and disagreeing (only by hand): the location wins, and the flag goes with it.
+    const both = parseEntries([{ ...minimalEntry, storage: 'bank', inHome: true }]).save.entries[0]!
+    expect(both.storage).toBe('bank')
+    expect(both).not.toHaveProperty('inHome')
+    // An unknown location with the old flag: the flag still says HOME.
+    expect(parseEntries([{ ...minimalEntry, storage: 'future-place', inHome: true }]).save.entries[0]?.storage).toBe('home')
+  })
+
+  it('writes the HOME flag for older versions exactly when the entry is stored in HOME', () => {
+    const save: SaveFile = { ...validSave, entries: [{ ...minimalEntry, id: 'h', storage: 'home' }, { ...minimalEntry, id: 'b', storage: 'bank' }, { ...minimalEntry, id: 'c', storage: 'crystal' }, minimalEntry] }
+    const stored = toStoredSave(save)
+    expect(stored.entries.map((e) => (e as { inHome?: unknown }).inHome)).toEqual([true, undefined, undefined, undefined])
+    expect(stored.entries.map((e) => e.storage)).toEqual(['home', 'bank', 'crystal', undefined])
+    expect(Object.keys(stored.entries[0]!).slice(-4)).toEqual(['storage', 'inHome', 'createdAt', 'updatedAt'])
+    expect(save.entries[0]).not.toHaveProperty('inHome')
+    // Nothing stored in HOME: the save goes out as it is.
+    const none = { ...validSave, entries: [minimalEntry] }
+    expect(toStoredSave(none)).toBe(none)
+    // Read back, by this version, everything is where it was.
+    const again = parseSave(JSON.parse(JSON.stringify(stored)), NOW)
+    expect(again.entries.map((e) => e.storage)).toEqual(['home', 'bank', 'crystal', undefined])
+  })
+
+  it('writes the HOME flag through every backend', async () => {
+    const save: SaveFile = { ...validSave, entries: [{ ...minimalEntry, storage: 'home' }] }
+    const memory = createMemoryBackend()
+    await memory.write(save)
+    expect((memory.current() as SaveFile).entries[0]).toMatchObject({ storage: 'home', inHome: true })
+    const items = new Map<string, string>()
+    await createStorageBackend({ getItem: (k) => items.get(k) ?? null, setItem: (k, v) => void items.set(k, v) }).write(save)
+    expect(JSON.parse(items.get(SAVE_STORAGE_KEY)!).entries[0]).toMatchObject({ storage: 'home', inHome: true })
+    const writeSave = vi.fn((_save: SaveFile) => Promise.resolve())
+    await createApiBackend({ loadSave: () => Promise.resolve(null), writeSave }).write(save)
+    expect(writeSave.mock.calls[0]![0].entries[0]).toMatchObject({ storage: 'home', inHome: true })
   })
 
   it('repairs entry timestamps from the save', () => {

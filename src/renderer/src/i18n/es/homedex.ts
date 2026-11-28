@@ -50,7 +50,10 @@ const messages: Translation<'homedex'> = {
   'empty.filter.pending.description': 'No queda nada por enviar.',
   'empty.filter.missing.title': 'No falta nada',
   'empty.filter.missing.description': 'Todos los huecos están ocupados.',
-  'empty.filter.action': 'Mostrar todos los huecos'
+  'empty.filter.action': 'Mostrar todos los huecos',
+
+  'slot.marked': '{name} marcado como en HOME',
+  'slot.unmarked': '{name} ya no está marcado como en HOME'
 }
 
 export default messages

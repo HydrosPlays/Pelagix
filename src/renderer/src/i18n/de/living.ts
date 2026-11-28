@@ -151,7 +151,15 @@ const messages: Translation<'living'> = {
     one: 'Du hast hier {count} normalen Eintrag. Im Schillernden Living Dex füllt nur ein schillernder diesen Platz.',
     other: 'Du hast hier {count} normale Einträge. Im Schillernden Living Dex füllt nur ein schillernder diesen Platz.'
   },
-  'drawer.inHome': 'In Pokémon HOME'
+  'drawer.inHome': 'In Pokémon HOME',
+
+  'toolbar.stored': 'Aufbewahrt in',
+  'toolbar.stored.anywhere': 'Überall',
+  'toolbar.stored.none': 'Nicht angegeben',
+  'toolbar.missingOnly.unavailable': 'Aus, solange „Aufbewahrt in“ filtert: Ein fehlender Platz enthält kein Pokémon, das aufbewahrt sein könnte.',
+  'find.bodyStored': '{name} ist nicht dort aufbewahrt, daher wurde „Aufbewahrt in“ auf „Überall“ zurückgesetzt.',
+  'empty.stored.title': 'Dort ist nichts aufbewahrt',
+  'empty.stored.description': 'Kein gefangenes Pokémon in dieser Ansicht hat diesen Aufbewahrungsort. Du legst ihn in den Details eines Eintrags fest.'
 }
 
 export default messages

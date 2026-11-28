@@ -103,8 +103,10 @@ const messages: Translation<'entry'> = {
   'gmax.description': 'Puede gigamaxizar.',
   'alpha.label': 'Alfa',
   'alpha.description': 'Un Pokémon alfa, más grande y de ojos rojos.',
-  'home.label': 'En Pokémon HOME',
-  'home.description': 'Has enviado este Pokémon a Pokémon HOME.',
+  'storage.label': 'Lugar de almacenamiento',
+  'storage.hint': 'Dónde está ahora este Pokémon.',
+  'storage.noMatch': 'Ningún lugar coincide',
+  'storage.ownGame': 'El juego en el que lo conseguiste',
 
   'attempts.label': 'Contador de la caza',
   'attempts.unitLabel': 'Qué contaste',

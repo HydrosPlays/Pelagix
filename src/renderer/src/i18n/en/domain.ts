@@ -72,7 +72,12 @@ const messages = {
   'home.status.missingShiny': 'No shiny yet',
   'home.filter.home': 'In HOME',
   'home.filter.pending': 'Not sent yet',
-  'home.filter.missing': 'Not caught'
+  'home.filter.missing': 'Not caught',
+
+  // Where an entry is kept now (CatchEntry.storage). Pokémon Bank is the 3DS service: use its official name in each language.
+  'storage.bank': 'Pokémon Bank',
+  // One line on an entry card. {place} is "Pokémon HOME", "Pokémon Bank" or a short game name ("Crystal").
+  'storage.storedIn': 'Stored in {place}'
 } satisfies Messages
 
 export default messages

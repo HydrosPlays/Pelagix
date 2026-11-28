@@ -1,13 +1,21 @@
-import { useState, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react'
-import { Chip, Combobox, SegmentedControl, Tooltip, cx, type SelectOption } from '@renderer/components/ui'
+import { useMemo, useState, type KeyboardEvent, type MouseEvent, type ReactNode, type Ref } from 'react'
+import { GAME_BY_ID } from '@shared/games'
+import { BANK_STORAGE } from '@shared/storage-locations'
+import { GameIcon } from '@renderer/components/pokemon'
+import { Chip, Combobox, Icon, SegmentedControl, Select, Tooltip, cx, type SelectOption } from '@renderer/components/ui'
 import { OTHER_SECTION, pokedexShortName, type DexSection } from '@renderer/domain/gamedex'
 import { generationName } from '@renderer/domain/generation'
+import { storageName } from '@renderer/domain/storage'
 import { useT } from '@renderer/i18n'
 import { formatCount, ratio } from '@renderer/lib/format'
 import type { DexOrder } from '@renderer/domain/debut'
 import { FloatingTip, useHoverTarget } from './HoverTip'
 import { boxIndexAt, boxName, boxRange, romanNumeral, type BoxModel, type LivingMode, type LivingStats, type LivingView } from './model'
 import { OrderControl } from './OrderControl'
+import { STORED_NONE, type StoredFilter } from './stored'
+
+/** The "Anywhere" choice of "Stored in": no filter (no storage id is this). */
+const STORED_ANY = 'any'
 
 export interface LivingToolbarProps {
   mode: LivingMode
@@ -19,6 +27,11 @@ export interface LivingToolbarProps {
   orderUnavailable: boolean
   missingOnly: boolean
   onMissingOnly: (on: boolean) => void
+  /** "Stored in": the place asked for, or null for Anywhere. While set, "Missing only" is off and cannot be used. */
+  stored: StoredFilter | null
+  /** The places after Anywhere, in order (`storedChoices`). */
+  storedChoices: readonly StoredFilter[]
+  onStored: (filter: StoredFilter | null) => void
   stats: LivingStats
   boxes: readonly BoxModel[]
   /** First and last slot index on screen (-1 before the grid has reported). */
@@ -55,7 +68,7 @@ function rove(event: KeyboardEvent<HTMLElement>, selector: string): HTMLElement 
  * The bar that stays on screen while the boxes scroll: view and order switches, "Missing only", jump to a
  * generation, find a Pokémon, and the box index (one cell per box, filled as far as the box is).
  */
-export function LivingToolbar({ mode, view, onView, order, onOrder, orderUnavailable, missingOnly, onMissingOnly, stats, boxes, visible, currentGen, searchOptions, found, onFind, onJumpGen, onJumpBox, sections, onJumpSection, ref }: LivingToolbarProps) {
+export function LivingToolbar({ mode, view, onView, order, onOrder, orderUnavailable, missingOnly, onMissingOnly, stored, storedChoices, onStored, stats, boxes, visible, currentGen, searchOptions, found, onFind, onJumpGen, onJumpBox, sections, onJumpSection, ref }: LivingToolbarProps) {
   const t = useT()
   const tip = useHoverTarget('[data-cell]', 220)
   const [genStop, setGenStop] = useState<number | null>(null)
@@ -67,6 +80,19 @@ export function LivingToolbar({ mode, view, onView, order, onOrder, orderUnavail
   // Each strip is one tab stop: the item last focused, else the one for what is on screen.
   const genTab = gens.some((g) => g.gen === genStop) ? genStop : gens.some((g) => g.gen === currentGen) ? currentGen : (gens[0]?.gen ?? -1)
   const cellTab = cellStop !== null && cellStop < boxes.length ? cellStop : Math.max(0, firstBox)
+
+  const storedOptions = useMemo<SelectOption<string>[]>(
+    () => [
+      { value: STORED_ANY, label: t('living.toolbar.stored.anywhere') },
+      ...storedChoices.map((id): SelectOption<string> => {
+        if (id === STORED_NONE) return { value: id, label: t('living.toolbar.stored.none') }
+        const game = GAME_BY_ID.get(id)
+        const icon = game ? <GameIcon game={game} size={20} tooltip={false} alt="" /> : id === BANK_STORAGE ? <Icon name="database" size={16} /> : undefined
+        return { value: id, label: storageName(id) ?? id, ...(icon && { icon }) }
+      })
+    ],
+    [storedChoices, t]
+  )
 
   const tipBox = tip.target ? boxes[Number(tip.target.dataset.cell)] : undefined
   const tipFilled = tipBox ? (stats.boxFilled[tipBox.index] ?? 0) : 0
@@ -110,10 +136,26 @@ export function LivingToolbar({ mode, view, onView, order, onOrder, orderUnavail
           ]}
         />
         <OrderControl value={order} onChange={onOrder} unavailable={orderUnavailable} />
-        <Chip icon="filter" tone={mode === 'shiny' ? 'gold' : 'accent'} selected={missingOnly} onClick={() => onMissingOnly(!missingOnly)}>
-          {t('living.toolbar.missingOnly')}
-          <span className="living-toolbar__missing"> {formatCount(missing)}</span>
-        </Chip>
+        <Tooltip content={t('living.toolbar.missingOnly.unavailable')} disabled={stored === null} placement="bottom">
+          <Chip icon="filter" tone={mode === 'shiny' ? 'gold' : 'accent'} selected={missingOnly} disabled={stored !== null} onClick={() => onMissingOnly(!missingOnly)}>
+            {t('living.toolbar.missingOnly')}
+            <span className="living-toolbar__missing"> {formatCount(missing)}</span>
+          </Chip>
+        </Tooltip>
+        <div className="living-stored">
+          <span className="living-stored__label" aria-hidden="true">
+            {t('living.toolbar.stored')}
+          </span>
+          <Select<string>
+            size="sm"
+            wrapperClassName="living-stored__select"
+            ariaLabel={t('living.toolbar.stored')}
+            icon="box"
+            options={storedOptions}
+            value={stored ?? STORED_ANY}
+            onChange={(value) => onStored(value === STORED_ANY ? null : value)}
+          />
+        </div>
 
         {sections.length > 0 && (
           <nav className="gdex-tabs" aria-label={t('living.toolbar.jumpDex')}>

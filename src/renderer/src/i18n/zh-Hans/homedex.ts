@@ -50,7 +50,10 @@ const messages: Translation<'homedex'> = {
   'empty.filter.pending.description': '没有待传送的了。',
   'empty.filter.missing.title': '什么都不缺',
   'empty.filter.missing.description': '每一格都已填满。',
-  'empty.filter.action': '显示所有格子'
+  'empty.filter.action': '显示所有格子',
+
+  'slot.marked': '{name}已标记为在 HOME',
+  'slot.unmarked': '{name}不再标记为在 HOME'
 }
 
 export default messages

@@ -45,6 +45,8 @@ export interface LivingGridProps {
   stats: LivingStats
   /** Under "Missing only" in the box view a caught slot keeps its place as a quiet tick. */
   quietFilled: boolean
+  /** Under "Stored in" in the box view: the slots the filter matches; the others keep their place, dimmed. */
+  matching?: ReadonlySet<string> | null
   /** The divider of each generation counts what is missing instead of what is caught. */
   countMissing: boolean
   scroller: HTMLElement | null
@@ -81,6 +83,8 @@ interface SlotCellProps {
   tabbable: boolean
   found: boolean
   quiet: boolean
+  /** Kept in its box for its place only: "Stored in" does not match it. */
+  dim?: boolean
   /** Print the dex number under the render (list view). */
   caption: boolean
   resolution: number
@@ -90,12 +94,12 @@ interface SlotCellProps {
   pressed?: boolean
 }
 
-const SlotCell = memo(function SlotCell({ slot, index, shiny, filled, count, ball, sparkle, status, tabbable, found, quiet, caption, resolution, home, pressed }: SlotCellProps) {
+const SlotCell = memo(function SlotCell({ slot, index, shiny, filled, count, ball, sparkle, status, tabbable, found, quiet, dim, caption, resolution, home, pressed }: SlotCellProps) {
   const marker = slotMarker(slot)
   return (
     <button
       type="button"
-      className={cx('living-slot', filled ? 'is-filled' : 'is-missing', shiny && 'is-shiny', found && 'is-found', quiet && 'is-quiet', caption && 'has-caption', home === 'home' && 'is-in-home')}
+      className={cx('living-slot', filled ? 'is-filled' : 'is-missing', shiny && 'is-shiny', found && 'is-found', quiet && 'is-quiet', dim && 'is-dim', caption && 'has-caption', home === 'home' && 'is-in-home')}
       data-slot={index}
       data-key={slot.key}
       tabIndex={tabbable ? 0 : -1}
@@ -138,7 +142,7 @@ interface SlotBinding {
   home?: LivingGridHome
 }
 
-function renderSlot(slot: LivingSlot, index: number, bind: SlotBinding, extra: { quietFilled: boolean; caption: boolean }) {
+function renderSlot(slot: LivingSlot, index: number, bind: SlotBinding, extra: { quietFilled: boolean; matching?: ReadonlySet<string> | null; caption: boolean }) {
   const info = slotInfo(bind.collection, slot.key, bind.mode)
   const home = bind.home ? (bind.home.dex.states.get(slot.key) ?? 'missing') : undefined
   return (
@@ -157,6 +161,7 @@ function renderSlot(slot: LivingSlot, index: number, bind: SlotBinding, extra: {
       tabbable={index === bind.tabStop}
       found={index === bind.found}
       quiet={extra.quietFilled && info.filled}
+      dim={extra.matching ? !extra.matching.has(slot.key) : false}
       caption={extra.caption}
       resolution={bind.resolution}
     />
@@ -169,9 +174,10 @@ interface BoxPanelProps extends SlotBinding {
   box: BoxModel
   filled: number
   quietFilled: boolean
+  matching?: ReadonlySet<string> | null
 }
 
-const BoxPanel = memo(function BoxPanel({ box, filled, quietFilled, ...bind }: BoxPanelProps) {
+const BoxPanel = memo(function BoxPanel({ box, filled, quietFilled, matching, ...bind }: BoxPanelProps) {
   const t = useT()
   const titleId = useId()
   const size = box.slots.length
@@ -209,7 +215,7 @@ const BoxPanel = memo(function BoxPanel({ box, filled, quietFilled, ...bind }: B
           <span style={{ transform: `scaleX(${ratio(filled, size)})` }} />
         </span>
       </header>
-      <div className="living-box__grid">{box.slots.map((slot, k) => renderSlot(slot, box.start + k, bind, { quietFilled, caption: false }))}</div>
+      <div className="living-box__grid">{box.slots.map((slot, k) => renderSlot(slot, box.start + k, bind, { quietFilled, matching, caption: false }))}</div>
     </section>
   )
 })
@@ -276,7 +282,7 @@ function rowSpan(row: LivingRow | undefined): [number, number] | null {
  * or a generation divider in the list view. One tab stop for the whole grid; the arrow keys walk
  * the slots the way they sit on screen, Enter or a click opens one.
  */
-export function LivingGrid({ collection, mode, layout, cell, columns, stats, quietFilled, countMissing, scroller, inset, focusIndex, foundIndex, onFocusIndex, onOpen, onVisible, home, ref }: LivingGridProps) {
+export function LivingGrid({ collection, mode, layout, cell, columns, stats, quietFilled, matching, countMissing, scroller, inset, focusIndex, foundIndex, onFocusIndex, onOpen, onVisible, home, ref }: LivingGridProps) {
   const listRef = useRef<HTMLDivElement>(null)
   const hintId = useId()
   const pendingFocus = useRef<number | null>(null)
@@ -414,6 +420,7 @@ export function LivingGrid({ collection, mode, layout, cell, columns, stats, qui
                     box={box}
                     filled={stats.boxFilled[box.index] ?? 0}
                     quietFilled={quietFilled}
+                    matching={matching}
                     collection={collection}
                     mode={mode}
                     tabStop={inBox(focusIndex)}

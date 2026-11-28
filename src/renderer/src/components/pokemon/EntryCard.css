@@ -352,6 +352,27 @@
   font-size: var(--fs-sm);
 }
 
+/* Where it is kept now: one line under the place it was caught. */
+.pk-entry__stored {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.pk-entry__stored .pk-entry__where-icon {
+  margin-top: 0;
+}
+
+.pk-entry__stored-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .pk-entry__extras {
   display: flex;
   flex-wrap: wrap;

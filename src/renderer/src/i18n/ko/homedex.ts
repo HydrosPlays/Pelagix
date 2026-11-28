@@ -47,7 +47,10 @@ const messages: Translation<'homedex'> = {
   'empty.filter.pending.description': '더 보낼 포켓몬이 없습니다.',
   'empty.filter.missing.title': '빠진 포켓몬이 없습니다',
   'empty.filter.missing.description': '모든 칸을 채웠습니다.',
-  'empty.filter.action': '모든 칸 표시'
+  'empty.filter.action': '모든 칸 표시',
+
+  'slot.marked': '{name}: HOME에 있음으로 표시함',
+  'slot.unmarked': '{name}: HOME 표시를 지움'
 }
 
 export default messages

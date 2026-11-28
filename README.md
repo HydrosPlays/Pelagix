@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <sub>Windows 10 and 11 · version 0.9.0 · GPL-3.0 · an unofficial fan project</sub>
+  <sub>Windows 10 and 11 · version 0.10.0 · GPL-3.0 · an unofficial fan project</sub>
 </p>
 
 > The screenshots on this page come from version 0.1.0 running a generated demo collection
@@ -207,6 +207,7 @@ An entry records:
 | Shiny, Gigantamax, Alpha | Gigantamax is offered in Sword and Shield for forms that have it; Alpha in Legends: Arceus and Legends: Z-A. |
 | Hunt counter | For a shiny, from 0.8.0: how many it took, counted in encounters, eggs, resets or attempts. Optional. The unit is suggested from the method (eggs for a hatched Pokémon or the Masuda Method, resets for a reset method) and can be changed. It shows on the entry as a line such as "1,234 encounters". |
 | Nickname, Original Trainer, notes | The Original Trainer starts as your trainer name. |
+| Storage location | From 0.10.0: where the Pokémon is kept now, in any game (Pokémon HOME and Box Ruby & Sapphire included) or in Pokémon Bank. Starts as **Not set**, with the entry's own game offered first. It shows on the entry as a line such as "Stored in Pokémon Bank". |
 
 - When what you entered matches a known source, the editor says so and shows that source's level
   range. A source with a fixed ball or gender sets it for you.
@@ -220,6 +221,8 @@ An entry records:
 - A header with your completion: percentage, caught and total slots, shinies, how many are still
   to go, completed boxes and species.
 - **Missing only** narrows the view to what you still need.
+- **Stored in**, from 0.10.0, shows only the slots filled by a Pokémon kept in one place: Pokémon
+  HOME, Pokémon Bank, a game, or with no storage location set. Missing only is off while it is used.
 - **Order**, from 0.9.0: **National Dex** (the default) or **Debut generation**. Debut
   generation puts every form in the generation that introduced it, then by National Dex number,
   for an "origin dex": Meowth stays in Generation I, Alolan Meowth moves to Generation VII just
@@ -248,11 +251,14 @@ and boxes of 30 as the Living Dex, and follows the same rules and the same Shiny
 
 - Every slot is in one of three states: **in HOME**, **not sent yet** (caught, but not marked) or
   **not caught**. The chips above the boxes filter by state, so *Not sent yet* is your to-do list.
-- Click a caught Pokémon to mark it as in HOME, and again to take the mark off. If several of
+- Click a caught Pokémon to mark it as in HOME, and again to take the mark off; either can be
+  undone straight afterwards. If several of
   your entries fill the slot, a list opens and you choose which one went to HOME.
 - **Mark box** marks every caught Pokémon of a box at once, and can be undone straight afterwards.
-- The mark belongs to the entry: the entry editor has an **In Pokémon HOME** switch, and marked
-  entries carry a small HOME icon on their card and in the Journal.
+- The mark belongs to the entry. From 0.10.0 it is the entry's **Storage location** set to
+  Pokémon HOME: marking a Pokémon moves it to HOME from wherever it was stored (Pokémon Bank, a
+  game), and Undo puts the old location back. Entries in HOME carry a small HOME icon on their
+  card and in the Journal. Marks made before 0.10.0 carry over as Pokémon HOME.
 
 Pelagix does not connect to Pokémon HOME. The marks are yours to set.
 
@@ -382,7 +388,8 @@ the first catch.
   imported, an egg (skipped) or not importable, and only the ones you tick are added. The save
   file is only read, never changed, and the import can be undone straight afterwards. Imported
   entries also get their ability, PID, IVs and EVs where the game has them, and importing a save again
-  adds those to entries imported before 0.4.0. **Import from ShinyDex** does the same for a
+  adds those to entries imported before 0.4.0. From 0.10.0 a newly imported Pokémon also gets
+  the save's game as its storage location; entries imported earlier keep theirs. **Import from ShinyDex** does the same for a
   [ShinyDex](https://shinydex.com) history: choose the exported `.json`, or a saved copy of your
   History page, and its shinies are offered in the same preview with game, method and date (and
   the ball, from the saved page). Settings and achievements in the file are ignored.
@@ -658,7 +665,7 @@ npm install
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Starts the app in Electron with hot reload. The first run downloads the Electron binary. |
-| `npm test` | Runs the unit tests (1,878 tests in 57 files). |
+| `npm test` | Runs the unit tests (1,907 tests in 60 files). |
 | `npm run dist` | Builds the save reader, type-checks, builds, and packages the installer, the portable executable and the updater's files into `dist/`. Needs the .NET 10 SDK and the `PKHeX/` tree. Nothing is uploaded. |
 
 The datasets and the game icons are part of the repository, so nothing else has to be generated

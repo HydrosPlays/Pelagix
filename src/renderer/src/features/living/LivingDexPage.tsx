@@ -20,10 +20,11 @@ import { LivingHero } from './LivingHero'
 import { LivingToolbar } from './LivingToolbar'
 import {
   BOX_SIZE, boxIndexAt, boxMetrics, boxName, buildBoxes, computeStats, filledIn, generationSpans, layoutBoxes, layoutList, listMetrics, neighbour, rulesKey, slotGenerations, slotIndexByKey, slotInfo,
-  type LivingLayout, type LivingMode, type LivingView
+  type BoxModel, type LivingLayout, type LivingMode, type LivingView
 } from './model'
 import { orderOf, useLivingPrefs } from './prefs'
 import { SlotDrawer } from './SlotDrawer'
+import { storedChoices, storedSlots, type StoredFilter } from './stored'
 import { useElementHeight, useElementWidth, useStuckFlag } from './windowing'
 import './LivingDexPage.css'
 
@@ -50,14 +51,18 @@ export default function LivingDexPage() {
   const { game } = gameView
   const gameName = game === null ? undefined : gameShortName(game)
   const bold = { b: (text: ReactNode) => <b>{text}</b> }
-  const entryCount = useEntries().length
+  const entries = useEntries()
+  const entryCount = entries.length
   const scroller = useScrollParent()
   const shinyView = useUiStore((s) => s.dexView.shinyView)
   const setDexView = useUiStore((s) => s.setDexView)
   const lastCapture = useUiStore((s) => s.lastCapture)
   const mode: LivingMode = shinyView ? 'shiny' : 'normal'
   const [prefs, setPrefs] = useLivingPrefs()
-  const { view, missingOnly } = prefs
+  const { view } = prefs
+  // "Stored in" and "Missing only" never go together: a missing slot holds nothing that is stored anywhere.
+  const stored = prefs.stored ?? null
+  const missingOnly = prefs.missingOnly && stored === null
   const order = orderOf(prefs)
   // Outside a game view the slots may run by debut generation; a game keeps its own Pokédex order.
   const collection = orderedCollection(dex, gameView.collection, order, game !== null)
@@ -84,12 +89,19 @@ export default function LivingDexPage() {
   const gens = slotGenerations(dex, slots)
   const stats = useMemo(() => computeStats(dex, slots, filled), [dex, slots, filled])
   const complete = stats.slots > 0 && stats.filled === stats.slots
+  const choices = useMemo(() => storedChoices(entries, stored ?? undefined), [entries, stored])
+  // Under "Stored in": the slots holding a Pokémon kept there. The boxes view keeps the boxes that have one, the list only those slots.
+  const matching = useMemo(() => (stored === null ? null : storedSlots(collection, mode, stored)), [collection, mode, stored])
 
   const layout = useMemo<LivingLayout>(() => {
     if (width <= 0) return NO_LAYOUT
-    if (view === 'boxes') return layoutBoxes(slots, boxMetrics(width), missingOnly ? (box) => (stats.boxFilled[box.index] ?? 0) < box.slots.length : undefined)
-    return layoutList(slots, generationSpans(dex, slots), listMetrics(width), missingOnly ? (index) => !filled.has(slots[index]?.key ?? '') : undefined)
-  }, [width, view, missingOnly, slots, dex, stats, filled])
+    if (view === 'boxes') {
+      const showBox = matching ? (box: BoxModel) => box.slots.some((slot) => matching.has(slot.key)) : missingOnly ? (box: BoxModel) => (stats.boxFilled[box.index] ?? 0) < box.slots.length : undefined
+      return layoutBoxes(slots, boxMetrics(width), showBox)
+    }
+    const showSlot = matching ? (index: number) => matching.has(slots[index]?.key ?? '') : missingOnly ? (index: number) => !filled.has(slots[index]?.key ?? '') : undefined
+    return layoutList(slots, generationSpans(dex, slots), listMetrics(width), showSlot)
+  }, [width, view, missingOnly, matching, slots, dex, stats, filled])
   const metrics = view === 'boxes' ? boxMetrics(width) : listMetrics(width)
   const columns = 'perRow' in metrics ? metrics.perRow : metrics.cols
 
@@ -282,7 +294,7 @@ export default function LivingDexPage() {
   // Switching the view or the filter re-flows everything: once scrolled into the boxes, stay with the slot that led the screen.
   // The slot is remembered by key: a change of order moves it to another index.
   const keepPlace = useRef<string | null>(null)
-  const relayout = (patch: { view?: LivingView; missingOnly?: boolean; order?: DexOrder }): void => {
+  const relayout = (patch: { view?: LivingView; missingOnly?: boolean; order?: DexOrder; stored?: StoredFilter | undefined }): void => {
     if (toolbarRef.current?.hasAttribute('data-stuck') && visible[0] >= 0) keepPlace.current = slots[visible[0]]?.key ?? null
     setPrefs(patch)
   }
@@ -320,7 +332,10 @@ export default function LivingDexPage() {
     if (key === null || index === undefined) return
     if (shown(index)) return revealSlot(index)
     reveal.current = index
-    if (missingOnly) {
+    if (stored !== null) {
+      setPrefs({ stored: undefined })
+      toast({ kind: 'info', icon: 'eye', title: t('living.find.title'), ...(slots[index] && { body: t('living.find.bodyStored', { name: slots[index].label }) }) })
+    } else if (missingOnly) {
       setPrefs({ missingOnly: false })
       toast({ kind: 'info', icon: 'eye', title: t('living.find.title'), body: slots[index] ? t('living.find.body', { name: slots[index].label }) : t('living.find.bodyUnnamed') })
     }
@@ -406,6 +421,7 @@ export default function LivingDexPage() {
   // The generation tabs follow what is in the middle of the screen, not the row just leaving at the top.
   const currentGen = visible[0] >= 0 ? (gens[Math.floor((visible[0] + Math.max(visible[0], visible[1])) / 2)] ?? 0) : (stats.gens[0]?.gen ?? 0)
   const nothingMissing = missingOnly && layout.order.length === 0 && ready
+  const nothingStored = matching !== null && layout.order.length === 0 && ready
   const firstMissing = slots.findIndex((slot) => !filled.has(slot.key))
 
   if (!hasSlots) {
@@ -487,6 +503,9 @@ export default function LivingDexPage() {
         orderUnavailable={game !== null}
         missingOnly={missingOnly}
         onMissingOnly={(on) => relayout({ missingOnly: on })}
+        stored={stored}
+        storedChoices={choices}
+        onStored={(filter) => relayout(filter === null ? { stored: undefined } : { stored: filter, missingOnly: false })}
         stats={stats}
         boxes={boxes}
         visible={visible}
@@ -513,6 +532,18 @@ export default function LivingDexPage() {
               </Button>
             }
           />
+        ) : nothingStored ? (
+          <EmptyState
+            icon="box"
+            tone="neutral"
+            title={t('living.empty.stored.title')}
+            description={t('living.empty.stored.description')}
+            action={
+              <Button variant="subtle" icon="eye" onClick={() => setPrefs({ stored: undefined })}>
+                {t('living.empty.showEverySlot')}
+              </Button>
+            }
+          />
         ) : nothingMissing ? (
           <EmptyState
             tone="gold"
@@ -535,6 +566,7 @@ export default function LivingDexPage() {
             columns={columns}
             stats={stats}
             quietFilled={missingOnly && view === 'boxes'}
+            matching={view === 'boxes' ? matching : null}
             countMissing={missingOnly}
             scroller={scroller}
             inset={toolbarHeight}

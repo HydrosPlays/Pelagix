@@ -50,8 +50,8 @@ export interface Draft {
   /** Six boxes in the order of `STAT_IDS`; null is an empty box. */
   ivs: StatBoxes
   evs: StatBoxes
-  /** The Pokémon has been sent to Pokémon HOME. */
-  inHome: boolean
+  /** Where it is kept now (`CatchEntry.storage`), or "" for not set. */
+  storage: string
   /** The counter of a shiny hunt as typed, or null. Kept while Shiny is off; it is only saved with Shiny on. */
   attempts: number | null
   /** What the counter counts once the user (or the saved entry) has said so; null follows `defaultAttemptUnit`. */
@@ -165,7 +165,7 @@ export function draftFromPreset(dex: Dex, preset: EntryPreset, defaults: DraftDe
     pid: '',
     ivs: NO_STATS,
     evs: NO_STATS,
-    inHome: false,
+    storage: '',
     attempts: null,
     attemptUnit: null
   }
@@ -198,7 +198,7 @@ export function draftFromEntry(entry: CatchEntry): Draft {
     pid: entry.pid ?? '',
     ivs: entry.ivs ?? NO_STATS,
     evs: entry.evs ?? NO_STATS,
-    inHome: entry.inHome === true,
+    storage: entry.storage ?? '',
     attempts: entry.shiny && entry.attempts !== undefined ? entry.attempts : null,
     // A saved unit is somebody's choice already: a change of method does not replace it.
     attemptUnit: entry.shiny && entry.attempts !== undefined ? (entry.attemptUnit ?? 'encounters') : null
@@ -229,7 +229,7 @@ export function draftForAnotherGame(dex: Dex, draft: Draft, defaults: DraftDefau
     pid: '',
     ivs: NO_STATS,
     evs: NO_STATS,
-    inHome: false,
+    storage: '',
     attempts: null,
     attemptUnit: null
   })
@@ -346,7 +346,7 @@ export function draftToPatch(draft: Draft): EntryPatch & Pick<EntryInput, 'speci
     evs: parseSpread(draft.evs, MAX_EV) ?? undefined,
     attempts,
     attemptUnit: attempts !== undefined ? draftAttemptUnit(draft) : undefined,
-    inHome: draft.inHome ? true : undefined
+    storage: text(draft.storage)
   }
 }
 

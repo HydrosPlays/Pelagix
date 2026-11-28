@@ -61,7 +61,11 @@ const messages = {
   'empty.filter.pending.description': 'There is nothing left to send.',
   'empty.filter.missing.title': 'Nothing is missing',
   'empty.filter.missing.description': 'Every slot is filled.',
-  'empty.filter.action': 'Show every slot'
+  'empty.filter.action': 'Show every slot',
+
+  // A click on one caught Pokémon, or its switch in the drawer; {name} is the Pokémon. The toast offers box.undo.
+  'slot.marked': '{name} marked as in HOME',
+  'slot.unmarked': '{name} no longer marked as in HOME'
 } satisfies Messages
 
 export default messages

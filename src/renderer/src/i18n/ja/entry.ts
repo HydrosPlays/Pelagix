@@ -103,8 +103,10 @@ const messages: Translation<'entry'> = {
   'gmax.description': 'キョダイマックスできる個体です。',
   'alpha.label': 'オヤブン',
   'alpha.description': '体が大きく、目が赤いオヤブンポケモンです。',
-  'home.label': 'Pokémon HOMEにいる',
-  'home.description': 'このポケモンをPokémon HOMEに送りました。',
+  'storage.label': '保管場所',
+  'storage.hint': 'このポケモンが今いる場所です。',
+  'storage.noMatch': '一致する場所がありません',
+  'storage.ownGame': '入手したゲーム',
 
   'attempts.label': '試行回数',
   'attempts.unitLabel': '数えたもの',

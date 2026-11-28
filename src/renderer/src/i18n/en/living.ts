@@ -185,7 +185,16 @@ const messages = {
     one: 'You have {count} regular entry here. Only a shiny one fills this slot in the Shiny Living Dex.',
     other: 'You have {count} regular entries here. Only a shiny one fills this slot in the Shiny Living Dex.'
   },
-  'drawer.inHome': 'In Pokémon HOME'
+  'drawer.inHome': 'In Pokémon HOME',
+
+  // The "Stored in" filter of the toolbar: where the Pokémon that fill a slot are kept now.
+  'toolbar.stored': 'Stored in',
+  'toolbar.stored.anywhere': 'Anywhere',
+  'toolbar.stored.none': 'Not set',
+  'toolbar.missingOnly.unavailable': 'Off while “Stored in” is filtering: a missing slot holds no Pokémon to be stored.',
+  'find.bodyStored': '{name} is not stored there, so “Stored in” was set back to Anywhere.',
+  'empty.stored.title': 'Nothing stored there',
+  'empty.stored.description': 'No caught Pokémon in this view has that storage location. You set it in the details of an entry.'
 } satisfies Messages
 
 export default messages

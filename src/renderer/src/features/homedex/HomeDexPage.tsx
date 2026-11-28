@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import type { CatchEntry } from '@shared/save-types'
 import { HomeMark, ShinyMark } from '@renderer/components/pokemon'
 import { Button, Chip, EmptyState, HudBrackets, NumberTicker, ProgressRing, SegmentedControl, cx, useScrollParent } from '@renderer/components/ui'
-import { boxMarkTargets, computeHomeDex, filterCount, HOME_FILTERS, slotPress, type HomeFilter, type HomeTotals } from '@renderer/domain/home'
+import { boxMarkTargets, computeHomeDex, filterCount, HOME_FILTERS, homeChanges, slotPress, type HomeFilter, type HomeTotals, type StorageChange } from '@renderer/domain/home'
+import { describeEntry } from '@renderer/domain/entries'
 import { orderedCollection } from '@renderer/domain/debut'
 import { useGameView } from '@renderer/domain/gamedex'
 import { slotTarget, type LivingSlot } from '@renderer/domain/slots'
@@ -26,10 +27,11 @@ import './HomeDexPage.css'
 
 const NO_LAYOUT: LivingLayout = layoutList([], [], listMetrics(0))
 
-/** Switches the flag of entries in one save commit. Returns how many changed; failures become an error toast. */
-function setInHome(ids: readonly string[], on: boolean): number {
+/** Puts entries where `changes` say in one save commit. Returns how many changed; failures become an error toast. */
+function applyStorage(changes: readonly StorageChange[]): number {
+  if (changes.length === 0) return 0
   try {
-    return useSaveStore.getState().patchEntries(ids.map((id) => ({ id, patch: { inHome: on ? true : undefined } })))
+    return useSaveStore.getState().patchEntries(changes.map(({ id, storage }) => ({ id, patch: { storage } })))
   } catch (err) {
     toast({ kind: 'error', title: t('homedex.saveFailed'), body: errorMessage(err) })
     return 0
@@ -179,6 +181,26 @@ export default function HomeDexPage() {
     gridRef.current?.focusSlot(plan.to, false)
   }, [layout])
 
+  // One Pokémon marked or unmarked: a toast offers Undo, which puts it back where it was kept (Pokémon Bank, a game, or nowhere).
+  // Only the latest such toast stays up, so clicking through a box does not pile them up.
+  const lastToast = useRef<string | null>(null)
+  const markEntry = useCallback(
+    (entry: CatchEntry, on: boolean) => {
+      const { apply, undo } = homeChanges([entry], on)
+      if (applyStorage(apply) === 0) return
+      if (lastToast.current !== null) useUiStore.getState().dismiss(lastToast.current)
+      const name = describeEntry(dex, entry).name
+      lastToast.current = toast({
+        kind: 'success',
+        icon: 'check',
+        title: t(on ? 'homedex.slot.marked' : 'homedex.slot.unmarked', { name }),
+        durationMs: 10000,
+        action: { label: t('homedex.box.undo'), onSelect: () => void applyStorage(undo) }
+      })
+    },
+    [dex]
+  )
+
   const openSlot = useCallback((index: number) => {
     const now = live.current
     const slot = now.collection.slots[index]
@@ -190,15 +212,16 @@ export default function HomeDexPage() {
       const next = neighbour(now.layout.order, index, 1)
       handOver.current = { from: index, to: next >= 0 ? next : neighbour(now.layout.order, index, -1) }
     }
-    setInHome([press.entry.id], press.on)
-  }, [])
+    markEntry(press.entry, press.on)
+  }, [markEntry])
 
   const markBox = useCallback((boxIndex: number) => {
     const now = live.current
     const box = now.boxes[boxIndex]
     if (!box) return
-    const ids = boxMarkTargets(now.collection, box.slots, now.shiny).map((entry) => entry.id)
-    const marked = ids.length > 0 ? setInHome(ids, true) : 0
+    // Undo puts every one of them back where it was kept, Pokémon Bank or a game included.
+    const { apply, undo } = homeChanges(boxMarkTargets(now.collection, box.slots, now.shiny), true)
+    const marked = applyStorage(apply)
     if (marked === 0) return
     // The button leaves with the last unmarked slot: keep the keyboard in the box.
     requestAnimationFrame(() => {
@@ -213,7 +236,7 @@ export default function HomeDexPage() {
       action: {
         label: t('homedex.box.undo'),
         onSelect: () => {
-          const undone = setInHome(ids, false)
+          const undone = applyStorage(undo)
           if (undone > 0) toast({ kind: 'info', icon: 'undo', title: t('homedex.box.unmarked', { box: boxName(box) }), body: t('homedex.box.unmarked.body', { count: undone }) })
         }
       }
@@ -258,7 +281,7 @@ export default function HomeDexPage() {
     useUiStore.getState().openCreate({ ...slotTarget(slot), ...(shiny && { shiny: true }), ...(game !== null && { game }) })
   }
 
-  const onHome = useCallback((entry: CatchEntry, on: boolean) => void setInHome([entry.id], on), [])
+  const onHome = useCallback((entry: CatchEntry, on: boolean) => markEntry(entry, on), [markEntry])
 
   // The entry editor closed: its own focus restore points at the drawer that is gone, so take focus back.
   const wasEditing = useRef(editorOpen)

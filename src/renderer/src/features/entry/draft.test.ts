@@ -178,6 +178,18 @@ describe('to and from the save', () => {
     const mewtwo = draftForAnotherGame(dex, blank({ species: ID.mewtwo, gender: 'n', game: 'red' }), DEFAULTS)
     expect(mewtwo.gender).toBe('n')
   })
+
+  it('carries the storage location: not set for a new catch and for the next game, kept through an edit, cleared in a patch', () => {
+    expect(blank().storage).toBe('')
+    expect(draftToInput(blank({ game: 'red' }))).not.toHaveProperty('storage')
+    const banked = makeEntry(ID.pikachu, 0, { game: 'crystal', storage: 'bank' })
+    const draft = draftFromEntry(banked)
+    expect(draft.storage).toBe('bank')
+    expect(draftToInput(draft).storage).toBe('bank')
+    expect(draftForAnotherGame(dex, draft, DEFAULTS).storage).toBe('')
+    const patch = draftToPatch({ ...draft, storage: '' })
+    expect('storage' in patch && patch.storage === undefined).toBe(true)
+  })
 })
 
 describe('validateDraft', () => {

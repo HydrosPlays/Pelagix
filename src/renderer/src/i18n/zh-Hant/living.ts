@@ -142,7 +142,15 @@ const messages: Translation<'living'> = {
   'drawer.regularOnly': {
     other: '你在這裡有 {count} 筆一般記錄。在異色 Living Dex 中，只有異色才能填滿這一格。'
   },
-  'drawer.inHome': '已在 Pokémon HOME'
+  'drawer.inHome': '已在 Pokémon HOME',
+
+  'toolbar.stored': '存放位置',
+  'toolbar.stored.anywhere': '全部',
+  'toolbar.stored.none': '未設定',
+  'toolbar.missingOnly.unavailable': '依「存放位置」篩選時會關閉：缺少的格子裡沒有存放的寶可夢。',
+  'find.bodyStored': '{name}不在該位置，因此已將「存放位置」恢復為「全部」。',
+  'empty.stored.title': '該位置沒有寶可夢',
+  'empty.stored.description': '此檢視中沒有已捕獲的寶可夢存放在該位置。存放位置可在記錄的詳細資料中設定。'
 }
 
 export default messages

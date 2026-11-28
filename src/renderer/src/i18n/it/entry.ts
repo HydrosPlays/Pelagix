@@ -103,8 +103,10 @@ const messages: Translation<'entry'> = {
   'gmax.description': 'Possiede il Fattore Gigamax.',
   'alpha.label': 'Alfa',
   'alpha.description': 'Un Pokémon alfa, più grande e con gli occhi rossi.',
-  'home.label': 'In Pokémon HOME',
-  'home.description': 'Hai inviato questo Pokémon a Pokémon HOME.',
+  'storage.label': 'Luogo di conservazione',
+  'storage.hint': 'Dove si trova ora questo Pokémon.',
+  'storage.noMatch': 'Nessun luogo trovato',
+  'storage.ownGame': 'Il gioco in cui l’hai ottenuto',
 
   'attempts.label': 'Contatore della caccia',
   'attempts.unitLabel': 'Cosa hai contato',

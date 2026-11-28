@@ -157,10 +157,10 @@ describe('the slots of a game', () => {
 
 describe('the collection of a game', () => {
   const entries = [
-    makeEntry(ID.bulbasaur, 0, { game: 'sword', inHome: true }),
+    makeEntry(ID.bulbasaur, 0, { game: 'sword', storage: 'home' }),
     makeEntry(ID.bulbasaur, 0, { game: 'scarlet' }),
     makeEntry(ID.ivysaur, 0, { game: 'sword' }),
-    makeEntry(ID.venusaur, 0, { game: 'scarlet', inHome: true }),
+    makeEntry(ID.venusaur, 0, { game: 'scarlet', storage: 'home' }),
     makeEntry(ID.pikachu, 0, { game: 'sword', shiny: true }),
     makeEntry(ID.pikachu, 0, { game: 'sword' }),
     makeEntry(ID.sprigatito, 0, { game: 'scarlet' })

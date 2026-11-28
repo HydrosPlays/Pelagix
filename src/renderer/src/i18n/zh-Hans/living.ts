@@ -124,7 +124,15 @@ const messages: Translation<'living'> = {
   'drawer.empty': '此格中没有记录。捕获到了？<b>记录这只宝可梦</b>，它就会直接落入这一格。',
   'drawer.emptyIdle': '这里还没有记录。捕获到了？<b>记录这只宝可梦</b>，它就会直接落入这一格。',
   'drawer.regularOnly': { other: '这里有 {count} 条普通记录。在异色 Living Dex 中，只有异色才能填入此格。' },
-  'drawer.inHome': '已在 Pokémon HOME 中'
+  'drawer.inHome': '已在 Pokémon HOME 中',
+
+  'toolbar.stored': '存放位置',
+  'toolbar.stored.anywhere': '全部',
+  'toolbar.stored.none': '未设置',
+  'toolbar.missingOnly.unavailable': '按“存放位置”筛选时会关闭：未捕获的格子里没有存放的宝可梦。',
+  'find.bodyStored': '{name}不在该位置，因此已将“存放位置”恢复为“全部”。',
+  'empty.stored.title': '该位置没有宝可梦',
+  'empty.stored.description': '此视图中没有已捕获的宝可梦存放在该位置。存放位置可在记录的详细信息中设置。'
 }
 
 export default messages

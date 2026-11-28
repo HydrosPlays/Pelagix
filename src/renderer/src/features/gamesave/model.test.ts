@@ -3,7 +3,7 @@ import type { GameSaveContents, GameSaveEncounter, GameSavePokemon, PkhexVersion
 import { DEFAULT_RULES } from '@shared/save-types'
 import { checkEntry } from '@renderer/lib/storage'
 import { fixtureDex as dex, ID, makeEntry } from '@renderer/lib/test-fixture'
-import { buildPreview, countChosen, entriesToComplete, entriesToImport, entryFromPokemon, failureText, gamesOfVersion, originGames, saveGameName, missingValues, selectAllNew, selectFilling } from './model'
+import { buildPreview, countChosen, entriesToComplete, entriesToImport, entryFromPokemon, failureText, gamesOfVersion, originGames, saveGameName, saveStorage, missingValues, selectAllNew, selectFilling } from './model'
 
 const TODAY = '2026-06-01'
 const NOW = '2026-06-01T10:00:00.000Z'
@@ -185,6 +185,27 @@ describe('entriesToImport', () => {
     const first = entriesToImport(p.rows, selectAllNew(p.rows), [], NOW, () => 'a')
     expect(first).toHaveLength(2)
     expect(entriesToImport(p.rows, selectAllNew(p.rows), first, NOW, () => 'b')).toEqual([])
+  })
+
+  it('stores new entries in the game of the save they were read from, when that is exactly one game', () => {
+    expect(saveStorage(save([], 'SW'))).toBe('sword')
+    expect(saveStorage(save([], 'C'))).toBe('crystal')
+    for (const pair of ['GS', 'RBY', 'SV', 'NOPE']) expect(saveStorage(save([], pair))).toBe('')
+    const fromShield = entriesToImport(preview([mon(ID.pikachu, { version: v('SW') })], [], undefined, 'SH').rows, new Set([0]), [], NOW, () => 'a')
+    // The game it comes from and the game it is kept in are two things.
+    expect(fromShield.map((e) => [e.game, e.storage])).toEqual([['sword', 'shield']])
+    const fromPair = entriesToImport(preview([mon(ID.pikachu)], [], undefined, 'SV').rows, new Set([0]), [], NOW, () => 'b')
+    expect(fromPair[0]).not.toHaveProperty('storage')
+  })
+
+  it('never moves an entry that is already there', () => {
+    const traded = mon(ID.pikachu, { pid: '0000ABCD' })
+    const { pid: _pid, ...earlier } = entriesToImport(preview([traded]).rows, new Set([0]), [], NOW, () => 'a')[0]!
+    const banked = { ...earlier, storage: 'bank' }
+    const again = buildPreview(dex, save([traded], 'SH'), [banked], DEFAULT_RULES, { today: TODAY })
+    expect(again.rows[0]?.status).toBe('imported')
+    expect(entriesToImport(again.rows, selectAllNew(again.rows), [banked], NOW, () => 'b')).toEqual([])
+    expect(entriesToComplete(again.rows, [banked])).toEqual([{ id: 'a', patch: { pid: '0000ABCD' } }])
   })
 
   it('shows the same Pokémon as already imported when it turns up in another save', () => {

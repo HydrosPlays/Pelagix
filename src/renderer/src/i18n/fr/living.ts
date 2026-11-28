@@ -124,7 +124,15 @@ const messages: Translation<'living'> = {
   'drawer.empty': 'Aucune entrée dans cet emplacement. Vous en avez capturé un ? <b>Enregistrez ce Pokémon</b> et il prendra place ici.',
   'drawer.emptyIdle': 'Rien d’enregistré ici pour l’instant. Vous en avez capturé un ? <b>Enregistrez ce Pokémon</b> et il prendra place ici.',
   'drawer.regularOnly': { one: 'Vous avez {count} entrée normale ici. Seule une entrée chromatique remplit cet emplacement dans le Living Dex chromatique.', many: 'Vous avez {count} entrées normales ici. Seule une entrée chromatique remplit cet emplacement dans le Living Dex chromatique.', other: 'Vous avez {count} entrées normales ici. Seule une entrée chromatique remplit cet emplacement dans le Living Dex chromatique.' },
-  'drawer.inHome': 'Dans Pokémon HOME'
+  'drawer.inHome': 'Dans Pokémon HOME',
+
+  'toolbar.stored': 'Stocké dans',
+  'toolbar.stored.anywhere': 'N’importe où',
+  'toolbar.stored.none': 'Non défini',
+  'toolbar.missingOnly.unavailable': 'Désactivé tant que « Stocké dans » filtre : un emplacement manquant ne contient aucun Pokémon à stocker.',
+  'find.bodyStored': '{name} n’est pas stocké là : « Stocké dans » est revenu à « N’importe où ».',
+  'empty.stored.title': 'Rien n’est stocké là',
+  'empty.stored.description': 'Aucun Pokémon capturé de cette vue n’a ce lieu de stockage. Il se choisit dans les détails d’une entrée.'
 }
 
 export default messages

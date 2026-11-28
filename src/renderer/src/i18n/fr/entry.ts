@@ -103,8 +103,10 @@ const messages: Translation<'entry'> = {
   'gmax.description': 'Il possède le Facteur Gigamax.',
   'alpha.label': 'Baron',
   'alpha.description': 'Un Pokémon Baron, plus grand et aux yeux rouges.',
-  'home.label': 'Dans Pokémon HOME',
-  'home.description': 'Vous avez envoyé ce Pokémon dans Pokémon HOME.',
+  'storage.label': 'Lieu de stockage',
+  'storage.hint': 'L’endroit où se trouve ce Pokémon maintenant.',
+  'storage.noMatch': 'Aucun lieu ne correspond',
+  'storage.ownGame': 'Le jeu où vous l’avez obtenu',
 
   'attempts.label': 'Compteur de shasse',
   'attempts.unitLabel': 'Unité comptée',

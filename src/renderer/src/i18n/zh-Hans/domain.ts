@@ -63,7 +63,10 @@ const messages: Translation<'domain'> = {
   'home.status.missingShiny': '尚无异色',
   'home.filter.home': '已在 HOME',
   'home.filter.pending': '尚未传送',
-  'home.filter.missing': '未捕获'
+  'home.filter.missing': '未捕获',
+
+  'storage.bank': '宝可梦虚拟银行',
+  'storage.storedIn': '存放位置：{place}'
 }
 
 export default messages

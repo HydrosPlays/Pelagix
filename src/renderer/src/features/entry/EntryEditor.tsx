@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'wouter'
-import { GAME_BY_ID, GAMES } from '@shared/games'
+import { GAME_BY_ID, GAMES, type GameDef } from '@shared/games'
 import { ATTEMPT_UNITS, MAX_ATTEMPTS, MAX_EV, MAX_IV, type AttemptUnit, type CatchEntry, type EntryGender, type EntryKind } from '@shared/save-types'
+import { BANK_STORAGE, HOME_STORAGE } from '@shared/storage-locations'
 import { GameIcon, GenderIcon, ShinyMark, Sprite } from '@renderer/components/pokemon'
 import { Button, Checkbox, Combobox, cx, DateField, Dialog, Icon, Kbd, NumberField, SegmentedControl, Select, Switch, TextArea, TextField, type SelectOption } from '@renderer/components/ui'
 import { describeEntry } from '@renderer/domain/entries'
+import { storageName } from '@renderer/domain/storage'
 import { sourcesByGame } from '@renderer/domain/encounters'
 import { generationName } from '@renderer/domain/generation'
 import { gameState, isBattleOnly, type GameState } from '@renderer/features/species/sources'
 import { useSpeciesDetailRetry } from '@renderer/features/species/hooks'
-import { rich, useT } from '@renderer/i18n'
+import { rich, t as translate, useT } from '@renderer/i18n'
 import { formFullName, formLabel, gameName, gameShortName, locationName, speciesName, variantName } from '@renderer/i18n/terms'
 import { shake } from '@renderer/lib/anim'
 import type { Dex } from '@renderer/lib/data'
@@ -73,6 +75,18 @@ type FocusField = 'species' | 'game' | 'method' | 'ball' | 'nickname'
 
 const UNSET = 'unset'
 const NO_ORIGIN = 'none'
+/** The "Not set" choice of Storage location (no game has this id). */
+const NO_STORAGE = 'none'
+
+/** A game as the game fields offer it: its short name ("Scarlet"), also found by its full and English names, with its icon. */
+function gameChoice(g: GameDef): SelectOption<string> {
+  return { value: g.id, label: gameShortName(g.id), keywords: `${gameName(g.id)} ${g.name}`, icon: <GameIcon game={g} size={22} tooltip={false} alt="" /> }
+}
+
+/** The heading a game is listed under in the game fields: its generation, or "Other" for GO and HOME. */
+function generationGroup(g: GameDef): string {
+  return g.generation >= 1 && g.generation <= 9 ? generationName(g.generation) : translate('entry.game.groupOther')
+}
 const KINDS_WITHOUT_PLACE: ReadonlySet<EntryKind> = new Set(['evolved', 'bred', 'transfer', 'other'])
 
 function firstFocus(draft: Draft, speciesKnown: boolean): FocusField {
@@ -396,11 +410,11 @@ export function EntryEditor({ dex, request, open }: EntryEditorProps) {
     for (const g of GAMES) {
       const s = form ? gameState(dex, form, g.id) : null
       // Short names ("Scarlet") so typing ranks by how players say them; the full title still matches, and so do the English names.
-      const option: SelectOption<string> = { value: g.id, label: gameShortName(g.id), keywords: `${gameName(g.id)} ${g.name}`, icon: <GameIcon game={g} size={22} tooltip={false} alt="" /> }
+      const option = gameChoice(g)
       if (s === 'obtainable' || s === 'event') {
         here.push({ ...option, group: t('entry.game.groupHere'), description: s === 'event' ? <span className="ee-opt ee-opt--event">{t('entry.game.eventOnly')}</span> : <span className="ee-opt ee-opt--ok">{t('entry.game.obtainable')}</span> })
       } else {
-        rest.push({ ...option, group: g.generation >= 1 && g.generation <= 9 ? generationName(g.generation) : t('entry.game.groupOther'), description: s === 'transfer' ? t('entry.game.transferOnly') : undefined })
+        rest.push({ ...option, group: generationGroup(g), description: s === 'transfer' ? t('entry.game.transferOnly') : undefined })
       }
     }
     const all = [...here, ...rest]
@@ -409,6 +423,20 @@ export function EntryEditor({ dex, request, open }: EntryEditorProps) {
     return all
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dex, form, draft.game])
+
+  // Not set; the game it was obtained in; Pokémon HOME and Pokémon Bank; then every other game as the Game field lists them by generation.
+  const storageOptions = useMemo<SelectOption<string>[]>(() => {
+    const own = draft.game !== '' ? GAME_BY_ID.get(draft.game) : undefined
+    const ownNote = t('entry.storage.ownGame')
+    const home = GAME_BY_ID.get(HOME_STORAGE)
+    const top: SelectOption<string>[] = [{ value: NO_STORAGE, label: t('entry.notSet') }]
+    if (own && own.id !== HOME_STORAGE) top.push({ ...gameChoice(own), description: ownNote })
+    if (home) top.push({ ...gameChoice(home), label: storageName(HOME_STORAGE) ?? home.name, ...(own?.id === HOME_STORAGE && { description: ownNote }) })
+    top.push({ value: BANK_STORAGE, label: storageName(BANK_STORAGE) ?? 'Pokémon Bank', keywords: 'Pokémon Bank', icon: <Icon name="database" size={18} /> })
+    const rest = GAMES.filter((g) => g.id !== own?.id && g.id !== HOME_STORAGE).map((g) => ({ ...gameChoice(g), group: generationGroup(g) }))
+    return [...top, ...rest]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft.game])
 
   const kindOptions = useMemo<SelectOption<EntryKind>[]>(() => ENTRY_KINDS.map((k) => ({ value: k, label: kindLabel(k) })), [])
 
@@ -750,9 +778,20 @@ export function EntryEditor({ dex, request, open }: EntryEditorProps) {
                 <Checkbox checked={draft.ability !== null && draft.abilityHidden} onChange={(abilityHidden) => patch({ abilityHidden })} label={t('entry.ability.hidden')} disabled={draft.ability === null} />
               </div>
               <TextArea label={t('entry.notes.label')} optional value={draft.notes} onChange={(notes) => patch({ notes })} maxLength={TEXT_LIMITS.notes} counter={draft.notes.length > TEXT_LIMITS.notes - 400} rows={3} placeholder={t('entry.notes.placeholder')} wrapperClassName="ee-span" />
-              <div className="ee-span">
-                <Switch checked={draft.inHome} onChange={(inHome) => patch({ inHome })} label={t('entry.home.label')} description={t('entry.home.description')} />
-              </div>
+              <Combobox
+                wrapperClassName="ee-span"
+                label={t('entry.storage.label')}
+                optional
+                hint={t('entry.storage.hint')}
+                options={storageOptions}
+                value={draft.storage !== '' ? draft.storage : NO_STORAGE}
+                onChange={(storage) => patch({ storage: storage === null || storage === NO_STORAGE ? '' : storage })}
+                icon="box"
+                placeholder={t('entry.notSet')}
+                emptyText={t('entry.storage.noMatch')}
+                maxItems={storageOptions.length}
+                clearable={draft.storage !== ''}
+              />
             </Group>
 
             <fieldset className="ee-group">

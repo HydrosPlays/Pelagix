@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { DexRules } from '@shared/save-types'
+import type { CatchEntry, DexRules } from '@shared/save-types'
 import { fixtureDex as dex, ID, makeEntry } from '@renderer/lib/test-fixture'
-import { boxMarkTargets, computeHomeDex, fillingEntries, filterCount, HOME_FILTERS, homeState, homeStatus, shownEntry, slotPress } from './home'
+import { boxMarkTargets, computeHomeDex, fillingEntries, filterCount, HOME_FILTERS, homeChanges, homeState, homeStatus, shownEntry, slotPress } from './home'
 import { collectionFor, RULE_KEYS } from './slots'
 
 const NONE = Object.fromEntries(RULE_KEYS.map((key) => [key, false])) as unknown as DexRules
@@ -9,7 +9,7 @@ const GENDERS: DexRules = { ...NONE, genderDiffs: true }
 
 describe('HOME Dex states and totals', () => {
   it('tells in HOME, caught but not sent, and not caught apart', () => {
-    const collection = collectionFor(dex, [makeEntry(ID.bulbasaur, 0, { inHome: true }), makeEntry(ID.ivysaur)], NONE)
+    const collection = collectionFor(dex, [makeEntry(ID.bulbasaur, 0, { storage: 'home' }), makeEntry(ID.ivysaur)], NONE)
     const home = computeHomeDex(collection, false)
     expect(home.states.get('1')).toBe('home')
     expect(home.states.get('2')).toBe('pending')
@@ -25,7 +25,7 @@ describe('HOME Dex states and totals', () => {
   })
 
   it('follows the rules: the slots are the Living Dex slots', () => {
-    const entries = [makeEntry(ID.pikachu, 0, { gender: 'm', inHome: true }), makeEntry(ID.pikachu, 0, { gender: 'f' })]
+    const entries = [makeEntry(ID.pikachu, 0, { gender: 'm', storage: 'home' }), makeEntry(ID.pikachu, 0, { gender: 'f' })]
     const one = computeHomeDex(collectionFor(dex, entries, NONE), false)
     expect(one.states.get('25')).toBe('home')
     expect(one.totals).toMatchObject({ inHome: 1, pending: 0 })
@@ -38,7 +38,7 @@ describe('HOME Dex states and totals', () => {
   })
 
   it('counts only shiny entries in shiny mode', () => {
-    const entries = [makeEntry(ID.bulbasaur, 0, { inHome: true }), makeEntry(ID.bulbasaur, 0, { shiny: true }), makeEntry(ID.ivysaur, 0, { inHome: true }), makeEntry(ID.venusaur, 0, { shiny: true, inHome: true })]
+    const entries = [makeEntry(ID.bulbasaur, 0, { storage: 'home' }), makeEntry(ID.bulbasaur, 0, { shiny: true }), makeEntry(ID.ivysaur, 0, { storage: 'home' }), makeEntry(ID.venusaur, 0, { shiny: true, storage: 'home' })]
     const collection = collectionFor(dex, entries, NONE)
     const regular = computeHomeDex(collection, false)
     expect(['1', '2', '3'].map((key) => regular.states.get(key))).toEqual(['home', 'home', 'home'])
@@ -49,7 +49,7 @@ describe('HOME Dex states and totals', () => {
   })
 
   it('is in HOME as soon as one of several entries is', () => {
-    const collection = collectionFor(dex, [makeEntry(ID.eevee), makeEntry(ID.eevee, 0, { inHome: true }), makeEntry(ID.eevee)], NONE)
+    const collection = collectionFor(dex, [makeEntry(ID.eevee), makeEntry(ID.eevee, 0, { storage: 'home' }), makeEntry(ID.eevee)], NONE)
     expect(fillingEntries(collection, '133', false)).toHaveLength(3)
     expect(homeState(collection, '133', false)).toBe('home')
     expect(homeState(collection, '133', true)).toBe('missing')
@@ -59,7 +59,7 @@ describe('HOME Dex states and totals', () => {
 describe('pressing a slot', () => {
   it('toggles the flag when exactly one entry fills the slot', () => {
     const off = makeEntry(ID.bulbasaur)
-    const on = makeEntry(ID.ivysaur, 0, { inHome: true })
+    const on = makeEntry(ID.ivysaur, 0, { storage: 'home' })
     const collection = collectionFor(dex, [off, on], NONE)
     expect(slotPress(collection, '1', false)).toEqual({ kind: 'toggle', entry: off, on: true })
     expect(slotPress(collection, '2', false)).toEqual({ kind: 'toggle', entry: on, on: false })
@@ -98,7 +98,7 @@ describe('Mark box as in HOME', () => {
 
   it('marks one entry per pending slot of that box and leaves the rest alone', () => {
     const bulbasaur = makeEntry(ID.bulbasaur)
-    const ivysaurSent = makeEntry(ID.ivysaur, 0, { inHome: true })
+    const ivysaurSent = makeEntry(ID.ivysaur, 0, { storage: 'home' })
     const ivysaurKept = makeEntry(ID.ivysaur)
     const pikachu = makeEntry(ID.pikachu)
     const mewtwo = makeEntry(ID.mewtwo)
@@ -134,5 +134,53 @@ describe('wording and filters', () => {
     expect(HOME_FILTERS.map((f) => f.label)).toEqual(['All', 'In HOME', 'Not sent yet', 'Not caught'])
     const totals = { slots: 10, inHome: 3, pending: 2, missing: 5 }
     expect(HOME_FILTERS.map((f) => filterCount(totals, f.id))).toEqual([10, 3, 2, 5])
+  })
+})
+
+describe('marking as in HOME and Undo', () => {
+  const apply = (entries: CatchEntry[], changes: ReturnType<typeof homeChanges>['apply']): CatchEntry[] =>
+    entries.map((entry) => {
+      const change = changes.find((c) => c.id === entry.id)
+      if (!change) return entry
+      const { storage: _old, ...rest } = entry
+      return change.storage === undefined ? rest : { ...rest, storage: change.storage }
+    })
+
+  it('overwrites Pokémon Bank or a game with HOME, and Undo puts each one back exactly', () => {
+    const banked = makeEntry(ID.bulbasaur, 0, { storage: 'bank' })
+    const inGame = makeEntry(ID.ivysaur, 0, { storage: 'crystal' })
+    const loose = makeEntry(ID.venusaur)
+    const sent = makeEntry(ID.pikachu, 0, { storage: 'home' })
+    const before = [banked, inGame, loose, sent]
+    const { apply: mark, undo } = homeChanges(before, true)
+    // The one already in HOME is left alone, so Undo cannot take it out.
+    expect(mark).toEqual([{ id: banked.id, storage: 'home' }, { id: inGame.id, storage: 'home' }, { id: loose.id, storage: 'home' }])
+    const marked = apply(before, mark)
+    expect(marked.map((e) => e.storage)).toEqual(['home', 'home', 'home', 'home'])
+    const undone = apply(marked, undo)
+    expect(undone.map((e) => e.storage)).toEqual(['bank', 'crystal', undefined, 'home'])
+    expect(undone[2]).not.toHaveProperty('storage')
+  })
+
+  it('takes the mark off to "not set", and Undo brings HOME back', () => {
+    const sent = makeEntry(ID.bulbasaur, 0, { storage: 'home' })
+    const banked = makeEntry(ID.ivysaur, 0, { storage: 'bank' })
+    const { apply: unmark, undo } = homeChanges([sent, banked], false)
+    expect(unmark).toEqual([{ id: sent.id, storage: undefined }])
+    expect(undo).toEqual([{ id: sent.id, storage: 'home' }])
+  })
+
+  it('marks one Pokémon of a slot from Pokémon Bank and back through Undo', () => {
+    const banked = makeEntry(ID.bulbasaur, 0, { storage: 'bank' })
+    const collection = collectionFor(dex, [banked], NONE)
+    const press = slotPress(collection, '1', false)
+    expect(press).toEqual({ kind: 'toggle', entry: banked, on: true })
+    if (press.kind !== 'toggle') return
+    const { apply: mark, undo } = homeChanges([press.entry], press.on)
+    const marked = apply([banked], mark)
+    expect(homeState(collectionFor(dex, marked, NONE), '1', false)).toBe('home')
+    const undone = apply(marked, undo)
+    expect(undone[0]?.storage).toBe('bank')
+    expect(homeState(collectionFor(dex, undone, NONE), '1', false)).toBe('pending')
   })
 })

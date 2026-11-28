@@ -103,8 +103,10 @@ const messages: Translation<'entry'> = {
   'gmax.description': '牠能夠超極巨化。',
   'alpha.label': '頭目',
   'alpha.description': '體型較大、眼睛發紅的頭目寶可夢。',
-  'home.label': '已在 Pokémon HOME',
-  'home.description': '你已將這隻寶可夢傳送到 Pokémon HOME。',
+  'storage.label': '存放位置',
+  'storage.hint': '這隻寶可夢現在所在的地方。',
+  'storage.noMatch': '找不到符合的位置',
+  'storage.ownGame': '獲得牠的遊戲',
 
   'attempts.label': '刷閃計數',
   'attempts.unitLabel': '計數對象',

@@ -1,7 +1,7 @@
 /**
  * The HOME Dex: which Living Dex slots the user has sent to Pokémon HOME. A slot follows the
- * Living Dex exactly (same rules, same slots, same shiny mode); what is added is one flag per
- * entry, `CatchEntry.inHome`. Pure functions.
+ * Living Dex exactly (same rules, same slots, same shiny mode); what is added is where each entry
+ * is kept: an entry is in HOME when its `CatchEntry.storage` is Pokémon HOME (`isInHome`). Pure functions.
  *
  * There is no "cannot be stored in HOME" state: the datasets list the games a form is present in
  * (`FormSummary.present`), and that list never includes Pokémon HOME, so nothing here could say
@@ -9,6 +9,7 @@
  */
 
 import type { CatchEntry } from '@shared/save-types'
+import { HOME_STORAGE, isInHome } from '@shared/storage-locations'
 import { t, type MessageKey } from '@renderer/i18n/runtime'
 import type { Collection, LivingSlot } from './slots'
 
@@ -49,7 +50,7 @@ export function fillingEntries(collection: Slots, key: string, shiny: boolean): 
 export function homeState(collection: Slots, key: string, shiny: boolean): HomeState {
   const entries = fillingEntries(collection, key, shiny)
   if (entries.length === 0) return 'missing'
-  return entries.some((entry) => entry.inHome === true) ? 'home' : 'pending'
+  return entries.some(isInHome) ? 'home' : 'pending'
 }
 
 /** The state of every slot and the totals, for the current rules and entries. */
@@ -80,7 +81,7 @@ export function shownEntry(collection: Slots, key: string, shiny: boolean): Catc
 }
 
 export type SlotPress =
-  /** Exactly one entry fills the slot: a press switches its flag to `on`. */
+  /** Exactly one entry fills the slot: a press puts it in HOME (`on`) or takes it out. */
   | { kind: 'toggle'; entry: CatchEntry; on: boolean }
   /** Not caught, or several entries: the drawer decides. */
   | { kind: 'open' }
@@ -90,7 +91,7 @@ export function slotPress(collection: Slots, key: string, shiny: boolean): SlotP
   const entries = fillingEntries(collection, key, shiny)
   const only = entries[0]
   if (entries.length !== 1 || !only) return { kind: 'open' }
-  return { kind: 'toggle', entry: only, on: only.inHome !== true }
+  return { kind: 'toggle', entry: only, on: !isInHome(only) }
 }
 
 /**
@@ -128,4 +129,27 @@ export const HOME_FILTERS: ReadonlyArray<{ readonly id: HomeFilter; readonly lab
 /** How many slots a filter shows. */
 export function filterCount(totals: HomeTotals, filter: HomeFilter): number {
   return filter === 'all' ? totals.slots : filter === 'home' ? totals.inHome : totals[filter]
+}
+
+/** One entry put somewhere else; `storage` undefined is "not set". */
+export interface StorageChange {
+  id: string
+  storage: string | undefined
+}
+
+/**
+ * Marking entries as in HOME (`on`) or taking the mark off: what to change, and what puts every
+ * entry back where it was. A mark replaces whatever location the entry had (Pokémon Bank, a game:
+ * the usual way to HOME); taking it off leaves the location not set. Entries already where they
+ * are going are left out of both.
+ */
+export function homeChanges(entries: readonly Pick<CatchEntry, 'id' | 'storage'>[], on: boolean): { apply: StorageChange[]; undo: StorageChange[] } {
+  const apply: StorageChange[] = []
+  const undo: StorageChange[] = []
+  for (const entry of entries) {
+    if (isInHome(entry) === on) continue
+    apply.push({ id: entry.id, storage: on ? HOME_STORAGE : undefined })
+    undo.push({ id: entry.id, storage: entry.storage })
+  }
+  return { apply, undo }
 }

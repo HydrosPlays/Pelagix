@@ -143,7 +143,15 @@ const messages: Translation<'living'> = {
     one: 'Tienes {count} entrada normal aquí. Solo una variocolor ocupa este hueco en la Living Dex variocolor.',
     other: 'Tienes {count} entradas normales aquí. Solo una variocolor ocupa este hueco en la Living Dex variocolor.'
   },
-  'drawer.inHome': 'En Pokémon HOME'
+  'drawer.inHome': 'En Pokémon HOME',
+
+  'toolbar.stored': 'Guardado en',
+  'toolbar.stored.anywhere': 'Cualquier lugar',
+  'toolbar.stored.none': 'Sin definir',
+  'toolbar.missingOnly.unavailable': 'Desactivado mientras «Guardado en» filtra: un hueco que falta no tiene ningún Pokémon guardado.',
+  'find.bodyStored': '{name} no está guardado ahí, así que «Guardado en» ha vuelto a «Cualquier lugar».',
+  'empty.stored.title': 'No hay nada guardado ahí',
+  'empty.stored.description': 'Ningún Pokémon capturado de esta vista tiene ese lugar de almacenamiento. Se elige en los detalles de una entrada.'
 }
 
 export default messages

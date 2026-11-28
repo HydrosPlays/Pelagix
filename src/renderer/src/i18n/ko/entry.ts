@@ -103,8 +103,10 @@ const messages: Translation<'entry'> = {
   'gmax.description': '거다이맥스할 수 있는 개체입니다.',
   'alpha.label': '우두머리',
   'alpha.description': '몸집이 크고 눈이 붉은 우두머리 포켓몬입니다.',
-  'home.label': 'Pokémon HOME에 있음',
-  'home.description': '이 포켓몬을 Pokémon HOME으로 보냈습니다.',
+  'storage.label': '보관 장소',
+  'storage.hint': '이 포켓몬이 지금 있는 곳입니다.',
+  'storage.noMatch': '일치하는 장소 없음',
+  'storage.ownGame': '얻은 게임',
 
   'attempts.label': '시도 횟수',
   'attempts.unitLabel': '센 대상',

@@ -79,8 +79,18 @@ export interface CatchEntry {
    * (`GameSavePokemon.fingerprint`), so the same Pokémon is not imported twice. Never shown.
    */
   fingerprint?: string
-  /** The user has sent it to Pokémon HOME (the HOME Dex page). Only ever `true`. */
-  inHome?: true
+  /**
+   * Where it is kept now: a `GameDef.id` (Pokémon HOME is 'home', which is what the HOME Dex
+   * counts) or 'bank' for Pokémon Bank; one of `STORAGE_LOCATIONS` (storage-locations.ts).
+   * Absent means not set.
+   *
+   * Up to 0.9.0 an entry could only say `inHome: true`. The save file still carries that flag,
+   * exactly when `storage` is 'home', so an older Pelagix keeps its HOME marks (it drops
+   * `storage`, which it does not know). The flag exists only in the file: reading turns it into
+   * `storage: 'home'` when no valid `storage` says otherwise (`checkEntry`), and writing adds it
+   * back (`toStoredSave`, lib/storage.ts). Entries in memory never have it.
+   */
+  storage?: string
   createdAt: string
   updatedAt: string
 }

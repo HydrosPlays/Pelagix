@@ -13,6 +13,7 @@ import { ABILITY_BY_ID } from '@shared/abilities'
 import type { ExportResult, PelagixApi } from '@shared/api'
 import { BALL_BY_ID } from '@shared/balls'
 import { isLanguageId } from '@shared/languages'
+import { HOME_STORAGE, isInHome, isStorageLocation } from '@shared/storage-locations'
 import {
   ATTEMPT_UNITS, createEmptySave, DEFAULT_RULES, DEFAULT_SETTINGS, MAX_ATTEMPTS, MAX_EV, MAX_IV, PID_PATTERN, SAVE_VERSION,
   type AppSettings, type AttemptUnit, type CatchEntry, type DexRules, type EntryGender, type EntryKind, type SaveFile, type StatSpread
@@ -152,7 +153,10 @@ export function checkEntry(raw: unknown, now: string): EntryCheck {
   // Compared, never shown: kept exactly as written or not at all.
   const fingerprint = optional('fingerprint', (v) => (typeof v === 'string' && v !== '' && v.length <= FINGERPRINT_LIMIT ? v : undefined))
 
-  const inHome = flag('inHome')
+  // Where it is kept now. A save from 0.9.0 or earlier only says `inHome: true`, which is Pokémon
+  // HOME; a valid `storage` wins over it. Reading the old flag is no repair: every such save has it.
+  const storedIn = optional('storage', (v) => (isStorageLocation(v) ? v : undefined))
+  const storage = storedIn ?? (flag('inHome') ? HOME_STORAGE : undefined)
 
   // Keys in the order of the interface so saved files diff cleanly; absent fields are omitted, not undefined.
   const entry: CatchEntry = {
@@ -183,11 +187,26 @@ export function checkEntry(raw: unknown, now: string): EntryCheck {
     ...(attempts !== undefined && { attempts }),
     ...(attemptUnit !== undefined && { attemptUnit }),
     ...(fingerprint !== undefined && { fingerprint }),
-    ...(inHome && { inHome: true as const }),
+    ...(storage !== undefined && { storage }),
     createdAt,
     updatedAt
   }
   return { entry, repaired }
+}
+
+/**
+ * An entry as the save file holds it: with `inHome: true` added exactly when it is stored in
+ * Pokémon HOME, so Pelagix 0.9.0 and earlier, which only know that flag, keep its HOME mark.
+ */
+export function toStoredEntry(entry: CatchEntry): CatchEntry {
+  if (!isInHome(entry)) return entry
+  const { createdAt, updatedAt, ...rest } = entry
+  return { ...rest, inHome: true, createdAt, updatedAt } as CatchEntry
+}
+
+/** The save as it is written to disk or exported: every entry through `toStoredEntry`. */
+export function toStoredSave(save: SaveFile): SaveFile {
+  return save.entries.some(isInHome) ? { ...save, entries: save.entries.map(toStoredEntry) } : save
 }
 
 /** `checkEntry` without the bookkeeping: the cleaned entry, or null when it cannot be used. */
@@ -374,7 +393,7 @@ export interface SaveBackend {
 
 /** Electron: the main process owns save.json (atomic writes, backups, corrupt-file recovery). */
 export function createApiBackend(api: Pick<PelagixApi, 'loadSave' | 'writeSave'>): SaveBackend {
-  return { kind: 'electron', load: () => api.loadSave(), write: (save) => api.writeSave(save) }
+  return { kind: 'electron', load: () => api.loadSave(), write: (save) => api.writeSave(toStoredSave(save)) }
 }
 
 /** Browser: one localStorage item. An unreadable item is moved to `<key>.corrupt` rather than overwritten. */
@@ -398,7 +417,7 @@ export function createStorageBackend(storage: Pick<Storage, 'getItem' | 'setItem
     },
     write(save) {
       try {
-        storage.setItem(key, JSON.stringify(save))
+        storage.setItem(key, JSON.stringify(toStoredSave(save)))
         return Promise.resolve()
       } catch (err) {
         const quota = err instanceof Error && /quota/i.test(`${err.name} ${err.message}`)
@@ -415,7 +434,7 @@ export function createMemoryBackend(initial: unknown | null = null): SaveBackend
     kind: 'memory',
     load: () => Promise.resolve(stored === null ? null : structuredClone(stored)),
     write(save) {
-      stored = structuredClone(save)
+      stored = structuredClone(toStoredSave(save))
       return Promise.resolve()
     },
     current: () => stored
@@ -458,10 +477,10 @@ export function exportFileName(now: Date = new Date()): string {
  * a browser (which cannot report cancellation, so `canceled` is always false there).
  */
 export async function exportSaveToFile(save: SaveFile): Promise<ExportResult> {
-  if (typeof window !== 'undefined' && window.api) return window.api.exportSave(save)
+  if (typeof window !== 'undefined' && window.api) return window.api.exportSave(toStoredSave(save))
 
   const name = exportFileName()
-  const url = URL.createObjectURL(new Blob([JSON.stringify(save, null, 2)], { type: 'application/json' }))
+  const url = URL.createObjectURL(new Blob([JSON.stringify(toStoredSave(save), null, 2)], { type: 'application/json' }))
   const link = document.createElement('a')
   link.href = url
   link.download = name

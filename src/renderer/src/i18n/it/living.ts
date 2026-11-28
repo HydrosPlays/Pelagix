@@ -216,7 +216,15 @@ const messages: Translation<'living'> = {
     many: 'Qui hai {count} voci normali. Nel Living Dex cromatico questo slot si riempie solo con una cromatica.',
     other: 'Qui hai {count} voci normali. Nel Living Dex cromatico questo slot si riempie solo con una cromatica.'
   },
-  'drawer.inHome': 'In Pokémon HOME'
+  'drawer.inHome': 'In Pokémon HOME',
+
+  'toolbar.stored': 'Conservato in',
+  'toolbar.stored.anywhere': 'Ovunque',
+  'toolbar.stored.none': 'Non impostato',
+  'toolbar.missingOnly.unavailable': 'Disattivato mentre “Conservato in” filtra: uno slot mancante non contiene Pokémon da conservare.',
+  'find.bodyStored': '{name} non è conservato lì, quindi “Conservato in” è tornato a “Ovunque”.',
+  'empty.stored.title': 'Niente è conservato lì',
+  'empty.stored.description': 'Nessun Pokémon catturato in questa vista ha quel luogo di conservazione. Si imposta nei dettagli di una voce.'
 }
 
 export default messages

@@ -63,7 +63,10 @@ const messages: Translation<'domain'> = {
   'home.status.missingShiny': '色違いは未ゲット',
   'home.filter.home': 'HOMEにいる',
   'home.filter.pending': '未送信',
-  'home.filter.missing': '未ゲット'
+  'home.filter.missing': '未ゲット',
+
+  'storage.bank': 'ポケモンバンク',
+  'storage.storedIn': '保管場所：{place}'
 }
 
 export default messages

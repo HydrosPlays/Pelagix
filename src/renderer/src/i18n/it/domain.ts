@@ -63,7 +63,10 @@ const messages: Translation<'domain'> = {
   'home.status.missingShiny': 'Nessun cromatico per ora',
   'home.filter.home': 'In HOME',
   'home.filter.pending': 'Da inviare',
-  'home.filter.missing': 'Non catturati'
+  'home.filter.missing': 'Non catturati',
+
+  'storage.bank': 'Banca Pokémon',
+  'storage.storedIn': 'Conservato in: {place}'
 }
 
 export default messages

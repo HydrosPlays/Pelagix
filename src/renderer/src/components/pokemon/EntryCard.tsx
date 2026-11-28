@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { BALL_BY_ID } from '@shared/balls'
 import { GAME_BY_ID, SYSTEM_BY_ID } from '@shared/games'
 import type { CatchEntry, EntryKind } from '@shared/save-types'
+import { isInHome } from '@shared/storage-locations'
 import { describeEntry, type EntryView } from '@renderer/domain/entries'
+import { storedText } from '@renderer/domain/storage'
 import { entryDay } from '@renderer/domain/progress'
 import { useT, t as translate } from '@renderer/i18n'
 import { ballName, gameShortName, locationName } from '@renderer/i18n/terms'
@@ -161,6 +163,8 @@ export function EntryCard({ entry, variant = 'card', showSpecies = true, actions
   const nickname = entry.nickname !== undefined && entry.nickname !== '' ? entry.nickname : undefined
   const notes = entry.notes !== undefined && entry.notes.trim() !== '' ? entry.notes.trim() : undefined
   const values = entryValues(entry)
+  // Where it is kept now: "Stored in Pokémon Bank".
+  const stored = storedText(entry)
   const date = formatDate(view.day)
   const dateTitle = t(entry.date !== undefined ? 'components.entry.caughtOn' : 'components.entry.loggedOn', { date: formatDate(view.day, 'long') })
   const ball = ballName(entry.ball) ?? t('components.ball.unknown')
@@ -180,7 +184,7 @@ export function EntryCard({ entry, variant = 'card', showSpecies = true, actions
     <>
       {entry.shiny && <ShinyMark size={variant === 'card' && showSpecies ? 16 : 14} />}
       <GenderIcon gender={gender} size={variant === 'card' && showSpecies ? 15 : 13} />
-      {entry.inHome === true && <HomeMark size={variant === 'card' && showSpecies ? 15 : 13} />}
+      {isInHome(entry) && <HomeMark size={variant === 'card' && showSpecies ? 15 : 13} />}
     </>
   )
 
@@ -355,7 +359,7 @@ export function EntryCard({ entry, variant = 'card', showSpecies = true, actions
             )}
           </div>
           <div className="pk-entry__cell pk-entry__cell--end">
-            {(notes !== undefined || values.length > 0) && (
+            {(notes !== undefined || values.length > 0 || stored !== undefined) && (
               <Tooltip
                 content={
                   <span className="pk-entry__tip">
@@ -365,12 +369,17 @@ export function EntryCard({ entry, variant = 'card', showSpecies = true, actions
                         {valueText(v)}
                       </span>
                     ))}
+                    {stored !== undefined && <span>{stored}</span>}
                   </span>
                 }
                 placement="left"
               >
                 <span className="pk-entry__noteflag">
-                  <Icon name={notes !== undefined ? 'note' : 'chart'} size={15} label={[notes !== undefined ? t('components.entry.notesLabel', { notes: clip(notes, 320) }) : '', ...values.map(valueText)].filter(Boolean).join('. ')} />
+                  <Icon
+                    name={notes !== undefined ? 'note' : values.length > 0 ? 'chart' : 'box'}
+                    size={15}
+                    label={[notes !== undefined ? t('components.entry.notesLabel', { notes: clip(notes, 320) }) : '', ...values.map(valueText), stored ?? ''].filter(Boolean).join('. ')}
+                  />
                 </span>
               </Tooltip>
             )}
@@ -411,6 +420,15 @@ export function EntryCard({ entry, variant = 'card', showSpecies = true, actions
               </span>
             )}
           </div>
+        </div>
+      )}
+
+      {stored !== undefined && (
+        <div className="pk-entry__stored">
+          <Icon name="box" size={15} className="pk-entry__where-icon" />
+          <span className="pk-entry__stored-text" title={stored}>
+            {stored}
+          </span>
         </div>
       )}
 

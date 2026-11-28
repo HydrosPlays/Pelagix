@@ -50,7 +50,10 @@ const messages: Translation<'homedex'> = {
   'empty.filter.pending.description': '送るポケモンはもういません。',
   'empty.filter.missing.title': '足りないポケモンはいません',
   'empty.filter.missing.description': 'すべての枠が埋まっています。',
-  'empty.filter.action': 'すべての枠を表示'
+  'empty.filter.action': 'すべての枠を表示',
+
+  'slot.marked': '{name}にHOMEの印を付けました',
+  'slot.unmarked': '{name}のHOMEの印を外しました'
 }
 
 export default messages

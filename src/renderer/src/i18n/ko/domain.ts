@@ -63,7 +63,10 @@ const messages: Translation<'domain'> = {
   'home.status.missingShiny': '색이 다른 포켓몬 아직 없음',
   'home.filter.home': 'HOME에 있음',
   'home.filter.pending': '아직 안 보냄',
-  'home.filter.missing': '못 잡음'
+  'home.filter.missing': '못 잡음',
+
+  'storage.bank': '포켓몬 뱅크',
+  'storage.storedIn': '보관 장소: {place}'
 }
 
 export default messages

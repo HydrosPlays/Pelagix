@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_RULES, DEFAULT_SETTINGS, SAVE_VERSION, type CatchEntry, type SaveFile } from '@shared/save-types'
 import { createMemoryBackend, type SaveBackend } from '@renderer/lib/storage'
+import { homeChanges } from '@renderer/domain/home'
 import { createSaveStore, entriesBySpecies, type EntryInput } from './save'
 
 const pikachu: EntryInput = { species: 25, form: 0, shiny: false, game: 'yellow', kind: 'gift', ball: 4, location: 'Pallet Town' }
@@ -344,16 +345,63 @@ describe('entries', () => {
     expect(get().duplicateEntry(a.id)).not.toHaveProperty('fingerprint')
   })
 
-  it('keeps the Pokémon HOME flag through an edit and a merge, but not on a duplicate, and clears it in one step', async () => {
+  it('keeps the storage location through an edit and a merge, but not on a duplicate, and changes it in one step', async () => {
     const { get } = await ready()
-    get().mergeEntries([{ ...pikachu, id: 'home-1', inHome: true, createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z' }])
-    const b = get().addEntry(pikachu)
-    expect(b).not.toHaveProperty('inHome')
-    expect(get().updateEntry('home-1', { nickname: 'Volt' })?.inHome).toBe(true)
-    expect(get().duplicateEntry('home-1')).not.toHaveProperty('inHome')
-    expect(get().patchEntries([{ id: 'home-1', patch: { inHome: undefined } }, { id: b.id, patch: { inHome: true } }])).toBe(2)
-    expect(get().save.entries.find((e) => e.id === 'home-1')).not.toHaveProperty('inHome')
-    expect(get().save.entries.find((e) => e.id === b.id)?.inHome).toBe(true)
+    get().mergeEntries([{ ...pikachu, id: 'home-1', storage: 'home', createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z' }])
+    const b = get().addEntry({ ...pikachu, storage: 'bank' })
+    expect(b.storage).toBe('bank')
+    expect(get().addEntry(pikachu)).not.toHaveProperty('storage')
+    expect(get().updateEntry('home-1', { nickname: 'Volt' })?.storage).toBe('home')
+    expect(get().duplicateEntry('home-1')).not.toHaveProperty('storage')
+    expect(get().patchEntries([{ id: 'home-1', patch: { storage: undefined } }, { id: b.id, patch: { storage: 'home' } }])).toBe(2)
+    expect(get().save.entries.find((e) => e.id === 'home-1')).not.toHaveProperty('storage')
+    expect(get().save.entries.find((e) => e.id === b.id)?.storage).toBe('home')
+    // A place this version does not know is dropped, not saved.
+    get().updateEntry(b.id, { storage: 'nowhere' })
+    expect(get().save.entries.find((e) => e.id === b.id)).not.toHaveProperty('storage')
+  })
+
+  it('applies a HOME Dex mark and its Undo, which brings back an overwritten Pokémon Bank location', async () => {
+    const { get } = await ready()
+    const banked = get().addEntry({ ...pikachu, storage: 'bank' })
+    const loose = get().addEntry(pikachu)
+    const patches = (changes: ReturnType<typeof homeChanges>['apply']) => changes.map(({ id, storage }) => ({ id, patch: { storage } }))
+    const { apply: mark, undo } = homeChanges([banked, loose], true)
+    expect(get().patchEntries(patches(mark))).toBe(2)
+    expect(get().save.entries.map((e) => e.storage)).toEqual(['home', 'home'])
+    expect(get().patchEntries(patches(undo))).toBe(2)
+    expect(get().save.entries.map((e) => e.storage)).toEqual(['bank', undefined])
+    // Unmarking, then Undo.
+    get().patchEntries([{ id: loose.id, patch: { storage: 'home' } }])
+    const off = homeChanges([get().save.entries[1]!], false)
+    get().patchEntries(patches(off.apply))
+    expect(get().save.entries[1]).not.toHaveProperty('storage')
+    get().patchEntries(patches(off.undo))
+    expect(get().save.entries[1]?.storage).toBe('home')
+  })
+
+  it('loads a 0.9.0 save with its HOME marks as stored in HOME, and writes the old flag back only for those', async () => {
+    const stamp = '2026-01-01T00:00:00.000Z'
+    const old = {
+      version: 1,
+      entries: [
+        { ...pikachu, id: 'a', inHome: true, createdAt: stamp, updatedAt: stamp },
+        { ...pikachu, id: 'b', createdAt: stamp, updatedAt: stamp }
+      ],
+      settings: { language: 'en' },
+      achievements: {},
+      createdAt: stamp,
+      updatedAt: stamp
+    }
+    const { backend, get } = await ready(old)
+    expect(get().save.entries.map((e) => e.storage)).toEqual(['home', undefined])
+    expect(get().loadReport?.repaired).toBe(0)
+    get().patchEntries([{ id: 'b', patch: { storage: 'bank' } }])
+    expect(await get().flush()).toBe(true)
+    const written = (backend.current() as SaveFile).entries as Array<CatchEntry & { inHome?: true }>
+    expect(written.map((e) => [e.storage, e.inHome])).toEqual([['home', true], ['bank', undefined]])
+    // The store's own copy never carries the old flag.
+    expect(get().save.entries.some((e) => 'inHome' in e)).toBe(false)
   })
 
   it('keeps PID, IVs and EVs through an edit and a merge, but not on a duplicate', async () => {
