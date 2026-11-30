@@ -16,11 +16,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/01-home.png" alt="The Pelagix home screen: a progress ring at 27.8 percent with 380 of 1,365 caught, 20 shiny, 310 of 1,025 species and 389 entries logged, a row of missing Pokémon to hunt next, generation progress bars and the most recent catches" width="960">
+  <img src="docs/screenshots/01-home.png" alt="The Pelagix home screen: a progress ring at 27.9 percent with 380 of 1,364 caught, 20 shiny, 310 of 1,025 species and 389 entries logged, a row of missing Pokémon to hunt next, generation progress bars and the most recent catches" width="960">
 </p>
 
 <p align="center">
-  <sub>Windows 10 and 11 · version 0.10.0 · GPL-3.0 · an unofficial fan project</sub>
+  <sub>Windows 10 and 11 · version 0.10.1 · GPL-3.0 · an unofficial fan project</sub>
 </p>
 
 > The screenshots on this page come from version 0.1.0 running a generated demo collection
@@ -107,7 +107,7 @@ Saving plays a short capture animation and the Pokémon's slot is filled. The Li
 collection out in boxes of 30, six columns by five rows, in National Pokédex order. Caught
 Pokémon are in colour with a ball icon; everything still missing is a silhouette.
 
-![The Living Dex in box view: 380 of 1,365 caught, 20 shiny, 985 to go, with boxes 1 to 6 showing caught Pokémon in colour and missing ones as silhouettes](docs/screenshots/08-living-dex.png)
+![The Living Dex in box view: 380 of 1,364 caught, 20 shiny, 984 to go, with boxes 1 to 6 showing caught Pokémon in colour and missing ones as silhouettes](docs/screenshots/08-living-dex.png)
 
 ### 5. Log the same Pokémon again from another game
 
@@ -123,7 +123,7 @@ level and date.
 ### Pokédex browser
 
 - **Two displays.** *Species* shows one tile per species (1,025). *Forms* shows one tile per
-  Living Dex slot under your rules (1,365 with the default rules), each with its own render.
+  Living Dex slot under your rules (1,364 with the default rules), each with its own render.
 - **Search** by name or National Pokédex number. Press `/` to jump to the search box.
 - **Filters**, which combine and appear as removable chips:
   - *Generation* I to IX.
@@ -242,7 +242,7 @@ An entry records:
 Switch the mode to **Shiny** and the same boxes become a Shiny Living Dex: only a shiny entry
 fills a slot, and the renders are the shiny ones.
 
-![The Shiny Living Dex: 20 of 1,365 shiny caught, with a few shiny Pokémon such as Caterpie, Pidgey, Pikachu and Psyduck in colour and every other slot a silhouette](docs/screenshots/09-living-dex-shiny.png)
+![The Shiny Living Dex: 20 of 1,364 shiny caught, with a few shiny Pokémon such as Caterpie, Pidgey, Pikachu and Psyduck in colour and every other slot a silhouette](docs/screenshots/09-living-dex-shiny.png)
 
 ### HOME Dex
 
@@ -289,7 +289,9 @@ its own tick, and an entry is always logged as a specific form.
 
 How many slots your Living Dex has is up to you. **Settings → Living Dex rules** decides which
 kinds of form get a slot of their own. The base form of every species always has one. An entry of
-a form whose own slot is switched off counts toward the species' base slot instead.
+a form whose own slot is switched off counts toward the species' base slot instead. Minior's base
+slot is its Red Core: the Meteor shell only exists in battle, so from 0.10.1 its seven shells
+count as battle forms and a Minior logged as a shell fills the Red Core slot.
 
 | Rule | Adds a slot for | Default |
 | --- | --- | --- |
@@ -304,7 +306,7 @@ a form whose own slot is switched off counts toward the species' base slot inste
 | Partner forms | Let's Go partner Pikachu and Eevee | Off |
 | Alcremie sweets | All 63 cream and sweet combinations instead of the 9 creams | Off |
 | Mega Evolutions | Mega Evolutions and Primal Reversions | Off |
-| Battle forms | Other battle-only states and totems | Off |
+| Battle forms | Other battle-only states and totems, Minior's Meteor shells included | Off |
 | Gigantamax | Every form that can Gigantamax | Off |
 
 Three presets set them together. With the current data they give:
@@ -312,13 +314,13 @@ Three presets set them together. With the current data they give:
 | Preset | Slots | What counts |
 | --- | --- | --- |
 | Species only | 1,025 | One slot per species. Any form fills it. |
-| Forms (default) | 1,365 | Every form you can keep in a box: regional, gender, cosmetic, changeable and held-item. |
+| Forms (default) | 1,364 | Every form you can keep in a box: regional, gender, cosmetic, changeable and held-item. |
 | Completionist | 1,627 | Everything, including Mega Evolutions, battle forms, Gigantamax and all 63 Alcremie. |
 
 Any other mix is shown as *Custom*. Changing the rules never deletes an entry; it only changes
 which slots exist and what your entries fill.
 
-![The Living Dex rules in Settings: 1,365 slots with 380 caught, the Species only, Forms, Completionist and Custom presets, and a switch for each rule showing how many slots depend on it](docs/screenshots/13-settings-rules.png)
+![The Living Dex rules in Settings: 1,364 slots with 380 caught, the Species only, Forms, Completionist and Custom presets, and a switch for each rule showing how many slots depend on it](docs/screenshots/13-settings-rules.png)
 
 The figure beside each switch is what the rule is worth with the others left as they are: the
 slots that depend on it while it is on, or the slots it would add while it is off. A slot that
@@ -665,7 +667,7 @@ npm install
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Starts the app in Electron with hot reload. The first run downloads the Electron binary. |
-| `npm test` | Runs the unit tests (1,907 tests in 60 files). |
+| `npm test` | Runs the unit tests (1,914 tests in 60 files). |
 | `npm run dist` | Builds the save reader, type-checks, builds, and packages the installer, the portable executable and the updater's files into `dist/`. Needs the .NET 10 SDK and the `PKHeX/` tree. Nothing is uploaded. |
 
 The datasets and the game icons are part of the repository, so nothing else has to be generated

@@ -4,7 +4,7 @@ import { DEFAULT_RULES, type CatchEntry, type DexRules } from '@shared/save-type
 import { Dex, validateDexIndex } from '@renderer/lib/data'
 import { fixtureDex as dex, ID, makeEntry, makeSave } from '@renderer/lib/test-fixture'
 import {
-  buildSlots, collectionFor, computeCollection, HELD_ITEM_FORM_SPECIES, isFormSlotted, matchRulePreset, RULE_INFO, RULE_KEYS, RULE_PRESETS, slotKeyFor, slotTarget,
+  BASE_SLOT_FORM, baseSlotForm, buildSlots, collectionFor, computeCollection, formSlotKey, HELD_ITEM_FORM_SPECIES, isFormSlotted, matchRulePreset, RULE_INFO, RULE_KEYS, RULE_PRESETS, slotKeyFor, slotTarget,
   type LivingSlot
 } from './slots'
 
@@ -492,7 +492,7 @@ describe('held-item forms', () => {
     const count = (rules: DexRules): number => buildSlots(real, rules).length
     const heldForms = (): Array<{ species: SpeciesSummary; form: FormSummary }> =>
       real.speciesList.flatMap((species) =>
-        species.forms.filter((form) => form !== species.forms[0] && isFormSlotted(species, form, only('heldItem'))).map((form) => ({ species, form }))
+        species.forms.filter((form) => form !== baseSlotForm(species) && isFormSlotted(species, form, only('heldItem'))).map((form) => ({ species, form }))
       )
 
     it('covers exactly the 44 forms of the seven species', () => {
@@ -518,13 +518,75 @@ describe('held-item forms', () => {
     })
 
     it('leaves the preset counts as they were and takes 44 slots off without the rule', () => {
+      // Forms: 1365 until Minior's Meteor shell stopped having a slot of its own.
       expect(count(RULE_PRESETS.species.rules)).toBe(1025)
-      expect(count(RULE_PRESETS.forms.rules)).toBe(1365)
+      expect(count(RULE_PRESETS.forms.rules)).toBe(1364)
       expect(count(RULE_PRESETS.completionist.rules)).toBe(1627)
-      expect(count({ ...DEFAULT_RULES, heldItem: false })).toBe(1365 - 44)
+      expect(count({ ...DEFAULT_RULES, heldItem: false })).toBe(1364 - 44)
       expect(count(only('heldItem'))).toBe(1025 + 44)
       // The two switches are independent: together they add what each adds alone.
       expect(count(only('changeable', 'heldItem')) - 1025).toBe(count(only('changeable')) - 1025 + 44)
     })
+  })
+})
+
+describe.skipIf(!realIndex)('Minior, whose form 0 only exists in battle', () => {
+  const real = realIndex ? new Dex(validateDexIndex(realIndex)) : dex
+  const minior = real.species(774)!
+  const form = (f: number): FormSummary => real.form(774, f)!
+  const slotsOf = (rules: DexRules): LivingSlot[] => buildSlots(real, rules).filter((s) => s.species === 774)
+  const keyOf = (rules: DexRules, f: number): string | null => slotKeyFor(makeEntry(774, f), real, rules)
+  const cores = ['774-8', '774-9', '774-10', '774-11', '774-12', '774-13']
+
+  it('has its base slot on the Red Core', () => {
+    expect(BASE_SLOT_FORM.get(774)).toBe(7)
+    expect(form(0).cat).toBe('base')
+    expect(baseSlotForm(minior)).toBe(form(7))
+  })
+
+  it('shows the seven cores and no Meteor shell under the default rules', () => {
+    const slots = slotsOf(DEFAULT_RULES)
+    expect(slots.map((s) => s.key)).toEqual(['774', ...cores])
+    expect(slots[0]).toMatchObject({ form: 7, cat: 'base', label: 'Red Core Minior' })
+    expect(slots.slice(1).every((s) => s.cat === 'cosmetic')).toBe(true)
+    expect(slotTarget(slots[0]!)).toEqual({ species: 774, form: 7 })
+  })
+
+  it('draws the species-only slot as the Red Core, not the shell', () => {
+    const [slot, ...rest] = slotsOf(NONE)
+    expect(rest).toEqual([])
+    expect(slot).toMatchObject({ key: '774', form: 7, cat: 'base', label: 'Minior' })
+    expect(slot!.spritePath(false)).toBe(`${form(7).sprite}.png`)
+    expect(slot!.spritePath(false)).not.toBe(`${form(0).sprite}.png`)
+  })
+
+  it('gives the seven shells slots only with the battle rule, like other battle-only forms', () => {
+    expect(isFormSlotted(minior, form(0), DEFAULT_RULES)).toBe(false)
+    expect(isFormSlotted(minior, form(0), only('battle'))).toBe(true)
+    const slots = slotsOf(ALL)
+    expect(slots.map((s) => s.key)).toEqual(['774-0', '774-1', '774-2', '774-3', '774-4', '774-5', '774-6', '774', ...cores])
+    expect(slots.filter((s) => s.cat === 'battle')).toHaveLength(7)
+  })
+
+  it('counts a logged Meteor shell toward the base slot unless the shells have slots', () => {
+    expect(keyOf(DEFAULT_RULES, 0)).toBe('774')
+    expect(keyOf(DEFAULT_RULES, 7)).toBe('774')
+    expect(keyOf(DEFAULT_RULES, 9)).toBe('774-9')
+    expect(keyOf(NONE, 9)).toBe('774')
+    expect(keyOf(ALL, 0)).toBe('774-0')
+    expect(keyOf(ALL, 7)).toBe('774')
+  })
+
+  it('gives the game view the same keys', () => {
+    expect(formSlotKey(minior, form(0), DEFAULT_RULES)).toBe('774')
+    expect(formSlotKey(minior, form(7), DEFAULT_RULES)).toBe('774')
+    expect(formSlotKey(minior, form(9), DEFAULT_RULES)).toBe('774-9')
+    expect(formSlotKey(minior, form(0), ALL)).toBe('774-0')
+  })
+
+  it('leaves every other species with its base slot on form 0', () => {
+    for (const species of real.speciesList) {
+      if (species.id !== 774) expect(baseSlotForm(species), species.name).toBe(species.forms[0])
+    }
   })
 })

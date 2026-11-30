@@ -167,15 +167,39 @@ const CATEGORY_RULE: Readonly<Record<FormCategory, keyof DexRules | boolean>> = 
  */
 export const HELD_ITEM_FORM_SPECIES: ReadonlySet<number> = new Set([483, 484, 487, 493, 649, 773, 1017])
 
+/**
+ * Species whose form 0 only exists in battle, with the form their base slot shows instead. Minior:
+ * form 0 is the Red Meteor shell, and a Minior in a box is always one of its seven cores (PKHeX
+ * counts forms 0 to 6 as battle-only), so its base slot is the Red Core, form 7. A hand-kept list:
+ * the datasets file every form 0 as 'base'. In PKHeX Minior is the only such species.
+ */
+export const BASE_SLOT_FORM: ReadonlyMap<number, number> = new Map([[774, 7]])
+
+/** The form a species' base slot shows: form 0, except where form 0 cannot sit in a box (see `BASE_SLOT_FORM`). */
+export function baseSlotForm(species: SpeciesSummary): FormSummary | undefined {
+  const index = BASE_SLOT_FORM.get(species.id)
+  return (index === undefined ? undefined : species.forms.find((f) => f.f === index)) ?? species.forms[0]
+}
+
+const isBase = (species: SpeciesSummary, form: FormSummary): boolean => baseSlotForm(species) === form
+
+/**
+ * The category a form's slot is counted under: 'base' for the base slot, and 'battle' for a form 0
+ * that gave the base slot away (Minior's Red Meteor, a shell like the other six).
+ */
+function slotCategory(species: SpeciesSummary, form: FormSummary): FormCategory {
+  if (isBase(species, form)) return 'base'
+  return form.cat === 'base' ? 'battle' : form.cat
+}
+
 /** The rule that decides whether a non-base form has slots of its own; `true` = always, `false` = never. */
 function formRule(species: SpeciesSummary, form: FormSummary): keyof DexRules | boolean {
-  if (form.cat === 'changeable' && HELD_ITEM_FORM_SPECIES.has(species.id)) return 'heldItem'
-  return CATEGORY_RULE[form.cat]
+  const cat = slotCategory(species, form)
+  if (cat === 'changeable' && HELD_ITEM_FORM_SPECIES.has(species.id)) return 'heldItem'
+  return CATEGORY_RULE[cat]
 }
 
 // ---------------------------------------------------------------- slot layout
-
-const isBase = (species: SpeciesSummary, form: FormSummary): boolean => species.forms[0] === form
 
 /** Whether a form has slots of its own under the rules. The base form always does. */
 export function isFormSlotted(species: SpeciesSummary, form: FormSummary, rules: DexRules): boolean {
@@ -186,6 +210,14 @@ export function isFormSlotted(species: SpeciesSummary, form: FormSummary, rules:
 }
 
 const formKey = (species: SpeciesSummary, form: FormSummary): string => (isBase(species, form) ? String(species.id) : `${species.id}-${form.f}`)
+
+/**
+ * Key of the slot a form lands in under the rules, before any gender, variant or Gigantamax split:
+ * its own slot when it has one, else the species' base slot.
+ */
+export function formSlotKey(species: SpeciesSummary, form: FormSummary, rules: DexRules): string {
+  return isFormSlotted(species, form, rules) ? formKey(species, form) : String(species.id)
+}
 
 /** The form's slot becomes one slot per variant. */
 const splitsByVariant = (form: FormSummary, rules: DexRules): boolean => rules.alcremieSweets && form.variants !== undefined && form.variants.length > 0
@@ -203,7 +235,8 @@ function splitsByGender(species: SpeciesSummary, form: FormSummary, rules: DexRu
 function speciesSlots(species: SpeciesSummary, rules: DexRules): LivingSlot[] {
   const slotted = species.forms.filter((form) => isFormSlotted(species, form, rules))
   // A base slot that stands for the whole species is named and drawn as the species, not as form 0
-  // (which for Vivillon would be "Vivillon (Icy Snow)" with the Icy Snow render).
+  // (which for Vivillon would be "Vivillon (Icy Snow)" with the Icy Snow render). Where the base slot
+  // is not form 0 (Minior) it keeps its form's render: the species render is the battle-only form 0.
   const lone = slotted.length === 1
   const out: LivingSlot[] = []
 
@@ -215,7 +248,8 @@ function speciesSlots(species: SpeciesSummary, rules: DexRules): LivingSlot[] {
     const make = (suffix: string, label: () => string, extra: { variant?: number; gender?: 'm' | 'f'; gmax?: boolean; shown?: FormSummary }): void => {
       const shown = extra.shown ?? form
       const gender = extra.gender ?? (generic ? undefined : form.gender)
-      const useSpeciesRender = generic && form.sprite !== String(species.id) && extra.variant === undefined && extra.gender === undefined && !extra.gmax
+      const useSpeciesRender =
+        generic && form === species.forms[0] && form.sprite !== String(species.id) && extra.variant === undefined && extra.gender === undefined && !extra.gmax
       out.push({
         key: key + suffix,
         species: species.id,
@@ -226,7 +260,7 @@ function speciesSlots(species: SpeciesSummary, rules: DexRules): LivingSlot[] {
         get label(): string {
           return label()
         },
-        cat: form.cat,
+        cat: slotCategory(species, form),
         spritePath: (shiny) =>
           useSpeciesRender
             ? speciesSpritePath(species, shiny)
@@ -282,7 +316,7 @@ export function buildSlots(dex: Dex, rules: DexRules): LivingSlot[] {
  */
 export function slotKeyFor(entry: Pick<CatchEntry, 'species' | 'form' | 'variant' | 'gender' | 'gmax'>, dex: Dex, rules: DexRules): string | null {
   const species = dex.species(entry.species)
-  const base = species?.forms[0]
+  const base = species && baseSlotForm(species)
   if (!species || !base) return null
   const own = dex.form(entry.species, entry.form)
   const form = own && isFormSlotted(species, own, rules) ? own : base

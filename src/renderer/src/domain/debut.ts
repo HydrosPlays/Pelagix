@@ -7,7 +7,7 @@
 
 import type { FormSummary, SpeciesSummary } from '@shared/dex-types'
 import type { Dex } from '@renderer/lib/data'
-import type { Collection, LivingSlot } from './slots'
+import { baseSlotForm, type Collection, type LivingSlot } from './slots'
 
 /** How the Living Dex and the HOME Dex lay out their slots outside a game view. */
 export type DexOrder = 'national' | 'debut'
@@ -46,7 +46,7 @@ export function slotDebutGeneration(dex: Pick<Dex, 'species' | 'form' | 'gameAt'
   // The key names the form the slot belongs to: "52", "52-1", "52-1:f", "869-3:v2".
   const own = slot.key.split(':')[0] ?? ''
   const dash = own.indexOf('-')
-  const form = dash < 0 ? species.forms[0] : dex.form(species.id, Number(own.slice(dash + 1)))
+  const form = dash < 0 ? baseSlotForm(species) : dex.form(species.id, Number(own.slice(dash + 1)))
   return form ? formDebutGeneration(dex, species, form) : species.gen
 }
 

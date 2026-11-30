@@ -17,7 +17,7 @@ import type { Dex } from '@renderer/lib/data'
 import { getDexSearch, normalizeText } from '@renderer/lib/search'
 import { speciesSpritePath } from '@renderer/lib/sprites'
 import { generationName } from '@renderer/domain/generation'
-import { isFormSlotted, type Collection, type LivingSlot } from '@renderer/domain/slots'
+import { baseSlotForm, isFormSlotted, type Collection, type LivingSlot } from '@renderer/domain/slots'
 import { messageTable } from '@renderer/domain/text'
 
 // ---------------------------------------------------------------- view state
@@ -303,7 +303,7 @@ export function textMatcher(dex: Dex, collection: Collection, display: DexDispla
   for (const hit of search.search(text, { limit: Number.MAX_SAFE_INTEGER })) {
     if (!hit.viaForm) whole.add(hit.species.id)
     else if (isFormSlotted(hit.species, hit.form, collection.rules)) forms.add(`${hit.species.id}:${hit.form.f}`)
-    else forms.add(`${hit.species.id}:${hit.species.forms[0]?.f ?? 0}`)
+    else forms.add(`${hit.species.id}:${baseSlotForm(hit.species)?.f ?? 0}`)
   }
   // Slot labels carry words the form names do not: "Gigantamax", a sweet, a gender sign.
   const tokens = normalizeText(text).split(' ').filter((token) => token.length >= 2)

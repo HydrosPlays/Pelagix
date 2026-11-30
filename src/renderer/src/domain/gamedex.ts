@@ -14,7 +14,7 @@ import type { CatchEntry } from '@shared/save-types'
 import { t, type MessageKey } from '@renderer/i18n/runtime'
 import { gameShortName } from '@renderer/i18n/terms'
 import type { Dex } from '@renderer/lib/data'
-import { isFormSlotted, useCollection, type Collection, type LivingSlot } from './slots'
+import { formSlotKey, useCollection, type Collection, type LivingSlot } from './slots'
 
 // ---------------------------------------------------------------- the data file
 
@@ -179,7 +179,7 @@ export function slotsObtainableIn(dex: Dex, slots: readonly LivingSlot[], rules:
   for (const species of dex.speciesList) {
     for (const form of species.forms) {
       if (!dex.isObtainable(form, gameId)) continue
-      keys.add(form !== species.forms[0] && isFormSlotted(species, form, rules) ? `${species.id}-${form.f}` : String(species.id))
+      keys.add(formSlotKey(species, form, rules))
     }
   }
   return slots.filter((slot) => keys.has(slot.key.split(':')[0] ?? ''))
