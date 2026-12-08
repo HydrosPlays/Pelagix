@@ -234,6 +234,9 @@ const messages = {
   'source.nested.title': '{name} in {game}',
   'source.nested.open': 'Open its page',
   'source.open': 'Open {name}',
+  // A place name links to its page on Bulbapedia, which is in English only; {place} is the name as shown.
+  'source.wiki.open': 'Open {place} on Bulbapedia',
+  'source.wiki.failed': 'That page could not be opened',
   'source.evolve': 'Evolve {name}',
   'source.change': 'Change from {name}',
   // Opens the sources of the earlier stage; {game} is a short game name.

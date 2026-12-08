@@ -43,7 +43,7 @@ describe.skipIf(!raw)('debut generation on the real dataset', () => {
     return formDebutGeneration(dex, s, f)
   }
 
-  it('dates each form by the first game that has it', () => {
+  it('dates each form by the first game that gives it out', () => {
     expect([debut(52), debut(52, 1), debut(52, 2)]).toEqual([1, 7, 8]) // Meowth, Alolan, Galarian
     expect(debut(58, 1)).toBe(8) // Hisuian Growlithe: Legends: Arceus is Generation VIII
     expect([debut(128, 1), debut(128, 2), debut(128, 3)]).toEqual([9, 9, 9]) // Paldean Tauros
@@ -58,6 +58,9 @@ describe.skipIf(!raw)('debut generation on the real dataset', () => {
     expect(debut(658, 2)).toBe(7) // Ash-Greninja
     expect(debut(718, 1)).toBe(7) // Zygarde 10%
     expect(debut(901, 1)).toBe(9) // Bloodmoon Ursaluna
+    // In the data of earlier games, but first given out later.
+    expect(debut(670, 5)).toBe(9) // Eternal Flower Floette: in X and Y, first given out in Legends: Z-A
+    expect(debut(801, 1)).toBe(8) // Original Color Magearna: in Sun and Moon, first given out for Sword and Shield
   })
 
   it('is never earlier than the species', () => {

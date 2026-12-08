@@ -189,6 +189,8 @@ const messages: Translation<'species'> = {
   'source.nested.title': '{game}의 {name}',
   'source.nested.open': '페이지 열기',
   'source.open': '{name} 열기',
+  'source.wiki.open': 'Bulbapedia에서 {place} 열기',
+  'source.wiki.failed': '페이지를 열지 못했습니다',
   'source.evolve': '{name} 진화',
   'source.change': '{name}에서 폼체인지',
   'source.whereFrom': '{game}에서 {name}을(를) 찾을 수 있는 곳',

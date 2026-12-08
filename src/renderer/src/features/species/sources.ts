@@ -183,7 +183,10 @@ export interface SourceRow {
   /** Stable within a game's list. */
   key: string
   row: EncounterRow
+  /** The place in the active language. */
   location: string | undefined
+  /** The place as the datasets name it (English): what a link to the wiki is looked up by. */
+  place: string | undefined
   /** Headline: the method, or the event's own title, else the kind. */
   title: string
   /** Secondary line: the method under an event title, the note under a method. */
@@ -250,6 +253,7 @@ function describeRow(detail: SpeciesDetail, row: EncounterRow, key: string): Sou
     key,
     row,
     location,
+    place,
     title,
     detail: detailText,
     conditions,

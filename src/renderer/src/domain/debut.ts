@@ -18,20 +18,28 @@ export const GMAX_GENERATION = 8
 /**
  * The generation a form debuted in.
  * - The base form (form 0): the species' own generation.
- * - Any other form: the lowest generation among the games that have it (`present`, `obtain`,
- *   `event`). Pokémon GO and HOME (generation 0) do not count. A form no game lists falls back to
- *   the species' generation.
+ * - Any other form: the lowest generation among the games where players could first get it
+ *   (`obtain`, `event`). Being in a game's data is not enough: Eternal Flower Floette is in X and Y
+ *   but was first given out in Legends: Z-A, and Original Color Magearna is in Sun and Moon but was
+ *   first given out for Sword and Shield. Only a form no game gives out is dated by the games that
+ *   have it (`present`). Pokémon GO and HOME (generation 0) do not count. A form no game lists
+ *   falls back to the species' generation.
  * - Never earlier than the species' own generation.
  */
 export function formDebutGeneration(dex: Pick<Dex, 'gameAt'>, species: SpeciesSummary, form: FormSummary): number {
   if (species.forms[0] === form || form.f === 0) return species.gen
-  let lowest = Infinity
-  for (const list of [form.present, form.obtain, form.event]) {
-    for (const idx of list) {
-      const gen = dex.gameAt(idx)?.generation ?? 0
-      if (gen > 0 && gen < lowest) lowest = gen
+  const lowestOf = (lists: ReadonlyArray<readonly number[]>): number => {
+    let lowest = Infinity
+    for (const list of lists) {
+      for (const idx of list) {
+        const gen = dex.gameAt(idx)?.generation ?? 0
+        if (gen > 0 && gen < lowest) lowest = gen
+      }
     }
+    return lowest
   }
+  const given = lowestOf([form.obtain, form.event])
+  const lowest = Number.isFinite(given) ? given : lowestOf([form.present])
   return Number.isFinite(lowest) ? Math.max(species.gen, lowest) : species.gen
 }
 

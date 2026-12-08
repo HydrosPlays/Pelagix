@@ -197,6 +197,8 @@ const messages: Translation<'species'> = {
   'source.nested.title': '{name} dans {game}',
   'source.nested.open': 'Ouvrir sa page',
   'source.open': 'Ouvrir {name}',
+  'source.wiki.open': 'Ouvrir {place} sur Bulbapedia',
+  'source.wiki.failed': 'Impossible d’ouvrir cette page',
   'source.evolve': 'Faire évoluer {name}',
   'source.change': 'Transformer depuis {name}',
   'source.whereFrom': 'Où trouver {name} dans {game}',
