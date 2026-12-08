@@ -46,6 +46,7 @@ and `npm run preview` fetch it on first use; `npx install-electron` does it by h
 | `npm run data:validate` | Checks the built datasets. Read-only. |
 | `npm run data` | `data:extract`, `data:build` and `data:validate` in sequence. |
 | `npm run screenshots` | Re-creates the pictures in `docs/screenshots/`. |
+| `npm run bulbapedia:titles` | Rewrites `src/shared/bulbapedia-titles.json`, the Bulbapedia page of every place in the datasets. Builds candidate titles from `tools/bulbapedia/rules.ts`, checks them against the wiki's MediaWiki API (batches of 50, a second apart) and stops without writing if the wiki answers with anything but API data. `-- --offline` writes the table from the rules alone, `--dry-run` writes nothing, `--report <file>` lists every verdict. Not part of `data:build`; run it after a data build that changes places (a unit test fails until it has been). |
 
 ## Ways to run the app
 
@@ -188,7 +189,7 @@ language. Smoke runs and the screenshot tool always get English, so it never blo
 npm test
 ```
 
-Vitest, in a Node environment: 1,914 tests in 60 files at the time of writing. They cover the
+Vitest, in a Node environment: 1,936 tests in 62 files at the time of writing. They cover the
 logic: slot rules, progress, encounter handling, achievements (including that every one of them
 can be earned on the real datasets), search, the entry editor's draft handling, the page models,
 the save store and the sprite protocol's request parsing.

@@ -4,12 +4,14 @@ import type { GameDef } from '@shared/games'
 import { languageTag } from '@shared/languages'
 import { BallIcon, GameIcon, GenderIcon, Sprite } from '@renderer/components/pokemon'
 import { Button, cx, Icon, Skeleton, Tag } from '@renderer/components/ui'
+import { placeLink, type PlaceLink } from '@renderer/domain/bulbapedia'
 import { rowGender, sourcesByGame, type GameSources, type SourcePreset } from '@renderer/domain/encounters'
-import { activeLanguage, useT } from '@renderer/i18n'
+import { activeLanguage, t, useT } from '@renderer/i18n'
 import { ballName, evolutionText, formFullName, gameName, gameShortName } from '@renderer/i18n/terms'
 import type { Dex } from '@renderer/lib/data'
-import { levelRange } from '@renderer/lib/format'
+import { errorMessage, levelRange } from '@renderer/lib/format'
 import { normalizeText } from '@renderer/lib/search'
+import { toast } from '@renderer/store/ui'
 import { useSpeciesDetailRetry } from './hooks'
 import {
   breedParents,
@@ -121,6 +123,41 @@ function SectionFrame({ id, count, depth, defaultOpen = true, children }: { id: 
 
 // ---------------------------------------------------------------- encounter rows
 
+/** Opens a wiki page: the system browser inside the desktop app, a new tab in a browser. */
+function openWikiPage(url: string): void {
+  const api = window.api
+  if (!api) {
+    window.open(url, '_blank', 'noopener,noreferrer')
+    return
+  }
+  api.openExternal(url).catch((err: unknown) => {
+    toast({ kind: 'error', title: t('species.source.wiki.failed'), body: errorMessage(err) })
+  })
+}
+
+/** The name of a place as a link to its Bulbapedia page (English: the wiki has no other language). */
+function WikiPlace({ name, link }: { name: string; link: PlaceLink }) {
+  const t = useT()
+  const label = t('species.source.wiki.open', { place: name })
+  return (
+    <a
+      className="sp-src__wiki"
+      href={link.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={label}
+      aria-label={label}
+      onClick={(event) => {
+        event.preventDefault()
+        openWikiPage(link.url)
+      }}
+    >
+      <span className="sp-src__placename">{name}</span>
+      <Icon name="external" size={12} className="sp-src__ext" />
+    </a>
+  )
+}
+
 function RowTags({ item }: { item: SourceRow }) {
   const t = useT()
   const { row } = item
@@ -198,6 +235,8 @@ function RowView({ item, first, context }: { item: SourceRow; first: boolean; co
   const level = levelRange(item.row.lv)
   const nested = target.origin !== undefined
   const names = { name: formFullName(target.species, target.form), origin: formFullName(subject.species, subject.form), source: item.title, place: item.location ?? '', game: gameName(game.id) }
+  // The rows of a block share their place and game, so only the first one, which shows the place, needs the link.
+  const link = first ? placeLink(game.id, item.place) : undefined
   const label =
     item.location !== undefined
       ? t(nested ? 'species.source.logRowAsAt' : 'species.source.logRowAt', names)
@@ -209,9 +248,13 @@ function RowView({ item, first, context }: { item: SourceRow; first: boolean; co
           {first ? (
             <>
               <Icon name="map-pin" size={14} className="sp-src__pin" />
-              <span className="sp-src__placename" title={item.location}>
-                {item.location}
-              </span>
+              {link ? (
+                <WikiPlace name={item.location} link={link} />
+              ) : (
+                <span className="sp-src__placename" title={item.location}>
+                  {item.location}
+                </span>
+              )}
             </>
           ) : (
             <span className="u-sr-only">{item.location}</span>

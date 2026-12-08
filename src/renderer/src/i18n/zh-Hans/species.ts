@@ -197,6 +197,8 @@ const messages: Translation<'species'> = {
   'source.nested.title': '《{game}》中的{name}',
   'source.nested.open': '打开它的页面',
   'source.open': '打开{name}',
+  'source.wiki.open': '在 Bulbapedia 上打开{place}',
+  'source.wiki.failed': '无法打开该页面',
   'source.evolve': '进化{name}',
   'source.change': '由{name}变化',
   'source.whereFrom': '《{game}》中{name}的获得方式',

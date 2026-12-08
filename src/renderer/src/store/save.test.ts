@@ -345,14 +345,15 @@ describe('entries', () => {
     expect(get().duplicateEntry(a.id)).not.toHaveProperty('fingerprint')
   })
 
-  it('keeps the storage location through an edit and a merge, but not on a duplicate, and changes it in one step', async () => {
+  it('keeps the storage location through an edit, a merge and a duplicate, and changes it in one step', async () => {
     const { get } = await ready()
     get().mergeEntries([{ ...pikachu, id: 'home-1', storage: 'home', createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z' }])
     const b = get().addEntry({ ...pikachu, storage: 'bank' })
     expect(b.storage).toBe('bank')
     expect(get().addEntry(pikachu)).not.toHaveProperty('storage')
     expect(get().updateEntry('home-1', { nickname: 'Volt' })?.storage).toBe('home')
-    expect(get().duplicateEntry('home-1')).not.toHaveProperty('storage')
+    expect(get().duplicateEntry('home-1')?.storage).toBe('home')
+    expect(get().duplicateEntry(b.id)?.storage).toBe('bank')
     expect(get().patchEntries([{ id: 'home-1', patch: { storage: undefined } }, { id: b.id, patch: { storage: 'home' } }])).toBe(2)
     expect(get().save.entries.find((e) => e.id === 'home-1')).not.toHaveProperty('storage')
     expect(get().save.entries.find((e) => e.id === b.id)?.storage).toBe('home')

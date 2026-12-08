@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <sub>Windows 10 and 11 · version 0.10.1 · GPL-3.0 · an unofficial fan project</sub>
+  <sub>Windows 10 and 11 · version 0.11.0 · GPL-3.0 · an unofficial fan project</sub>
 </p>
 
 > The screenshots on this page come from version 0.1.0 running a generated demo collection
@@ -183,6 +183,15 @@ gender, Alpha, and gifts that arrive through another product ("via Pokémon Rang
 has eight or more sources, a filter box and section chips appear. Every row has a **Log** button,
 and **Log manually** covers anything the list does not have.
 
+From 0.11.0 a place name is a link to its page on [Bulbapedia](https://bulbapedia.bulbagarden.net),
+opened at the list of the Pokémon found there, with encounter rates and everything else that
+lives in the area. The page takes the region into account: Route 2 in Crystal is Kanto Route 2,
+Route 30 is Johto Route 30. Bulbapedia is in English, so the links go to English pages whatever
+the language of the app. Places with no page of their own (a whole region for raids, Soaring in
+the sky) have no link. The page titles come from a table in the app and have not all been checked
+against the wiki yet, so a link goes through the wiki's search: it opens the page when the title
+is right and shows the closest pages when it is not.
+
 An evolution can be opened in place to show where its earlier stage is found in the same game,
 and logged straight from there:
 
@@ -213,7 +222,8 @@ An entry records:
   range. A source with a fixed ball or gender sets it for you.
 - Marking a shiny-locked source as shiny shows a warning but never blocks you. It is your record.
 - **Save and log another game** keeps the dialog open for the same Pokémon. `Ctrl+Enter` saves.
-- Existing entries can be edited, duplicated and deleted. Deleting offers **Undo**.
+- Existing entries can be edited, duplicated and deleted. A duplicate keeps the storage location
+  (from 0.11.0). Deleting offers **Undo**.
 
 ### Living Dex and Shiny Living Dex
 
@@ -224,11 +234,13 @@ An entry records:
 - **Stored in**, from 0.10.0, shows only the slots filled by a Pokémon kept in one place: Pokémon
   HOME, Pokémon Bank, a game, or with no storage location set. Missing only is off while it is used.
 - **Order**, from 0.9.0: **National Dex** (the default) or **Debut generation**. Debut
-  generation puts every form in the generation that introduced it, then by National Dex number,
-  for an "origin dex": Meowth stays in Generation I, Alolan Meowth moves to Generation VII just
-  before Rowlet, and Galarian Meowth to Generation VIII. Gigantamax slots count as Generation VIII,
-  and a separate female slot stays with its form. Box subtitles then name the generations a box
-  holds ("Gen VI – VII") instead of its numbers. The HOME Dex follows the same choice. While a game
+  generation puts every form in the generation where players could first get it, then by National
+  Dex number, for an "origin dex": Meowth stays in Generation I, Alolan Meowth moves to Generation
+  VII just before Rowlet, and Galarian Meowth to Generation VIII. Gigantamax slots count as
+  Generation VIII, and a separate female slot stays with its form. From 0.11.0 a form that sat
+  unused in older games' data counts from its first release: Eternal Flower Floette is Generation
+  IX (Legends: Z-A) and Original Color Magearna Generation VIII. Box subtitles then name the
+  generations a box holds ("Gen VI – VII") instead of its numbers. The HOME Dex follows the same choice. While a game
   is chosen in **Obtainable in**, that game's own Pokédex order applies instead.
 - **Jump** to any generation, **find** a Pokémon by name, or click the box index strip, which
   shows how full each box is.
@@ -528,7 +540,7 @@ a small set of hand-curated tables for what they lack, and checked by a validato
 - **Renders are not bundled.** Each Pokémon HOME render is downloaded the first time it is shown,
   from the PokeAPI/sprites repository (through the jsDelivr CDN, with GitHub as the fallback), and
   then kept in a cache on your computer. Apart from these downloads, the only network requests
-  the app makes are for [updates](#updates).
+  the app makes are for [updates](#updates). A Bulbapedia link opens in your own browser.
 
 [docs/DATA.md](docs/DATA.md) describes how the datasets are built, what "obtainable" means, and
 the figures behind them.
@@ -667,7 +679,7 @@ npm install
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Starts the app in Electron with hot reload. The first run downloads the Electron binary. |
-| `npm test` | Runs the unit tests (1,914 tests in 60 files). |
+| `npm test` | Runs the unit tests (1,936 tests in 62 files). |
 | `npm run dist` | Builds the save reader, type-checks, builds, and packages the installer, the portable executable and the updater's files into `dist/`. Needs the .NET 10 SDK and the `PKHeX/` tree. Nothing is uploaded. |
 
 The datasets and the game icons are part of the repository, so nothing else has to be generated
