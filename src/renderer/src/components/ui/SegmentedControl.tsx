@@ -2,6 +2,7 @@ import { useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { cx } from './cx'
 import { renderIconSlot, type IconSlot } from './Button'
 import { rovingKey, useSlidingMarker } from './Tabs'
+import './cut.css'
 import './SegmentedControl.css'
 
 export interface SegmentOption<T extends string | number> {

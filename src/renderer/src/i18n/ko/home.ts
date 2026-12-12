@@ -126,7 +126,21 @@ const messages: Translation<'home'> = {
   'balls.ballShiny': { other: '{ball}: 포획 {count}회, 색이 다른 포켓몬 {shiny}마리' },
   'balls.noBall': { other: '기록 {count}개에는 볼이 기록되어 있지 않습니다.' },
   'achievements.title': '도전 과제',
-  'achievements.failed': '도전 과제를 여기에 표시하지 못했습니다. 데이터는 안전하니 도전 과제 페이지에서 확인하세요.'
+  'achievements.failed': '도전 과제를 여기에 표시하지 못했습니다. 데이터는 안전하니 도전 과제 페이지에서 확인하세요.',
+
+  'next.closest': '{region}이(가) 가장 가깝습니다: {missing}마리만 더 잡으면 완성.',
+  'progress.title': '진행도',
+  'headline': { other: '{count}칸 남음' },
+  'headline.complete': '모든 칸을 채웠습니다',
+  'rings.living': '리빙 도감',
+  'rings.species': '종',
+  'rings.shiny': '색이 다른 포켓몬',
+  'rings.label': { other: '리빙 도감 {living}, 종 {species}, 색이 다른 칸 {count}' },
+  'boxes.title': { other: '박스 {count}개' },
+  'boxes.more': '리빙 도감',
+  'boxes.label': { other: '30칸짜리 박스 {count}개. 막대의 높이는 박스가 찬 정도입니다. 가득 찬 박스 {full}개, 빈 박스 {empty}개.' },
+  'boxes.box': '박스 {number}: {percent}',
+  'status.title': '상태'
 }
 
 export default messages

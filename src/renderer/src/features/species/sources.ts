@@ -35,6 +35,8 @@ export function gameState(dex: Dex, form: FormSummary, gameId: string): GameStat
 export interface GameGroup {
   /** "Generation I" ... or "Other" for Pokémon GO and HOME. */
   label: string
+  /** The generation, or 0 for Pokémon GO and HOME. */
+  generation: number
   games: Array<{ game: GameDef; state: GameState }>
 }
 
@@ -53,7 +55,7 @@ export function gameOverview(dex: Dex, form: FormSummary): GameOverview {
     counts[state]++
     const last = groups[groups.length - 1]
     if (last && last.label === label) last.games.push({ game, state })
-    else groups.push({ label, games: [{ game, state }] })
+    else groups.push({ label, generation: Math.max(0, game.generation), games: [{ game, state }] })
   }
   return { groups, counts }
 }
@@ -563,13 +565,29 @@ export function regionalNumbers(dexNumbers: Readonly<Record<string, number>>): R
   return out
 }
 
-export function formatHeight(metres: number): string {
+/** A measurement in metric, as the large figure of a data tile, and in imperial units under it. */
+export interface Measure {
+  metric: string
+  imperial: string
+}
+
+export function heightParts(metres: number): Measure {
   const inches = Math.round(metres * 39.3701)
-  return `${metres.toFixed(1)} m · ${Math.floor(inches / 12)}′${String(inches % 12).padStart(2, '0')}″`
+  return { metric: `${metres.toFixed(1)} m`, imperial: `${Math.floor(inches / 12)}′${String(inches % 12).padStart(2, '0')}″` }
+}
+
+export function weightParts(kg: number): Measure {
+  return { metric: `${kg.toFixed(1)} kg`, imperial: `${(kg * 2.20462).toFixed(1)} lb` }
+}
+
+export function formatHeight(metres: number): string {
+  const { metric, imperial } = heightParts(metres)
+  return `${metric} · ${imperial}`
 }
 
 export function formatWeight(kg: number): string {
-  return `${kg.toFixed(1)} kg · ${(kg * 2.20462).toFixed(1)} lb`
+  const { metric, imperial } = weightParts(kg)
+  return `${metric} · ${imperial}`
 }
 
 export interface GenderSplit {

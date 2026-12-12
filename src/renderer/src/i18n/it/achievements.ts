@@ -583,7 +583,7 @@ const messages: Translation<'achievements'> = {
   'secret-safari-rarity.description': 'Registra un Chansey, un Kangaskhan, uno Scyther, un Pinsir, un Tauros o un Dratini in una Safari Ball.',
   'secret-safari-rarity.hint': 'Gli incontri più rari della Zona Safari richiedono pazienza.',
   'secret-under-the-truck.name': 'Sotto il camion',
-  'secret-under-the-truck.description': 'Registra un Mew da Rossa, Verde, Blu o Gialla.',
+  'secret-under-the-truck.description': 'Registra un Mew da Rosso, Verde, Blu o Giallo.',
   'secret-under-the-truck.hint': 'Dicevano che si nascondesse accanto alla M/N Anna.',
   'secret-pokemon-day.name': 'Pokémon Day',
   'secret-pokemon-day.description': 'Registra una cattura con la data del 27 febbraio.',

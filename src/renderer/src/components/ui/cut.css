@@ -1,0 +1,126 @@
+/*
+ * The Smart Dex chamfer for the shared controls: the top-left and bottom-right corners cut, with a
+ * real edge that follows the cut. Same idea as .hud-panel in styles/hud.css (clipped layers behind
+ * the content), except that the edge layer is a ring rather than a full plate, so a see-through
+ * face (a bare or soft control) never shows the edge colour through it.
+ *
+ * A control opts in by being listed below and sets, on itself:
+ *   --k       corner cut
+ *   --k-w     edge width (1 px; a focused field draws 2 px)
+ *   --k-edge  edge colour
+ *   --k-base  the face: what the control is filled with (a surface colour, or transparent)
+ *   --k-film  a tint laid over the face (translucent; transitions with the face)
+ *   --k-image optional gradient over the face
+ * The control needs its own `position` and must not use ::before / ::after for anything else.
+ * Any other element gets the same shape with a `data-cut` attribute (and this file imported).
+ *
+ * Plain selector lists, not :where(): the style engine files these rules under their class or
+ * attribute, so the thousands of other elements of a long list are never tested against them.
+ * This file is imported ahead of the controls' own CSS, so their values of the same weight win.
+ */
+
+.ui-btn,
+.ui-iconbtn,
+.ui-chip,
+.ui-input,
+.ui-select,
+.ui-seg,
+.ui-seg__thumb,
+.ui-toast__action,
+.ui-switch,
+.ui-checkbox__box,
+[data-cut] {
+  --k: var(--cut-sm);
+  --k-w: 1px;
+  --k-edge: transparent;
+  --k-base: transparent;
+  --k-film: transparent;
+  --k-image: none;
+  /* The inner cut sits 0.586 × the edge width further in, so the diagonal edge is as wide as the straight ones. */
+  --k-in: calc(var(--k) - var(--k-w) * 0.586);
+  isolation: isolate;
+}
+
+.ui-btn::before,
+.ui-iconbtn::before,
+.ui-chip::before,
+.ui-input::before,
+.ui-select::before,
+.ui-seg::before,
+.ui-seg__thumb::before,
+.ui-toast__action::before,
+.ui-switch::before,
+.ui-checkbox__box::before,
+[data-cut]::before,
+.ui-btn::after,
+.ui-iconbtn::after,
+.ui-chip::after,
+.ui-input::after,
+.ui-select::after,
+.ui-seg::after,
+.ui-seg__thumb::after,
+.ui-toast__action::after,
+.ui-switch::after,
+.ui-checkbox__box::after,
+[data-cut]::after {
+  position: absolute;
+  z-index: -1;
+  content: '';
+  pointer-events: none;
+}
+
+/* The edge: the outer outline minus the inner one (even-odd), a ring exactly --k-w wide. */
+.ui-btn::before,
+.ui-iconbtn::before,
+.ui-chip::before,
+.ui-input::before,
+.ui-select::before,
+.ui-seg::before,
+.ui-seg__thumb::before,
+.ui-toast__action::before,
+.ui-switch::before,
+.ui-checkbox__box::before,
+[data-cut]::before {
+  inset: 0;
+  background: var(--k-edge);
+  clip-path: polygon(
+    evenodd,
+    var(--k) 0,
+    100% 0,
+    100% calc(100% - var(--k)),
+    calc(100% - var(--k)) 100%,
+    0 100%,
+    0 var(--k),
+    var(--k) 0,
+    calc(var(--k-w) + var(--k-in)) var(--k-w),
+    calc(100% - var(--k-w)) var(--k-w),
+    calc(100% - var(--k-w)) calc(100% - var(--k-w) - var(--k-in)),
+    calc(100% - var(--k-w) - var(--k-in)) calc(100% - var(--k-w)),
+    var(--k-w) calc(100% - var(--k-w)),
+    var(--k-w) calc(var(--k-w) + var(--k-in)),
+    calc(var(--k-w) + var(--k-in)) var(--k-w)
+  );
+  transition: background-color var(--dur-2) var(--ease-out);
+}
+
+/* The face, inside the edge. */
+.ui-btn::after,
+.ui-iconbtn::after,
+.ui-chip::after,
+.ui-input::after,
+.ui-select::after,
+.ui-seg::after,
+.ui-seg__thumb::after,
+.ui-toast__action::after,
+.ui-switch::after,
+.ui-checkbox__box::after,
+[data-cut]::after {
+  inset: var(--k-w);
+  background-color: var(--k-base);
+  background-image: var(--k-image);
+  box-shadow: inset 0 0 0 100vmax var(--k-film);
+  clip-path: polygon(var(--k-in) 0, 100% 0, 100% calc(100% - var(--k-in)), calc(100% - var(--k-in)) 100%, 0 100%, 0 var(--k-in));
+  transition:
+    background-color var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out);
+}

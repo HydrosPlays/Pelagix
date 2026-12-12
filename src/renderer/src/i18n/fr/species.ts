@@ -11,6 +11,8 @@ const messages: Translation<'species'> = {
   'unknown.open': 'Ouvrir le Pokédex',
   'retry': 'Réessayer',
   'showFewer': 'Afficher moins',
+  'id.line': '{number} · {generation}',
+  'id.notCaught': 'Pas encore capturé',
 
   'hero.alt.shiny': '{name} chromatique',
   'hero.alt.variant': '{name} avec {variant}',
@@ -24,6 +26,7 @@ const messages: Translation<'species'> = {
   'hero.noShiny.sweet': 'Il n’existe pas de rendu chromatique de cette sucrerie.',
   'hero.sweet': 'Sucrerie',
   'hero.variant': 'Variante',
+  'about.title': 'Données du Pokédex',
 
   'about.flavorError': 'La description du Pokédex n’a pas pu être chargée.',
   'about.height': 'Taille',
@@ -87,6 +90,7 @@ const messages: Translation<'species'> = {
   'where.logManually': 'Enregistrer à la main',
   'where.noGames': 'Cette forme n’est encore dans aucun jeu.',
   'where.showUnavailable': 'Afficher les indisponibles',
+  'where.legend.logged': 'Enregistré',
   'where.otherGames': 'Autres',
   'where.summary.obtainable': { one: 'Disponible dans {count} jeu', many: 'Disponible dans {count} jeux', other: 'Disponible dans {count} jeux' },
   'where.summary.event.first': { one: 'Événement uniquement dans {count}', many: 'Événement uniquement dans {count}', other: 'Événement uniquement dans {count}' },

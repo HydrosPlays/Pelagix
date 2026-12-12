@@ -5,6 +5,7 @@ import { useUiStore, type Toast, type ToastKind } from '@renderer/store/ui'
 import { cx } from './cx'
 import { Icon, ICON_NAMES, type IconName } from './Icon'
 import { Portal } from './Portal'
+import './cut.css'
 import './Toaster.css'
 
 const KIND_ICON: Record<ToastKind, IconName> = { info: 'info', success: 'success', error: 'error', achievement: 'medal' }

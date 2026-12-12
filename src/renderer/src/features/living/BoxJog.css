@@ -1,0 +1,19 @@
+/*
+ * The rail's jog wheel on the pages of boxes (BoxJog.tsx). The dial itself is the frame's
+ * (.frame-jog in shell/Frame.css); this adds the box readout under it, in the frame's ink.
+ */
+
+.box-jog {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.box-jog__readout {
+  color: var(--on-shell);
+  font: 400 10px/1 var(--font-hud);
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

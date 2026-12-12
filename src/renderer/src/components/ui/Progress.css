@@ -1,42 +1,43 @@
+/*
+ * ProgressBar and ProgressRing in the Smart Dex style: the slanted thin bar of Home's generation
+ * rows (the accent running into the neon) and a neon ring on a faint track.
+ */
+
 .ui-progress {
-  --progress-fill: var(--accent-grad);
-  --progress-glow: var(--accent-soft);
+  --progress-fill: linear-gradient(90deg, var(--acc), var(--neon));
   position: relative;
   width: 100%;
-  height: 8px;
+  height: 6px;
   overflow: hidden;
-  border-radius: var(--r-full);
-  background: var(--surface-inset);
-  box-shadow: inset 0 0 0 1px var(--line);
+  background: var(--line);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
 }
 
 .ui-progress--sm {
   height: 4px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 3px) 100%, 0 100%);
 }
 
 .ui-progress--lg {
-  height: 12px;
+  height: 10px;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
 }
 
 .ui-progress--gold {
-  --progress-fill: var(--gold-grad);
-  --progress-glow: var(--gold-soft);
+  --progress-fill: linear-gradient(90deg, color-mix(in srgb, var(--gold) 72%, var(--bg)), var(--gold));
 }
 
 .ui-progress--success {
   --progress-fill: var(--success);
-  --progress-glow: var(--success-soft);
 }
 
 .ui-progress--catch {
-  --progress-fill: var(--catch-grad);
-  --progress-glow: var(--catch-soft);
+  --progress-fill: linear-gradient(90deg, color-mix(in srgb, var(--catch) 70%, var(--bg)), var(--catch));
 }
 
 .ui-progress__fill {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
   background: var(--progress-fill);
   transform-origin: left center;
   transition: transform var(--dur-4) var(--ease-out);
@@ -49,7 +50,7 @@
 /* ---------------------------------------------------------------- ring */
 
 .ui-ring {
-  --ring-color: var(--accent);
+  --ring-color: var(--neon);
   position: relative;
   flex: none;
 }
@@ -79,8 +80,9 @@
   transition: stroke-dashoffset 620ms var(--ease-out);
 }
 
+.ui-ring--accent .ui-ring__arc,
 .ui-ring.is-complete .ui-ring__arc {
-  filter: drop-shadow(0 0 4px var(--ring-color));
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--ring-color) 55%, transparent));
 }
 
 .ui-ring__center {
@@ -91,6 +93,7 @@
   justify-content: center;
   font-weight: var(--fw-semibold);
   line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------------------------------------------------------------- ticker */

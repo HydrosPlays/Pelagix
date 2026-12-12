@@ -132,7 +132,7 @@ const messages: Translation<'living'> = {
   'grid.labelShiny': 'Plätze im Schillernden Living Dex',
   'grid.labelHome': 'Plätze im HOME Dex',
   'grid.labelHomeShiny': 'Plätze im Schillernden HOME Dex',
-  'grid.hint': 'Mit den Pfeiltasten wechselst du zwischen den Plätzen, mit Enter öffnest du einen.',
+  'grid.hint': 'Mit den Pfeiltasten wechselst du zwischen den Plätzen; der gewählte Platz steht neben den Boxen. Mit Enter gehst du zu seinen Aktionen.',
   'grid.hintHome': 'Mit den Pfeiltasten wechselst du zwischen den Plätzen. Enter markiert ein gefangenes Pokémon als in Pokémon HOME oder öffnet den Platz, wenn er mehrere oder keine Einträge enthält.',
   'grid.otherPokemon': 'Weitere Pokémon',
   'grid.missing': { one: '{count} fehlt', other: '{count} fehlen' },
@@ -159,7 +159,21 @@ const messages: Translation<'living'> = {
   'toolbar.missingOnly.unavailable': 'Aus, solange „Aufbewahrt in“ filtert: Ein fehlender Platz enthält kein Pokémon, das aufbewahrt sein könnte.',
   'find.bodyStored': '{name} ist nicht dort aufbewahrt, daher wurde „Aufbewahrt in“ auf „Überall“ zurückgesetzt.',
   'empty.stored.title': 'Dort ist nichts aufbewahrt',
-  'empty.stored.description': 'Kein gefangenes Pokémon in dieser Ansicht hat diesen Aufbewahrungsort. Du legst ihn in den Details eines Eintrags fest.'
+  'empty.stored.description': 'Kein gefangenes Pokémon in dieser Ansicht hat diesen Aufbewahrungsort. Du legst ihn in den Details eines Eintrags fest.',
+  'toolbar.label': 'Anordnung und Filter',
+  'picker.complete': '{complete}/{count} komplett',
+  'panel.title': 'Gewählter Platz',
+  'panel.place': '{box} · {cell}',
+  'panel.game': 'Spiel',
+  'panel.date': 'Gefangen',
+  'panel.ball': 'Ball',
+  'panel.entries': 'Einträge',
+  'panel.allEntries': { one: '{count} Eintrag', other: '{count} Einträge' },
+  'jog.label': 'Boxen, {number} von {count}',
+  'jog.labelNone': 'Boxen',
+  'jog.previous': 'Vorherige Box: {box}',
+  'jog.next': 'Nächste Box: {box}',
+  'side.label': 'Gewählter Platz und Navigation'
 }
 
 export default messages

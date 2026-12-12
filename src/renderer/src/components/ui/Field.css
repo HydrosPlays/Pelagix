@@ -1,3 +1,8 @@
+/*
+ * Fields in the Smart Dex style. The label is a mono HUD label; the box is a chamfered well
+ * (cut.css) whose edge turns into a 2 px neon line while it has the focus, following the cut.
+ */
+
 .ui-field {
   display: flex;
   flex-direction: column;
@@ -9,76 +14,106 @@
   display: flex;
   align-items: baseline;
   gap: var(--sp-2);
-  color: var(--text-2);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-medium);
+  color: var(--ink-2);
+  font: 400 11px/1.35 var(--font-hud);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
 }
 
 .ui-field__optional {
-  color: var(--text-3);
-  font-size: var(--fs-2xs);
-  font-weight: var(--fw-regular);
+  color: var(--dim);
+  font: inherit;
+  font-size: 10px;
+  letter-spacing: inherit;
+}
+
+:root:is(:lang(ja), :lang(ko), :lang(zh-Hans), :lang(zh-Hant)) .ui-field__label {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: var(--fw-medium);
+}
+
+:root:is(:lang(ja), :lang(ko), :lang(zh-Hans), :lang(zh-Hant)) .ui-field__optional {
+  font-size: 11px;
 }
 
 .ui-field__hint {
-  color: var(--text-3);
+  color: var(--dim);
   font-size: var(--fs-xs);
   line-height: var(--lh-snug);
 }
 
 .ui-field__hint.is-error {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
   color: var(--danger-text);
+  font-weight: var(--fw-medium);
+}
+
+/* A small warning diamond ahead of an error, as the HUD headers carry their neon one. */
+.ui-field__hint.is-error::before {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  content: '';
+  transform: translateY(-1px);
 }
 
 /* ---------------------------------------------------------------- the input box */
 
 .ui-input {
+  --k: 6px;
+  --k-edge: var(--line-strong);
+  --k-base: var(--ui-under, var(--bg));
+  --k-film: var(--surface-inset);
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--sp-2);
   min-width: 0;
   height: var(--ctl-md);
   padding: 0 var(--sp-3);
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--surface-inset);
-  color: var(--text-1);
-  transition:
-    border-color var(--dur-2) var(--ease-out),
-    box-shadow var(--dur-2) var(--ease-out),
-    background-color var(--dur-2) var(--ease-out);
+  border: 0;
+  border-radius: 0;
+  color: var(--ink);
   -webkit-app-region: no-drag;
 }
 
 .ui-input--sm {
+  --k: 5px;
   height: var(--ctl-sm);
   padding: 0 var(--sp-2);
-  border-radius: var(--r-sm);
   font-size: var(--fs-sm);
 }
 
 .ui-input--lg {
+  --k: 8px;
   height: var(--ctl-lg);
   padding: 0 var(--sp-4);
-  border-radius: var(--r-lg);
   font-size: var(--fs-lg);
 }
 
 .ui-input:hover:not(.is-disabled) {
-  border-color: var(--line-strong);
+  --k-edge: color-mix(in srgb, var(--neon) 45%, var(--line-strong));
 }
 
-.ui-input:focus-within {
-  border-color: var(--line-accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+.ui-input:focus-within,
+.ui-input.is-open {
+  --k-w: 2px;
+  --k-edge: var(--focus-ring);
 }
 
-.ui-input.is-invalid {
-  border-color: var(--danger);
+.ui-input.is-invalid,
+.ui-input.is-invalid:hover:not(.is-disabled) {
+  --k-edge: var(--danger);
 }
 
 .ui-input.is-invalid:focus-within {
-  box-shadow: 0 0 0 3px var(--danger-soft);
+  --k-w: 2px;
+  --k-edge: var(--danger);
 }
 
 .ui-input.is-disabled {
@@ -97,8 +132,13 @@
   cursor: text;
 }
 
+/* The box itself shows the focus; the browser's ring around the bare text would double it. */
+.ui-input__control:focus-visible {
+  outline: none;
+}
+
 .ui-input__control::placeholder {
-  color: var(--text-3);
+  color: var(--dim);
   opacity: 1;
 }
 
@@ -110,25 +150,28 @@
   display: inline-flex;
   flex: none;
   align-items: center;
-  color: var(--text-3);
+  color: var(--dim);
+}
+
+.ui-input:focus-within > .ui-input__icon {
+  color: var(--neon-ink);
 }
 
 .ui-input__icon--button {
   margin-left: -4px;
   padding: 4px;
-  border-radius: var(--r-xs);
 }
 
 .ui-input__icon--button:hover:not(:disabled) {
   background: var(--surface-hover);
-  color: var(--text-1);
+  color: var(--ink);
 }
 
 .ui-input__suffix {
   display: inline-flex;
   flex: none;
   align-items: center;
-  color: var(--text-3);
+  color: var(--dim);
   font-size: var(--fs-sm);
 }
 
@@ -140,19 +183,19 @@
   width: 20px;
   height: 20px;
   margin-right: -4px;
-  border-radius: var(--r-full);
-  color: var(--text-3);
+  color: var(--dim);
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
 }
 
 .ui-input__clear:hover {
   background: var(--surface-hover);
-  color: var(--text-1);
+  color: var(--ink);
 }
 
 /* ---- text area ---- */
 
 .ui-input--area {
-  position: relative;
+  --k: 8px;
   align-items: stretch;
   height: auto;
   padding: 0;
@@ -167,13 +210,12 @@
 
 .ui-input__counter {
   position: absolute;
-  right: 10px;
+  right: 12px;
   bottom: 6px;
   padding: 0 4px;
-  border-radius: var(--r-xs);
-  background: var(--surface-solid);
-  color: var(--text-3);
-  font-size: var(--fs-2xs);
+  background: var(--ui-under, var(--bg));
+  color: var(--dim);
+  font: 400 11px/1.4 var(--font-hud);
   pointer-events: none;
 }
 
@@ -195,8 +237,8 @@
   justify-content: center;
   width: 26px;
   height: 26px;
-  border-radius: var(--r-sm);
-  color: var(--text-2);
+  color: var(--ink-2);
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
 }
 
 .ui-input--sm .ui-input__steppers button {
@@ -206,7 +248,7 @@
 
 .ui-input__steppers button:hover:not(:disabled) {
   background: var(--surface-hover);
-  color: var(--text-1);
+  color: var(--neon-ink);
 }
 
 .ui-input__steppers button:disabled {
@@ -223,7 +265,18 @@
   padding: 0;
 }
 
+.ui-input--date .ui-input__control::-webkit-datetime-edit-text {
+  color: var(--dim);
+}
+
+.ui-input--date .ui-input__control::-webkit-datetime-edit-day-field:focus,
+.ui-input--date .ui-input__control::-webkit-datetime-edit-month-field:focus,
+.ui-input--date .ui-input__control::-webkit-datetime-edit-year-field:focus {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
 .ui-input--date .ui-input__control:invalid::-webkit-datetime-edit,
 .ui-input--date .ui-input__control[value='']::-webkit-datetime-edit {
-  color: var(--text-3);
+  color: var(--dim);
 }

@@ -135,7 +135,7 @@ function OfferFoot({ footer, state, url, pending, overdue, spoken, footRef, onCl
         {spoken}
       </span>
       {alert && (
-        <div className={cx('upd-alert', `upd-alert--${alert.tone}`)} role="alert">
+        <div className={cx('upd-alert', `upd-alert--${alert.tone}`)} data-cut="" role="alert">
           <Icon name="warning" size={18} />
           <p className="upd-alert__text">{alert.text}</p>
         </div>

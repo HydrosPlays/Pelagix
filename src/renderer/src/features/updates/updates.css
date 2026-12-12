@@ -1,5 +1,6 @@
-/* Updates: the changelog and "What's new" windows, the release notes inside them, and the marker
-   in the navigation rail. Prefix: upd-. */
+/* Updates in the Smart Dex style: the changelog and "What's new" windows, the release notes
+   inside them, the marker in the navigation rail and the notice of the screens without one.
+   Prefix: upd-. Boxes take the chamfer of components/ui/cut.css (data-cut). */
 
 /* ================================================================ windows */
 
@@ -9,9 +10,9 @@
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: var(--r-md);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--neon-ink);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
 }
 
 .upd-dialog .ui-modal__header {
@@ -20,8 +21,9 @@
 
 /* The notes scroll under the header: a hairline shows where. */
 .upd-dialog .ui-modal__body {
+  margin: 0 1px;
   padding-top: var(--sp-5);
-  border-top: 1px solid var(--line);
+  border-top: 1px dashed var(--line);
 }
 
 .upd-link {
@@ -57,7 +59,7 @@
 .upd-foot__note {
   flex: 1 1 240px;
   min-width: 0;
-  color: var(--text-2);
+  color: var(--ink-2);
   font-size: var(--fs-sm);
   line-height: var(--lh-snug);
 }
@@ -72,14 +74,15 @@
 }
 
 .upd-alert {
+  --k: 8px;
+  --k-edge: color-mix(in srgb, var(--danger) 55%, transparent);
+  --k-film: var(--danger-soft);
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: var(--sp-3);
   padding: var(--sp-3) var(--sp-4);
-  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
-  border-radius: var(--r-md);
-  background: var(--danger-soft);
-  color: var(--text-1);
+  color: var(--ink);
   font-size: var(--fs-sm);
   line-height: var(--lh-snug);
 }
@@ -90,8 +93,8 @@
 }
 
 .upd-alert--warning {
-  border-color: color-mix(in srgb, var(--warning) 45%, transparent);
-  background: var(--warning-soft);
+  --k-edge: color-mix(in srgb, var(--warning) 50%, transparent);
+  --k-film: var(--warning-soft);
 }
 
 .upd-alert--warning > svg {
@@ -122,18 +125,18 @@
 }
 
 .upd-progress__label {
-  color: var(--text-2);
+  color: var(--ink-2);
   font-size: var(--fs-md);
 }
 
 .upd-progress__label b {
-  color: var(--text-1);
-  font-weight: var(--fw-semibold);
+  color: var(--neon-ink);
+  font-weight: var(--fw-bold);
 }
 
 .upd-progress__detail {
-  color: var(--text-3);
-  font-size: var(--fs-sm);
+  color: var(--dim);
+  font: 400 var(--fs-sm) / 1.3 var(--font-hud);
   white-space: nowrap;
 }
 
@@ -153,7 +156,7 @@
   justify-content: flex-start;
   flex-wrap: nowrap;
   gap: var(--sp-4);
-  color: var(--accent);
+  color: var(--neon-ink);
 }
 
 .upd-restarting__text {
@@ -179,9 +182,10 @@
 .upd-release + .upd-release {
   margin-top: var(--sp-6);
   padding-top: var(--sp-6);
-  border-top: 1px solid var(--line);
+  border-top: 1px dashed var(--line);
 }
 
+/* A HUD header per release: the neon diamond, the version in Michroma, the date in mono. */
 .upd-release__head {
   display: flex;
   flex-wrap: wrap;
@@ -190,15 +194,25 @@
   margin-bottom: var(--sp-4);
 }
 
+.upd-release__head::before {
+  flex: none;
+  align-self: center;
+  width: 8px;
+  height: 8px;
+  background: var(--neon);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  content: '';
+}
+
 .upd-release__version {
   flex: none;
-  font-size: var(--fs-lg);
-  font-weight: var(--fw-bold);
+  font: 400 17px/1.3 var(--font-head);
+  letter-spacing: 0.04em;
 }
 
 .upd-release__name {
   min-width: 0;
-  color: var(--text-2);
+  color: var(--ink-2);
   font-size: var(--fs-md);
   overflow-wrap: anywhere;
 }
@@ -206,12 +220,13 @@
 .upd-release__date {
   flex: none;
   margin-left: auto;
-  color: var(--text-3);
-  font-size: var(--fs-sm);
+  color: var(--dim);
+  font: 400 var(--fs-sm) / 1.3 var(--font-hud);
+  letter-spacing: 0.04em;
 }
 
 .upd-release__more {
-  color: var(--text-2);
+  color: var(--ink-2);
   font-size: var(--fs-sm);
 }
 
@@ -220,14 +235,15 @@
 }
 
 .upd-nonotes {
+  --k: var(--cut);
+  --k-edge: var(--line-strong);
+  --k-film: var(--surface-inset);
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--sp-4);
   padding: var(--sp-5);
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  background: var(--surface-inset);
-  color: var(--text-2);
+  color: var(--ink-2);
 }
 
 .upd-nonotes__icon {
@@ -237,9 +253,9 @@
   justify-content: center;
   width: 40px;
   height: 40px;
-  border-radius: 50%;
   background: var(--surface-2);
-  color: var(--text-3);
+  color: var(--dim);
+  clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
 }
 
 /* ================================================================ Markdown
@@ -310,16 +326,16 @@
 .upd-md .upd-md-h4,
 .upd-md .upd-md-h5,
 .upd-md .upd-md-h6 {
-  color: var(--text-3);
-  font-size: var(--fs-2xs);
-  letter-spacing: var(--tracking-caps);
+  color: var(--dim);
+  font: 400 var(--fs-2xs) / 1.3 var(--font-hud);
+  letter-spacing: var(--track-hud);
   text-transform: uppercase;
 }
 
 /* ---- links ---- */
 
 .upd-md .upd-md-link {
-  color: var(--accent);
+  color: var(--neon-ink);
   font-weight: var(--fw-medium);
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
@@ -415,7 +431,6 @@
 
 .upd-md .upd-md-code {
   padding: 1px 5px;
-  border-radius: var(--r-xs);
   /* A long path or command wraps where it must, and each piece keeps its own frame. */
   white-space: pre-wrap;
   -webkit-box-decoration-break: clone;
@@ -502,23 +517,22 @@
 
 .upd-md .upd-md-alert {
   padding: var(--sp-3) var(--sp-4);
-  border-radius: 0 var(--r-md) var(--r-md) 0;
   background: color-mix(in srgb, var(--upd-quote) 9%, transparent);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
 }
 
 .upd-md .upd-md-alert::before {
   display: block;
   margin-bottom: 2px;
   color: var(--upd-label);
-  font-size: var(--fs-2xs);
-  font-weight: var(--fw-semibold);
-  letter-spacing: var(--tracking-caps);
+  font: 400 var(--fs-2xs) / 1.3 var(--font-hud);
+  letter-spacing: var(--track-hud);
   text-transform: uppercase;
 }
 
 .upd-md .upd-md-alert-note {
-  --upd-quote: var(--accent);
-  --upd-label: var(--accent);
+  --upd-quote: var(--neon);
+  --upd-label: var(--neon-ink);
 }
 
 .upd-md .upd-md-alert-note::before {
@@ -582,27 +596,24 @@
   height: 40px;
   padding: 0 var(--sp-3);
   overflow: hidden;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-md);
-  background: var(--accent-softer);
-  color: var(--accent-strong);
+  color: var(--neon-ink);
   font-size: var(--fs-md);
   font-weight: var(--fw-semibold);
   text-align: left;
-  transition:
-    background-color var(--dur-2) var(--ease-out),
-    border-color var(--dur-2) var(--ease-out);
   -webkit-app-region: no-drag;
 }
 
-.upd-indicator:hover {
-  border-color: var(--line-accent);
-  background: var(--accent-soft);
+/* The labelled marker (the collapsed one is a key of the frame's rail, styled there). */
+.upd-indicator:not(.is-collapsed) {
+  --k: 8px;
+  --k-edge: var(--line-strong);
+  --k-film: var(--accent-softer);
 }
 
-.upd-indicator.is-ready {
-  border-color: var(--line-accent);
-  background: var(--accent-soft);
+.upd-indicator:not(.is-collapsed):hover,
+.upd-indicator.is-ready:not(.is-collapsed) {
+  --k-edge: var(--line-accent);
+  --k-film: var(--accent-soft);
 }
 
 .upd-indicator__icon {
@@ -620,7 +631,7 @@
   height: 8px;
   border: 2px solid var(--bg-1);
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--neon);
   box-sizing: content-box;
 }
 
@@ -643,7 +654,7 @@
 .upd-indicator__bar > span {
   display: block;
   height: 100%;
-  background: var(--accent-grad);
+  background: linear-gradient(90deg, var(--acc), var(--neon));
   transform-origin: left center;
   transition: transform var(--dur-4) var(--ease-out);
 }
@@ -663,14 +674,17 @@
 /* ================================================================ notice on the screens without a rail */
 
 .upd-notice {
+  --k: 8px;
+  --k-edge: var(--line-accent);
+  --k-base: var(--ui-under, var(--bg));
+  --k-film: var(--accent-softer);
+  --k-image: linear-gradient(90deg, var(--neon) 0 2px, transparent 2px);
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--sp-3);
   padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);
-  border: 1px solid var(--line-accent);
-  border-radius: var(--r-md);
-  background: var(--accent-softer);
-  color: var(--text-1);
+  color: var(--ink);
   font-size: var(--fs-sm);
   line-height: var(--lh-snug);
   text-align: left;
@@ -680,7 +694,7 @@
 .upd-notice__icon {
   display: flex;
   flex: none;
-  color: var(--accent-strong);
+  color: var(--neon-ink);
 }
 
 .upd-notice__text {

@@ -2,7 +2,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } f
 import { SYSTEM_BY_ID, type SystemId } from '@shared/games'
 import type { CatchEntry, EntryKind } from '@shared/save-types'
 import { BallIcon, EntryRowHeader, GameIcon, ShinyMark, SystemIcon } from '@renderer/components/pokemon'
-import { Button, Checkbox, Chip, Dialog, EmptyState, IconButton, Kbd, NumberTicker, Select, TextField, Tooltip, cx, useEscapeLayer, useScrollParent } from '@renderer/components/ui'
+import { Button, Checkbox, Chip, Dialog, EmptyState, IconButton, Kbd, NumberTicker, PageHeader, Select, TextField, Tooltip, cx, useEscapeLayer, useScrollParent } from '@renderer/components/ui'
 import { focusIsLost, whenPageReleased } from '@renderer/features/living/focus'
 import { useElementHeight, useElementWidth, useStuckFlag } from '@renderer/features/living/windowing'
 import { rich, useT, type MessageKey } from '@renderer/i18n'
@@ -279,12 +279,7 @@ export default function JournalPage() {
   if (entries.length === 0) {
     return (
       <div className="page journal">
-        <header className="page-header">
-          <div>
-            <h1 className="page-title">{t('journal.page.title')}</h1>
-            <p className="page-subtitle">{t('journal.page.subtitleEmpty')}</p>
-          </div>
-        </header>
+        <PageHeader title={t('journal.page.title')} subtitle={t('journal.page.subtitleEmpty')} />
         <EmptyState
           size="lg"
           icon="journal"
@@ -313,12 +308,11 @@ export default function JournalPage() {
 
   return (
     <div className="page journal">
-      <header className="page-header">
-        <div>
-          <h1 className="page-title">{t('journal.page.title')}</h1>
-          <p className="page-subtitle">{t('journal.page.subtitle')}</p>
-        </div>
-        <div className="journal-actions">
+      <PageHeader
+        title={t('journal.page.title')}
+        subtitle={t('journal.page.subtitle')}
+        actions={
+          <>
           <Select<JournalSort>
             wrapperClassName="journal-actions__sort"
             ariaLabel={t('journal.sort.label')}
@@ -337,33 +331,34 @@ export default function JournalPage() {
           <Button ref={selectButton} variant={selecting ? 'primary' : 'subtle'} icon="check" aria-pressed={selecting} onClick={() => (selecting ? leaveSelection() : setSelecting(true))}>
             {selecting ? t('common.done') : t('journal.select.start')}
           </Button>
-        </div>
-      </header>
+          </>
+        }
+      />
 
       <section className="journal-summary" aria-label={t('journal.summary.label')}>
-        <div className="journal-stat">
-          <span className="u-eyebrow">{t('journal.summary.entries')}</span>
-          <NumberTicker value={summary.entries} className="journal-stat__value" />
+        <div className="hud-panel journal-stat">
+          <span className="journal-stat__label">{t('journal.summary.entries')}</span>
+          <NumberTicker value={summary.entries} className="hud-num journal-stat__value" />
         </div>
-        <div className="journal-stat">
-          <span className="u-eyebrow">{t('journal.summary.pokemon')}</span>
-          <NumberTicker value={summary.pokemon} className="journal-stat__value" />
+        <div className="hud-panel journal-stat">
+          <span className="journal-stat__label">{t('journal.summary.pokemon')}</span>
+          <NumberTicker value={summary.pokemon} className="hud-num journal-stat__value" />
         </div>
-        <div className="journal-stat journal-stat--shiny">
-          <span className="u-eyebrow">{t('common.shiny')}</span>
-          <span className="journal-stat__value">
+        <div className="hud-panel journal-stat journal-stat--shiny">
+          <span className="journal-stat__label">{t('common.shiny')}</span>
+          <span className="hud-num journal-stat__value">
             <ShinyMark size={18} label="" />
             <NumberTicker value={summary.shiny} />
           </span>
         </div>
-        <div className="journal-stat journal-stat--wide">
-          <span className="u-eyebrow">
+        <div className="hud-panel journal-stat journal-stat--wide">
+          <span className="journal-stat__label">
             {summary.unknownGames > 0 ? t('journal.summary.gamesUnknown', { games: gamesCount, count: summary.unknownGames }) : gamesCount}
           </span>
           <div ref={gamesRef} className="journal-icons">
             {summary.games.slice(0, shownGames).map(({ game, count }) => (
               <Tooltip key={game.id} content={t('journal.summary.iconTip', { name: gameName(game.id), count })}>
-                <button type="button" className={cx('journal-icons__item', filters.games.includes(game.id) && 'is-on')} aria-pressed={filters.games.includes(game.id)} aria-label={t('journal.summary.filterBy', { name: gameName(game.id), count })} onClick={() => setFilters({ games: toggleIn(filters.games, game.id) })}>
+                <button type="button" data-cut="" className={cx('journal-icons__item', filters.games.includes(game.id) && 'is-on')} aria-pressed={filters.games.includes(game.id)} aria-label={t('journal.summary.filterBy', { name: gameName(game.id), count })} onClick={() => setFilters({ games: toggleIn(filters.games, game.id) })}>
                   <GameIcon game={game} size={28} tooltip={false} alt="" />
                 </button>
               </Tooltip>
@@ -375,12 +370,12 @@ export default function JournalPage() {
             )}
           </div>
         </div>
-        <div className="journal-stat journal-stat--systems">
-          <span className="u-eyebrow">{t('journal.summary.systems', { count: summary.systems.length })}</span>
+        <div className="hud-panel journal-stat journal-stat--systems">
+          <span className="journal-stat__label">{t('journal.summary.systems', { count: summary.systems.length })}</span>
           <div className="journal-icons">
             {summary.systems.map(({ system, name, count }) => (
               <Tooltip key={system} content={t('journal.summary.iconTip', { name, count })}>
-                <button type="button" className={cx('journal-icons__item journal-icons__item--system', filters.systems.includes(system) && 'is-on')} aria-pressed={filters.systems.includes(system)} aria-label={t('journal.summary.filterBy', { name, count })} onClick={() => setFilters({ systems: toggleIn(filters.systems, system) })}>
+                <button type="button" data-cut="" className={cx('journal-icons__item journal-icons__item--system', filters.systems.includes(system) && 'is-on')} aria-pressed={filters.systems.includes(system)} aria-label={t('journal.summary.filterBy', { name, count })} onClick={() => setFilters({ systems: toggleIn(filters.systems, system) })}>
                   <SystemIcon system={system} size={20} label="" />
                 </button>
               </Tooltip>
@@ -389,7 +384,7 @@ export default function JournalPage() {
         </div>
       </section>
 
-      <div ref={barRef} className="journal-bar">
+      <div ref={barRef} className="journal-bar" data-cut="">
         <div className="journal-bar__filters" role="search" aria-label={t('journal.filter.label')}>
           <TextField wrapperClassName="journal-bar__text" icon="search" clearable value={filters.text} placeholder={t('journal.filter.text.placeholder')} aria-label={t('journal.filter.text.label')} onChange={(value) => setFilters({ text: value })} />
           <FilterMenu label={t('journal.filter.game')} searchLabel={t('journal.filter.game.search')} options={gameOptions} selected={filters.games} searchable={gameOptions.length > 8} onChange={(games) => setFilters({ games })} />

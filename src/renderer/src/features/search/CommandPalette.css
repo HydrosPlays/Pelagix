@@ -1,4 +1,7 @@
-/* The command palette. Prefix: cmdk-. */
+/*
+ * The command palette in the Smart Dex style: a chamfered panel with a real 1 px edge over the
+ * dimmed screen, HUD group headers, a neon bar on the highlighted row. Prefix: cmdk-.
+ */
 
 .cmdk {
   position: fixed;
@@ -20,19 +23,36 @@
 }
 
 .cmdk__panel {
+  --cut: 18px;
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 640px;
-  max-height: min(580px, 100%);
-  overflow: hidden;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-xl);
-  background: var(--surface-solid);
-  box-shadow:
-    var(--shadow-3),
-    var(--highlight-inset);
+  max-width: 660px;
+  max-height: min(600px, 100%);
+  color: var(--ink);
+  isolation: isolate;
   outline: none;
+}
+
+/* The chamfered body: an edge layer and, 1 px inside it, the opaque raised surface. */
+.cmdk__panel::before,
+.cmdk__panel::after {
+  position: absolute;
+  z-index: -1;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  content: '';
+}
+
+.cmdk__panel::before {
+  inset: 0;
+  background: linear-gradient(135deg, var(--neon) 0, var(--edge) 22%, var(--edge) 78%, var(--neon) 100%);
+}
+
+.cmdk__panel::after {
+  inset: 1px;
+  background: var(--bg-raised);
+  clip-path: polygon(calc(var(--cut) - 0.59px) 0, 100% 0, 100% calc(100% - var(--cut) + 0.59px), calc(100% - var(--cut) + 0.59px) 100%, 0 100%, 0 calc(var(--cut) - 0.59px));
 }
 
 /* ---------------------------------------------------------------- search row */
@@ -42,13 +62,14 @@
   flex: none;
   align-items: center;
   gap: var(--sp-3);
-  height: 58px;
-  padding: 0 var(--sp-4) 0 18px;
+  height: 60px;
+  padding: 0 18px 0 24px;
   border-bottom: 1px solid var(--line);
 }
 
 .cmdk__search-icon {
-  color: var(--accent);
+  flex: none;
+  color: var(--neon-ink);
 }
 
 .cmdk__input {
@@ -58,14 +79,15 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--text-1);
-  font-size: var(--fs-lg);
+  caret-color: var(--neon);
+  color: var(--ink);
+  font: 500 17px/1 var(--font-body);
   outline: none;
   cursor: text;
 }
 
 .cmdk__input::placeholder {
-  color: var(--text-3);
+  color: var(--dim);
   opacity: 1;
 }
 
@@ -74,14 +96,36 @@
 .cmdk__list {
   flex: 1;
   min-height: 0;
-  padding: 2px var(--sp-2) var(--sp-2);
+  padding: 4px 10px 10px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scroll-padding-block: 34px 8px;
+  scroll-padding-block: 36px 10px;
+  scrollbar-width: thin;
 }
 
+.cmdk__group + .cmdk__group {
+  margin-top: 4px;
+}
+
+/* A HUD header: a small neon diamond and the mono title. */
 .cmdk__group-title {
-  padding: var(--sp-3) 10px 6px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 10px 6px;
+  color: var(--dim);
+  font: 400 11px/1.3 var(--font-hud);
+  letter-spacing: var(--track-hud);
+  text-transform: uppercase;
+}
+
+.cmdk__group-title::before {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background: var(--neon);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  content: '';
 }
 
 .cmdk-item {
@@ -90,29 +134,28 @@
   align-items: center;
   gap: var(--sp-3);
   min-height: 44px;
-  padding: 2px 10px;
-  border-radius: var(--r-md);
-  color: var(--text-1);
+  padding: 2px 10px 2px 12px;
+  color: var(--ink);
   cursor: pointer;
 }
 
 .cmdk-item--pokemon {
-  min-height: 50px;
+  min-height: 52px;
 }
 
 .cmdk-item.is-active {
-  background: var(--surface-hover);
+  background: linear-gradient(90deg, var(--accent-soft), var(--accent-softer) 60%, transparent);
 }
 
-/* Marker bar on the highlighted row. */
+/* The neon bar on the highlighted row. */
 .cmdk-item.is-active::before {
   position: absolute;
-  top: 10px;
-  bottom: 10px;
+  top: 6px;
+  bottom: 6px;
   left: 0;
-  width: 3px;
-  border-radius: var(--r-full);
-  background: var(--accent-grad);
+  width: 2px;
+  background: var(--neon);
+  box-shadow: 0 0 8px var(--glow);
   content: '';
 }
 
@@ -126,55 +169,83 @@
 }
 
 .cmdk-item__icon {
+  --c: 7px;
+  position: relative;
   height: 32px;
-  border-radius: var(--r-md);
-  background: var(--surface-3);
-  color: var(--text-2);
+  color: var(--ink-2);
+  isolation: isolate;
+}
+
+/* A small chamfered key with a 1 px edge, the same build as the panel. */
+.cmdk-item__icon::before,
+.cmdk-item__icon::after {
+  position: absolute;
+  z-index: -1;
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+  content: '';
+}
+
+.cmdk-item__icon::before {
+  inset: 0;
+  background: var(--line);
+}
+
+.cmdk-item__icon::after {
+  inset: 1px;
+  background: var(--bg-raised);
+  background-image: linear-gradient(var(--panel-strong), var(--panel-strong));
+  clip-path: polygon(calc(var(--c) - 0.59px) 0, 100% 0, 100% calc(100% - var(--c) + 0.59px), calc(100% - var(--c) + 0.59px) 100%, 0 100%, 0 calc(var(--c) - 0.59px));
 }
 
 .cmdk-item.is-active .cmdk-item__icon {
-  background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--neon-ink);
 }
 
-.cmdk-item__icon.is-gold,
+.cmdk-item.is-active .cmdk-item__icon::before {
+  background: var(--neon);
+}
+
+.cmdk-item__icon.is-gold {
+  color: var(--shiny-ink);
+}
+
+.cmdk-item__icon.is-gold::after {
+  background-image: linear-gradient(var(--gold-soft), var(--gold-soft));
+}
+
 .cmdk-item.is-active .cmdk-item__icon.is-gold {
-  background: var(--gold-soft);
-  color: var(--gold-text);
+  color: var(--shiny-ink);
 }
 
-.cmdk-item__icon.is-catch,
-.cmdk-item.is-active .cmdk-item__icon.is-catch {
-  background: var(--catch-soft);
+.cmdk-item.is-active .cmdk-item__icon.is-gold::before {
+  background: var(--shiny);
 }
 
 .cmdk-item__text {
   display: flex;
   flex: 1;
   align-items: baseline;
-  gap: var(--sp-2);
+  gap: 10px;
   min-width: 0;
 }
 
 .cmdk-item__label {
   min-width: 0;
   overflow: hidden;
-  font-size: var(--fs-md);
-  font-weight: var(--fw-medium);
+  font: 500 15px/1.3 var(--font-body);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .cmdk-item--pokemon .cmdk-item__label {
-  font-weight: var(--fw-semibold);
+  font-weight: 600;
 }
 
 .cmdk-item__sub {
   flex: none;
-  color: var(--text-3);
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-medium);
-  letter-spacing: 0.04em;
+  color: var(--dim);
+  font: 400 11px/1 var(--font-hud);
+  letter-spacing: 0.06em;
 }
 
 .cmdk-item__types {
@@ -192,11 +263,17 @@
 
 .cmdk-item__hint {
   flex: none;
-  color: var(--text-3);
-  font-size: var(--fs-xs);
+  color: var(--dim);
+  font: 400 11px/1 var(--font-hud);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
 }
 
-/* The Enter key cap takes the place of nothing: it is laid out always and shown on the highlighted row. */
+.cmdk-item.is-active .cmdk-item__hint {
+  color: var(--neon-ink);
+}
+
+/* The Enter key cap is laid out on every row and shown on the highlighted one. */
 .cmdk-item__enter {
   display: inline-flex;
   flex: none;
@@ -213,21 +290,24 @@
   align-items: center;
   gap: var(--sp-1);
   padding: var(--sp-10) var(--sp-6);
-  color: var(--text-3);
+  color: var(--dim);
   text-align: center;
+}
+
+.cmdk__empty svg {
+  color: var(--neon-ink);
 }
 
 .cmdk__empty-title {
   margin-top: var(--sp-2);
   overflow-wrap: anywhere;
-  color: var(--text-1);
-  font-size: var(--fs-lg);
-  font-weight: var(--fw-semibold);
+  color: var(--ink);
+  font: 600 17px/1.3 var(--font-body);
 }
 
 .cmdk__empty-hint {
-  color: var(--text-2);
-  font-size: var(--fs-sm);
+  color: var(--ink-2);
+  font-size: 14px;
 }
 
 /* ---------------------------------------------------------------- footer */
@@ -237,16 +317,28 @@
   flex: none;
   align-items: center;
   gap: var(--sp-5);
-  height: 38px;
-  padding: 0 var(--sp-4);
+  min-height: 40px;
+  padding: 0 30px 0 22px;
   border-top: 1px solid var(--line);
-  background: var(--surface-1);
-  color: var(--text-3);
-  font-size: var(--fs-xs);
+  color: var(--dim);
+  font: 400 11px/1 var(--font-hud);
+  letter-spacing: 0.06em;
 }
 
 .cmdk__key {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.cmdk__key--end {
+  margin-left: auto;
+}
+
+/* At the smallest window the footer keeps the three keys of the palette itself. */
+@media (max-width: 760px) {
+  .cmdk__key--end {
+    display: none;
+  }
 }

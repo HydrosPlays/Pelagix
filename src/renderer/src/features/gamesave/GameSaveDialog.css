@@ -1,4 +1,8 @@
-/* The preview of "Import from a game save" (GameSaveDialog). */
+/*
+ * The preview of "Import from a game save" and "Import from ShinyDex" (GameSaveDialog), in the
+ * Smart Dex style: count chips, the list in a chamfered well (data-cut), each row a line of it with
+ * a neon bar while it is chosen.
+ */
 
 .gamesave {
   display: flex;
@@ -14,15 +18,21 @@
 }
 
 .gamesave__note {
+  --k: 7px;
+  --k-edge: color-mix(in srgb, var(--warning) 45%, transparent);
+  --k-film: var(--warning-soft);
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
   color: var(--warning-text);
+  font-size: var(--fs-sm);
 }
 
 .gamesave__empty {
   padding: var(--sp-6) 0;
-  color: var(--text-2);
+  color: var(--ink-2);
   text-align: center;
 }
 
@@ -34,16 +44,21 @@
 
 .gamesave__picked {
   margin-right: auto;
-  color: var(--text-2);
-  font-variant-numeric: tabular-nums;
+  color: var(--neon-ink);
+  font: 400 12px/1.3 var(--font-hud);
+  letter-spacing: 0.06em;
 }
 
 .gamesave__list {
+  --k: var(--cut);
+  --k-edge: var(--line-strong);
+  --k-base: var(--ui-under, var(--bg));
+  --k-film: var(--surface-inset);
+  position: relative;
   height: min(46vh, 448px);
   min-height: 168px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
   overflow: hidden;
+  clip-path: polygon(var(--k) 0, 100% 0, 100% calc(100% - var(--k)), calc(100% - var(--k)) 100%, 0 100%, 0 var(--k));
 }
 
 .gamesave__list .ui-vgrid__cell {
@@ -58,8 +73,9 @@
   align-items: center;
   gap: var(--sp-3);
   height: 100%;
+  margin: 0 1px;
   padding: 0 var(--sp-4);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px dashed var(--line);
 }
 
 .gamesave-row:not(.gamesave-row--off) {
@@ -71,6 +87,11 @@
 }
 
 .gamesave-row.is-checked {
+  background: var(--accent-softer);
+  box-shadow: inset 2px 0 0 var(--neon);
+}
+
+.gamesave-row.is-checked:hover {
   background: var(--accent-soft);
 }
 
@@ -88,7 +109,7 @@
   justify-content: center;
   width: 40px;
   height: 40px;
-  color: var(--text-3);
+  color: var(--dim);
 }
 
 .gamesave-row__name {
@@ -107,13 +128,14 @@
   align-items: center;
   gap: var(--sp-1);
   min-width: 0;
-  color: var(--text-1);
+  color: var(--ink);
   font-weight: var(--fw-semibold);
 }
 
 .gamesave-row__detail {
-  color: var(--text-2);
+  color: var(--ink-2);
   font-size: var(--fs-sm);
+  font-style: italic;
 }
 
 .gamesave-row__game,
@@ -132,7 +154,8 @@
 }
 
 .gamesave-row__level {
-  color: var(--text-2);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

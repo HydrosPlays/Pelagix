@@ -84,8 +84,7 @@ function LogButton({ label, onClick }: { label: string; onClick: () => void }) {
   const t = useT()
   return (
     <button type="button" className="sp-log" aria-label={label} onClick={onClick}>
-      <Icon name="pokeball" size={14} />
-      <span>{t('species.source.log')}</span>
+      {t('species.source.log')}
     </button>
   )
 }
@@ -152,8 +151,12 @@ function WikiPlace({ name, link }: { name: string; link: PlaceLink }) {
         openWikiPage(link.url)
       }}
     >
-      <span className="sp-src__placename">{name}</span>
-      <Icon name="external" size={12} className="sp-src__ext" />
+      {/* A no-break space keeps the arrow on the line of the last word. */}
+      <span className="sp-src__wikiname">{name}</span>
+      {'\u00a0'}
+      <span className="sp-src__ext" aria-hidden="true">
+        ↗
+      </span>
     </a>
   )
 }

@@ -3,9 +3,8 @@
  *
  *   npm run screenshots                     build, then capture everything into docs/screenshots
  *   npm run screenshots -- --only 04,05     only the shots whose file name starts with 04 or 05
- *   npm run screenshots -- --no-build       reuse out/ as it is
+ *   npm run screenshots -- --no-build       reuse src-tauri/target/release/Pelagix.exe as it is
  *   npm run screenshots -- --fresh          also throw away the downloaded sprites first
- *   npm run screenshots -- --visible        leave the window on screen (to watch a run)
  *   npm run screenshots -- --out <folder>   write somewhere else
  *
  * See README.md in this folder.
@@ -13,9 +12,8 @@
 
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
-import { dirname, join, relative, resolve } from 'node:path'
-import { HEIGHT, launchApp, resetUserData, ROOT, USER_DATA, WIDTH } from './app.mjs'
+import { join, relative, resolve } from 'node:path'
+import { DATA_DIR, HEIGHT, launchApp, resetDataDir, ROOT, WIDTH } from './app.mjs'
 import { DEMO_TODAY, demoSave, describeDemoSave } from './demo-save.mjs'
 import { optimizePng, pngSize } from './png.mjs'
 import { SHOTS } from './shots.mjs'
@@ -37,11 +35,8 @@ const started = Date.now()
 const log = (message) => console.log(message)
 
 if (!flag('no-build')) {
-  log('Building the app (electron-vite build) ...')
-  const require = createRequire(join(ROOT, 'package.json'))
-  const pkgPath = require.resolve('electron-vite/package.json')
-  const bin = join(dirname(pkgPath), require(pkgPath).bin['electron-vite'])
-  const built = spawnSync(process.execPath, [bin, 'build'], { cwd: ROOT, encoding: 'utf8' })
+  log('Building the app (npm run build) ...')
+  const built = spawnSync('npm run build', { cwd: ROOT, encoding: 'utf8', shell: true })
   if (built.status !== 0) {
     console.error(built.stdout, built.stderr)
     process.exit(1)
@@ -57,10 +52,10 @@ const [year, month, day] = DEMO_TODAY.split('-').map(Number)
 const clock = new Date(year, month - 1, day, 19, 30, 0)
 
 mkdirSync(outDir, { recursive: true })
-resetUserData({ fresh: flag('fresh') })
-log(`Scratch profile: ${USER_DATA}`)
+resetDataDir({ fresh: flag('fresh') })
+log(`Scratch data folder: ${DATA_DIR}`)
 
-const app = await launchApp({ save, clock, visible: flag('visible'), log })
+const app = await launchApp({ save, clock, log })
 const stage = createStage(app.page, { log })
 const results = []
 let failed = false
@@ -108,7 +103,7 @@ try {
   // The app has written its save for the last time. Whatever it changed on the way (the theme, for
   // the light picture), the collection and the dates of its achievements must be as they were given.
   try {
-    const written = JSON.parse(readFileSync(join(USER_DATA, 'save.json'), 'utf8'))
+    const written = JSON.parse(readFileSync(join(DATA_DIR, 'save.json'), 'utf8'))
     const same = written.entries.length === save.entries.length && JSON.stringify(Object.entries(written.achievements).sort()) === JSON.stringify(Object.entries(save.achievements).sort())
     log(`Save on disk after the run: ${written.entries.length} of ${save.entries.length} entries, ${Object.keys(written.achievements).length} achievements${same ? ', as given' : ''}`)
     if (!same) {
@@ -119,6 +114,6 @@ try {
     failed = true
     log(`  FAILED: the save could not be read back: ${err.message}`)
   }
-  log(`Electron exited with ${exitCode}. ${results.length} of ${wanted.length} shots written to ${relative(ROOT, outDir) || outDir} in ${((Date.now() - started) / 1000).toFixed(0)} s.`)
+  log(`The app exited with ${exitCode}. ${results.length} of ${wanted.length} shots written to ${relative(ROOT, outDir) || outDir} in ${((Date.now() - started) / 1000).toFixed(0)} s.`)
 }
 process.exit(failed ? 1 : 0)

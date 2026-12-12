@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Button, Icon, Spinner, cx, useScrollParent } from '@renderer/components/ui'
+import { Button, Icon, PageHeader, Spinner, cx, useScrollParent } from '@renderer/components/ui'
 import { useT } from '@renderer/i18n'
 import { motionOK } from '@renderer/lib/anim'
 import { isElectron } from '@renderer/lib/env'
@@ -60,7 +60,7 @@ function SaveStatus() {
   const updatedAt = useSaveStore((s) => s.save.updatedAt)
   const t = useT()
   return (
-    <div className={cx('settings-status', `settings-status--${state}`)} role="status" aria-live="polite">
+    <div className={cx('settings-status', `settings-status--${state}`)} data-cut="" role="status" aria-live="polite">
       <span className="settings-status__icon" aria-hidden="true">
         {state === 'saving' ? <Spinner size={14} /> : <Icon name={state === 'failing' ? 'warning' : 'check'} size={14} strokeWidth={2.4} />}
       </span>
@@ -97,7 +97,7 @@ function SaveAlert() {
   }
 
   return (
-    <div className="settings-alert" role="alert">
+    <div className="settings-alert" data-cut="" role="alert">
       <span className="settings-alert__icon" aria-hidden="true">
         <Icon name="warning" size={22} />
       </span>
@@ -146,12 +146,7 @@ export default function SettingsPage() {
 
   return (
     <div className="page settings">
-      <header className="page-header">
-        <div>
-          <h1 className="page-title">{t('settings.page.title')}</h1>
-          <p className="page-subtitle">{t('settings.page.subtitle')}</p>
-        </div>
-      </header>
+      <PageHeader title={t('settings.page.title')} subtitle={t('settings.page.subtitle')} />
 
       <SaveAlert />
 
@@ -161,7 +156,7 @@ export default function SettingsPage() {
             <ul>
               {SECTIONS.map((section) => (
                 <li key={section.id}>
-                  <button type="button" className={cx('settings-index__link', current === section.id && 'is-current')} aria-current={current === section.id ? 'true' : undefined} onClick={() => jump(section.id)}>
+                  <button type="button" className={cx('settings-index__link', current === section.id && 'is-current')} data-cut="" aria-current={current === section.id ? 'true' : undefined} onClick={() => jump(section.id)}>
                     <Icon name={section.icon} size={17} />
                     <span>{section.title}</span>
                   </button>

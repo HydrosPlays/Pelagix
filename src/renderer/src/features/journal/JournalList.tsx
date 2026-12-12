@@ -1,13 +1,17 @@
-import { memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type Ref } from 'react'
+import { memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent, type Ref } from 'react'
 import type { CatchEntry } from '@shared/save-types'
 import { ENTRY_CARD_METRICS, EntryCard, GameBadge, ShinyMark } from '@renderer/components/pokemon'
 import { Checkbox, Icon, cx } from '@renderer/components/ui'
 import { useT } from '@renderer/i18n'
+import { dexNo, formatDate } from '@renderer/lib/format'
 import { offsetsOf, rowAt, useRowWindow, type ScrollToRowOptions } from '@renderer/features/living/windowing'
-import { UNKNOWN_GAME, type JournalGroup, type JournalItem, type JournalListing } from './model'
+import { UNKNOWN_GAME, drawsLight, isFling, type JournalGroup, type JournalItem, type JournalListing } from './model'
 
 export const HEADER_HEIGHT = 40
 export const ROW_GAP = 4
+
+/** How long the list must be still before the rows drawn light during a fling are drawn in full. */
+export const SETTLE_MS = 140
 
 export interface JournalListHandle {
   /** Scrolls the entry's row into view. False when it is not listed or nothing had to move. */
@@ -105,6 +109,34 @@ const EntryRow = memo(function EntryRow({ item, selecting, selected, highlight, 
   )
 })
 
+/**
+ * A row as it is drawn while the list is flung past: the same frame and columns as a full row, with
+ * only its name, number and date. It is replaced by the full row as soon as the list is still, so a
+ * drag through thousands of entries mounts a light row per frame instead of the whole card.
+ */
+const LiteRow = memo(function LiteRow({ item }: { item: JournalItem }) {
+  return (
+    <div className="journal-entry" aria-hidden="true">
+      <div className="pk-entry pk-entry--row journal-entry__card journal-lite">
+        <div className="pk-entry__cols">
+          <span className="pk-entry__art" />
+          <div className="pk-entry__cell pk-entry__cell--name">
+            <div className="pk-entry__title">
+              <span className="pk-entry__name">{item.name}</span>
+            </div>
+            <div className="pk-entry__sub">
+              <span className="pk-entry__no">{dexNo(item.entry.species)}</span>
+            </div>
+          </div>
+          <div className="pk-entry__cell pk-entry__cell--date">
+            <span className="pk-entry__date">{formatDate(item.day)}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+})
+
 // ---------------------------------------------------------------- the list
 
 /** The control of an entry row that owns its keyboard focus: the row's own button, or its checkbox. */
@@ -123,6 +155,12 @@ export function JournalList({ listing, scroller, inset, selecting, selected, hig
   const pendingFocus = useRef<{ row: number; checkbox: boolean } | null>(null)
   const [focusRow, setFocusRow] = useState(-1)
   const [floating, setFloating] = useState<JournalGroup | null>(null)
+  // While the list is flung, rows that come into view are drawn light (see LiteRow).
+  const [flinging, setFlinging] = useState(false)
+  const lastTop = useRef<number | null>(null)
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  /** Keys of the rows on screen drawn in full at the last commit: they stay full during a fling. */
+  const fullRows = useRef<ReadonlySet<string>>(new Set())
   const { rows, rowOf } = listing
   const selectingNow = useRef(selecting)
   selectingNow.current = selecting
@@ -144,6 +182,16 @@ export function JournalList({ listing, scroller, inset, selecting, selected, hig
 
   // Keeps the floating header in step with the scroll: which group it names, and the push from the next one.
   const onFrame = useCallback((viewTop: number) => {
+    const flung = isFling(lastTop.current, viewTop)
+    lastTop.current = viewTop
+    if (flung) {
+      setFlinging(true)
+      if (settleTimer.current !== null) clearTimeout(settleTimer.current)
+      settleTimer.current = setTimeout(() => {
+        settleTimer.current = null
+        setFlinging(false)
+      }, SETTLE_MS)
+    }
     const { rows: r, offsets: o, nextHeader: n, inset: i } = frame.current
     const float = floatRef.current
     const line = viewTop + i
@@ -166,6 +214,12 @@ export function JournalList({ listing, scroller, inset, selecting, selected, hig
 
   // Rows changed under the same scroll position: the floating header may name a group that is gone.
   useEffect(refresh, [refresh, rows])
+  useEffect(
+    () => () => {
+      if (settleTimer.current !== null) clearTimeout(settleTimer.current)
+    },
+    []
+  )
 
   useImperativeHandle(
     ref,
@@ -261,6 +315,21 @@ export function JournalList({ listing, scroller, inset, selecting, selected, hig
   for (let i = win.start; i < win.end && i < rows.length; i++) mounted.push(i)
   if (focusRow >= 0 && focusRow < rows.length && (focusRow < win.start || focusRow >= win.end)) mounted.push(focusRow)
 
+  // During a fling a row that was not already on screen in full is drawn light, unless it holds the
+  // focus, is the one just logged, or the list is in selection mode (its checkboxes stay real).
+  const drawnFull = new Set<string>()
+  const lightState = { flinging, selecting, focusRow, highlightId, fullBefore: fullRows.current }
+  const lite = (i: number, key: string, id: string): boolean => {
+    const light = drawsLight(lightState, i, key, id)
+    if (!light) drawnFull.add(key)
+    return light
+  }
+  const committed = useRef(drawnFull)
+  committed.current = drawnFull
+  useLayoutEffect(() => {
+    fullRows.current = committed.current
+  })
+
   return (
     <div ref={listRef} className={cx('journal-list', selecting && 'is-selecting')} style={{ height: offsets[rows.length] ?? 0 }} onKeyDown={onKeyDown} onFocus={onFocus}>
       {/* A copy of the current group's header that sticks under the filter bar. The real headers stay in the list. */}
@@ -283,7 +352,11 @@ export function JournalList({ listing, scroller, inset, selecting, selected, hig
         const id = row.item.entry.id
         return (
           <div key={row.key} className="journal-row" data-row={i} style={style}>
-            <EntryRow item={row.item} selecting={selecting} selected={selected.has(id)} highlight={highlightId === id} onOpen={onOpen} onToggle={onToggle} onDuplicated={onDuplicated} onDeleted={onDeleted} />
+            {lite(i, row.key, id) ? (
+              <LiteRow item={row.item} />
+            ) : (
+              <EntryRow item={row.item} selecting={selecting} selected={selected.has(id)} highlight={highlightId === id} onOpen={onOpen} onToggle={onToggle} onDuplicated={onDuplicated} onDeleted={onDeleted} />
+            )}
           </div>
         )
       })}

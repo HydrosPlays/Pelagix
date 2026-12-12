@@ -11,6 +11,8 @@ const messages: Translation<'species'> = {
   'unknown.open': '開啟寶可夢圖鑑',
   'retry': '再試一次',
   'showFewer': '顯示較少',
+  'id.line': '{number} · {generation}',
+  'id.notCaught': '尚未捕獲',
 
   'hero.alt.shiny': '異色{name}',
   'hero.alt.variant': '{name}（{variant}）',
@@ -24,6 +26,7 @@ const messages: Translation<'species'> = {
   'hero.noShiny.sweet': '這種糖飾沒有異色圖像。',
   'hero.sweet': '糖飾',
   'hero.variant': '變化',
+  'about.title': '圖鑑資料',
 
   'about.flavorError': '無法載入圖鑑說明。',
   'about.height': '身高',
@@ -87,6 +90,7 @@ const messages: Translation<'species'> = {
   'where.logManually': '手動記錄',
   'where.noGames': '這個形態尚未出現在任何遊戲中。',
   'where.showUnavailable': '顯示無法獲得的',
+  'where.legend.logged': '已記錄',
   'where.otherGames': '其他',
   'where.summary.obtainable': { other: '可在 {count} 款遊戲中獲得' },
   'where.summary.event.first': { other: '{count} 款僅限活動' },

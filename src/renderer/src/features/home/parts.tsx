@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import { forwardRef, useEffect, useLayoutEffect, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { Link } from 'wouter'
 import { Icon, cx, type IconName } from '@renderer/components/ui'
 
@@ -36,12 +36,37 @@ export function Meter({ value, label, valueText, color, tone = 'accent', size = 
   )
 }
 
+export interface HudSectionProps {
+  /** Id of the heading, for aria-labelledby. */
+  id: string
+  title: ReactNode
+  /** Right end of the header: a count, a state, a link. */
+  aside?: ReactNode
+  className?: string
+  children: ReactNode
+}
+
+/** A block of the dashboard under a HUD header (diamond, mono uppercase title, aside). */
+export const HudSection = forwardRef<HTMLElement, HudSectionProps>(function HudSection({ id, title, aside, className, children }, ref) {
+  return (
+    <section ref={ref} className={cx('dh-sec', className)} aria-labelledby={id}>
+      <header className="hud-hd">
+        <h2 id={id} className="hud-hd__title">
+          {title}
+        </h2>
+        {aside !== undefined && <div className="hud-hd__aside">{aside}</div>}
+      </header>
+      {children}
+    </section>
+  )
+})
+
 /** Small text link with an arrow, for panel headers ("Journal", "Pokédex"). */
 export function MoreLink({ href, children, label }: { href: string; children: ReactNode; label?: string }) {
   return (
     <Link href={href} className="home-more" aria-label={label}>
       <span>{children}</span>
-      <Icon name="arrow-right" size={14} />
+      <Icon name="chevron-right" size={13} />
     </Link>
   )
 }

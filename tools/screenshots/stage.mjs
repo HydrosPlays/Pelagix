@@ -5,20 +5,23 @@
 
 import { sleep } from './cdp.mjs'
 
-/** Finds one element in the page. `target` is a CSS selector, or `{ css, text }` to pick by visible text. */
+/**
+ * Finds one element in the page. `target` is a CSS selector, or `{ css, text }` to pick by visible
+ * text, in any case (the Smart Dex sets buttons in capitals).
+ */
 const FIND = `
   const find = (target) => {
     if (typeof target === 'string') return document.querySelector(target)
-    const wanted = target.text
+    const wanted = target.text.toLowerCase()
     const list = [...document.querySelectorAll(target.css)].filter((el) => el.getClientRects().length > 0)
-    const text = (el) => (el.innerText ?? el.textContent ?? '').replace(/\\s+/g, ' ').trim()
+    const text = (el) => (el.innerText ?? el.textContent ?? '').replace(/\\s+/g, ' ').trim().toLowerCase()
     return (target.exact === false ? undefined : list.find((el) => text(el) === wanted)) ?? list.find((el) => text(el).startsWith(wanted)) ?? list.find((el) => text(el).includes(wanted)) ?? null
   }
 `
 
 export function createStage(page, { log = () => {} } = {}) {
-  /** A resting place for the pointer: the empty strip between the rail and the page. */
-  const REST = { x: 229, y: 470 }
+  /** A resting place for the pointer: the empty stretch of the frame's rail below its last key. */
+  const REST = { x: 48, y: 680 }
 
   async function restPointer() {
     await page.moveTo(REST.x, REST.y)
@@ -156,7 +159,9 @@ export function createStage(page, { log = () => {} } = {}) {
     // Anywhere on the page, not only in view: what replaces a skeleton changes the page's height (and its scrollbar).
     const skeletons = [...document.querySelectorAll('.ui-skeleton, [aria-busy="true"]')].filter((el) => el.getClientRects().length > 0).length
     const fonts = document.fonts.status === 'loaded' ? 0 : 1
-    return { sprites: sprites.length, failed, loading, images, skeletons, fonts }
+    // The assistant's line in the top bar: still typing, or its caret still blinking after it.
+    const typing = document.querySelector('.frame-bubble__caret') ? 1 : 0
+    return { sprites: sprites.length, failed, loading, images, skeletons, fonts, typing }
   `
 
   /**
@@ -164,11 +169,11 @@ export function createStage(page, { log = () => {} } = {}) {
    * ends (CSS or Web Animations), no change to the document (anime.js tweens write inline
    * styles and count-ups write text, so both show up as mutations) and no scrolling (the app
    * glides to a section or a slot with smooth scrolls). Decorative loops never end
-   * and are left out: CSS ones by their infinite iteration count, the two scripted ones (the
-   * floating logo of the Home hero and of the welcome screen) by selector.
+   * and are left out: CSS ones by their infinite iteration count. A scripted loop would be left
+   * out by a selector in \`loops\`; the app has none today.
    */
   const QUIET = `
-    const loops = '.home-hero__logo-img, .home-welcome__logo-img'
+    const loops = null
     const running = () => document.getAnimations().some((a) => {
       if (a.playState !== 'running' && a.playState !== 'pending') return false
       const timing = a.effect?.getComputedTiming?.()
@@ -178,7 +183,7 @@ export function createStage(page, { log = () => {} } = {}) {
     const observer = new MutationObserver((records) => {
       for (const record of records) {
         const el = record.target.nodeType === 1 ? record.target : record.target.parentElement
-        if (el && el.closest(loops)) continue
+        if (el && loops && el.closest(loops)) continue
         last = performance.now()
         return
       }
@@ -246,7 +251,7 @@ export function createStage(page, { log = () => {} } = {}) {
     await sleep(minMs) // delayed entrance animations have not started yet right after a navigation
     for (;;) {
       const pending = await page.evaluate(PENDING)
-      const waiting = pending.failed + pending.loading + pending.images + pending.skeletons + pending.fonts
+      const waiting = pending.failed + pending.loading + pending.images + pending.skeletons + pending.fonts + pending.typing
       if (pending.failed > 0 && retry && retries < 4) {
         retries++
         log(`  ${pending.failed} sprite(s) failed to download, retrying (${retries})`)
@@ -264,15 +269,15 @@ export function createStage(page, { log = () => {} } = {}) {
       if (!quiet) throw new Error('The page never stopped moving.')
       // Something may have come into view (or started loading) while things were still moving.
       const after = await page.evaluate(PENDING)
-      if (after.failed + after.loading + after.images + after.skeletons + after.fonts === 0) break
+      if (after.failed + after.loading + after.images + after.skeletons + after.fonts + after.typing === 0) break
     }
     await page.evaluate(`await document.fonts.ready; await Promise.all([...document.images].filter((i) => i.complete && i.naturalWidth > 0).map((i) => i.decode().catch(() => {})))`)
     // The app frame is clipped, not locked: a stray scrollIntoView can push all of it out of place.
     const frame = await page.evaluate(`const r = document.querySelector('.shell').getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), scroll: document.scrollingElement.scrollTop }`)
     if (frame.x !== 0 || frame.y !== 0 || frame.scroll !== 0) throw new Error(`The app frame is displaced by ${frame.x},${frame.y} px.`)
-    // "Fixture data" and "Not saved" are the two warnings the title bar can carry; neither belongs in a README.
-    const warning = await page.evaluate(`return document.querySelector('.shell-topbar__flag')?.innerText.trim() ?? null`)
-    if (warning !== null) throw new Error(`The title bar shows a warning: "${warning}".`)
+    // "Fixture data" and "Not saved" are the two warnings the top bar can carry; neither belongs in a README.
+    const warning = await page.evaluate(`return document.querySelector('.frame-flag')?.innerText.trim() ?? null`)
+    if (warning !== null) throw new Error(`The top bar shows a warning: "${warning}".`)
     const toasts = await page.evaluate(`return document.querySelectorAll('.ui-toast').length`)
     if (toasts > 0) throw new Error('A notification is on screen.')
     for (const text of await page.evaluate(CUT_TEXT)) remarks.push(`text cut short on screen: "${text}"`)

@@ -9,6 +9,8 @@ const messages: Translation<'search'> = {
   'footer.move': '<keys/> 이동',
   'footer.open': '<keys/> 열기',
   'footer.close': '<keys/> 닫기',
+  'footer.anywhere': '<keys/> 어느 페이지에서나',
+  'key.ctrl': 'Ctrl',
   'status.none': '결과 없음',
   'status.count': { other: '결과 {count}개' },
 
@@ -23,14 +25,14 @@ const messages: Translation<'search'> = {
   'action.log': '{name} 포획 기록',
   'action.shiny.on': '색이 다른 모습 보기 켜기',
   'action.shiny.off': '색이 다른 모습 보기 끄기',
-  'action.theme.light': '밝은 테마로 전환',
-  'action.theme.dark': '어두운 테마로 전환',
+  'action.theme.light': '라이트 화면으로 전환',
+  'action.theme.dark': '홀로 화면으로 전환',
   'action.motion.on': '애니메이션 줄이기 켜기',
   'action.motion.off': '애니메이션 줄이기 끄기',
   'hint.on': '켜짐',
   'hint.off': '꺼짐',
-  'hint.dark': '어둡게',
-  'hint.light': '밝게',
+  'hint.dark': '홀로',
+  'hint.light': '라이트',
 
   'toast.shiny.on': '색이 다른 모습 보기 켜짐',
   'toast.shiny.on.body': '포켓몬이 색이 다른 모습으로 표시됩니다.',
@@ -47,7 +49,7 @@ const messages: Translation<'search'> = {
   'keywords.page.settings': '설정 환경설정 옵션 규칙 테마 가져오기 내보내기 백업',
   'keywords.action.log': '기록 포획 추가 새 등록 잡음 잡기',
   'keywords.action.shiny': '전환 색이 다른 이로치 색다른 보기 스프라이트 렌더',
-  'keywords.action.theme': '전환 테마 다크 라이트 어두운 밝은 모양 모드',
+  'keywords.action.theme': '화면 홀로 전환 테마 다크 라이트 어두운 밝은 모양 모드',
   'keywords.action.motion': '전환 줄이기 모션 애니메이션 움직임',
   'keywords.logPhrase': '포획 기록'
 }

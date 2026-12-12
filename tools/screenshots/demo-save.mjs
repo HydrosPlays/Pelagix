@@ -33,6 +33,8 @@ const DATA_DIR = resolve(HERE, '../../src/renderer/public/data')
 export const DEMO_TODAY = '2026-10-09'
 export const DEMO_TRAINER = 'Hydro'
 const FIRST_DAY = '2025-11-01'
+/** Entries caught before this day have Pokémon HOME as their storage location. */
+const SENT_TO_HOME_BEFORE = '2026-05-01'
 const SEED = 0x9e1a61c5
 
 // ---------------------------------------------------------------- deterministic helpers
@@ -595,10 +597,12 @@ export function buildDemoSave({ dataDir = DATA_DIR, theme = 'dark' } = {}) {
     // From late morning on, a few minutes apart, on the entry's own day.
     const stamp = localTime(e.fixedDate, 11 * 60 + 5 + (dayNumber(e.fixedDate) % 7) * 13 + nth * 9, (nth * 17) % 60)
     const { fixedDate, nickname, key: _key, ...rest } = e
-    const entry = { ...rest, date: fixedDate, nickname, createdAt: stamp, updatedAt: stamp }
+    // What was caught before the spring has since been sent to Pokémon HOME (the HOME Dex counts these).
+    const storage = fixedDate < SENT_TO_HOME_BEFORE ? 'home' : undefined
+    const entry = { ...rest, date: fixedDate, nickname, storage, createdAt: stamp, updatedAt: stamp }
     // Key order of CatchEntry; absent fields are left out.
     const ordered = {}
-    for (const key of ['id', 'species', 'form', 'variant', 'gender', 'shiny', 'gmax', 'alpha', 'game', 'kind', 'method', 'location', 'origin', 'ball', 'level', 'date', 'nickname', 'ot', 'notes', 'createdAt', 'updatedAt']) {
+    for (const key of ['id', 'species', 'form', 'variant', 'gender', 'shiny', 'gmax', 'alpha', 'game', 'kind', 'method', 'location', 'origin', 'ball', 'level', 'date', 'nickname', 'ot', 'notes', 'storage', 'createdAt', 'updatedAt']) {
       if (entry[key] !== undefined) ordered[key] = entry[key]
     }
     return ordered

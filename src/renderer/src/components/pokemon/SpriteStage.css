@@ -1,3 +1,9 @@
+/*
+ * The Smart Dex projector: the featured render floats in a cone of light over a glowing disc, on a
+ * faint scan grid tinted by its types, with HUD brackets in the corners. No box of its own: the
+ * panel around it is the frame.
+ */
+
 .pk-stage {
   --stage-a: var(--stage-glow);
   --stage-b: var(--stage-glow);
@@ -7,9 +13,6 @@
   justify-content: center;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--r-xl);
-  background: var(--surface-inset);
   isolation: isolate;
   container-type: inline-size;
 }
@@ -19,12 +22,12 @@
   position: absolute;
   top: 50%;
   left: 0;
-  z-index: -2;
+  z-index: -3;
   width: 100%;
   aspect-ratio: 1;
   background:
-    radial-gradient(circle closest-side at 42% 54%, color-mix(in srgb, var(--stage-a) 36%, transparent) 0%, transparent 78%),
-    radial-gradient(circle closest-side at 60% 46%, color-mix(in srgb, var(--stage-b) 30%, transparent) 0%, transparent 78%);
+    radial-gradient(circle closest-side at 42% 54%, color-mix(in srgb, var(--stage-a) 32%, transparent) 0%, transparent 78%),
+    radial-gradient(circle closest-side at 60% 46%, color-mix(in srgb, var(--stage-b) 26%, transparent) 0%, transparent 78%);
   transform: translateY(-50%);
 }
 
@@ -32,13 +35,42 @@
 .pk-stage__grid {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: -3;
   background-image:
     linear-gradient(var(--scan-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--scan-grid) 1px, transparent 1px);
   background-position: center;
-  background-size: 28px 28px;
+  background-size: 22px 22px;
   mask-image: radial-gradient(ellipse at center, #000 30%, transparent 78%);
+}
+
+/* The projector disc at the foot of the stage. */
+.pk-stage::before {
+  position: absolute;
+  bottom: 5%;
+  left: 50%;
+  z-index: -1;
+  width: 66%;
+  height: 13%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--neon) 50%, transparent), transparent 70%);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--neon) 45%, transparent);
+  content: '';
+  transform: translateX(-50%);
+}
+
+/* Its cone of light, widening upwards behind the render. */
+.pk-stage::after {
+  position: absolute;
+  top: 6%;
+  bottom: 11%;
+  left: 50%;
+  z-index: -2;
+  width: 74%;
+  background: linear-gradient(to top, color-mix(in srgb, var(--neon) 20%, transparent), transparent);
+  clip-path: polygon(38% 100%, 62% 100%, 100% 0, 0 0);
+  content: '';
+  transform: translateX(-50%);
 }
 
 /* Scales with the stage so the five characters always fit. */
@@ -46,10 +78,11 @@
   position: absolute;
   right: 4%;
   bottom: 5%;
-  z-index: -1;
-  font-size: clamp(40px, 27cqw, var(--fs-watermark));
+  z-index: -2;
+  font-size: clamp(36px, 22cqw, var(--fs-watermark));
 }
 
+/* The render itself glows a little, like a projection. */
 .pk-stage__content {
   position: relative;
   display: flex;
@@ -57,4 +90,13 @@
   justify-content: center;
   width: 100%;
   height: 100%;
+  filter: drop-shadow(0 0 9px color-mix(in srgb, var(--neon) 45%, transparent));
+}
+
+.pk-stage .ui-brackets__c {
+  border-color: color-mix(in srgb, var(--neon) 60%, transparent);
+}
+
+:root[data-theme='light'] .pk-stage__content {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--neon) 28%, transparent));
 }

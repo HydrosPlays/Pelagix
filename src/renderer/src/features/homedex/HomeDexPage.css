@@ -1,38 +1,27 @@
 /*
- * HOME Dex. The header, the boxes, the tiles and the drawer are the Living Dex's own
- * (features/living/LivingDexPage.css); only the filter bar is new here.
+ * HOME Dex. The header, the boxes, the tiles, the side column and the drawer are the Living Dex's
+ * own (features/living/LivingDexPage.css); only the filter bar is new here.
  */
-
-.hdex-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3) var(--sp-5);
-}
 
 .hdex-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sp-2);
+  gap: 6px;
 }
 
-.hdex-filters__count {
-  opacity: 0.72;
-  font-variant-numeric: tabular-nums;
-}
-
+/* The hint takes what is left of the line, or a line of its own when that is too little. */
 .hdex-hint {
   display: flex;
+  flex: 1 1 340px;
   align-items: center;
-  gap: var(--sp-2);
+  gap: 8px;
   min-width: 0;
   margin: 0;
-  color: var(--text-3);
-  font-size: var(--fs-sm);
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.35;
 }
 
-/* The order switch sits beside the filters; the hint keeps the far end. */
-.hdex-bar .living-order {
-  margin-right: auto;
+.hdex-hint > :first-child {
+  flex: none;
 }

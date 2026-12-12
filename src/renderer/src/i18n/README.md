@@ -41,6 +41,6 @@ rich('shell.boot.hint', { code: (c) => <code>{c}</code>, key: () => <Kbd keys={[
 
 ## Translating
 
-A language is the folder `<language id>/` with the same files as `en/`, each a `Translation<'namespace'>`. Fill in what you have; leave the rest out. The files are loaded on demand, no runtime code changes. The native file dialogs of the main process have their own small table: `src/shared/main-text.ts`.
+A language is the folder `<language id>/` with the same files as `en/`, each a `Translation<'namespace'>`. Fill in what you have; leave the rest out. The files are loaded on demand, no runtime code changes. The native file dialogs of the Rust core have their own small table: `src/shared/main-text.ts`, mirrored in `src-tauri/src/main_text.rs`.
 
 `parity.test.ts` checks every translated message against English: same key, same placeholders and tags, the plural forms the language needs, nothing empty. `PELAGIX_I18N_REPORT=1 npx vitest run src/renderer/src/i18n/parity.test.ts` lists what a language still lacks; add the language to `COMPLETE` there once nothing is missing, and a missing key becomes a failure.

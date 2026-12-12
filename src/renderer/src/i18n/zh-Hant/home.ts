@@ -141,7 +141,21 @@ const messages: Translation<'home'> = {
   'balls.noBall': { other: '有 {count} 筆記錄沒有記下球。' },
 
   'achievements.title': '成就',
-  'achievements.failed': '無法在這裡顯示你的成就。資料安全無虞，請開啟成就頁面查看。'
+  'achievements.failed': '無法在這裡顯示你的成就。資料安全無虞，請開啟成就頁面查看。',
+
+  'next.closest': '{region}最接近完成：還差 {missing} 隻。',
+  'progress.title': '進度',
+  'headline': { other: '還差 {count} 格' },
+  'headline.complete': '每一格都填滿了',
+  'rings.living': 'Living Dex',
+  'rings.species': '種類',
+  'rings.shiny': '異色',
+  'rings.label': { other: 'Living Dex {living}，種類 {species}，異色格 {count}' },
+  'boxes.title': { other: '{count} 個箱子' },
+  'boxes.more': 'Living Dex',
+  'boxes.label': { other: '{count} 個 30 格的箱子，每個箱子一根長條，高度代表填滿的程度。已滿 {full} 個，全空 {empty} 個。' },
+  'boxes.box': '箱子 {number}：{percent}',
+  'status.title': '狀態'
 }
 
 export default messages

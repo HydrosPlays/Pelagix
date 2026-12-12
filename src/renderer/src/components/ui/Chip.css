@@ -1,8 +1,19 @@
+/*
+ * Chip and Tag in the Smart Dex style: a small chamfered label with a real 1 px edge (cut.css).
+ * md is a Saira label; sm (Tag) is a mono uppercase HUD tag. --chip-color is the tone's text and
+ * edge colour, --chip-tint its soft face, --chip-solid / --chip-on-solid the filled kind; the
+ * `color` prop sets the first three inline.
+ */
+
 .ui-chip {
+  --k: 5px;
   --chip-color: var(--text-2);
   --chip-tint: var(--surface-3);
   --chip-solid: var(--surface-solid-2);
   --chip-on-solid: var(--text-1);
+  --k-edge: color-mix(in srgb, var(--chip-color) 30%, transparent);
+  --k-film: var(--chip-tint);
+  position: relative;
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -10,28 +21,33 @@
   max-width: 100%;
   height: 26px;
   padding: 0 10px;
-  border: 1px solid transparent;
-  border-radius: var(--r-full);
-  background: var(--chip-tint);
+  border: 0;
+  border-radius: 0;
   color: var(--chip-color);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-medium);
-  line-height: 1;
+  font: var(--fw-semibold) 12.5px/1 var(--font-body);
   white-space: nowrap;
 }
 
 .ui-chip--sm {
+  --k: 4px;
   gap: 4px;
   height: 20px;
-  padding: 0 8px;
-  font-size: var(--fs-2xs);
+  padding: 0 7px;
+  font: 400 11px/1 var(--font-hud);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+:root:is(:lang(ja), :lang(ko), :lang(zh-Hans), :lang(zh-Hant)) .ui-chip--sm {
+  font-family: var(--font-body);
   font-weight: var(--fw-semibold);
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
 }
 
 .ui-chip__label {
   min-width: 0;
   overflow: hidden;
+  padding-block: 1px;
   text-overflow: ellipsis;
 }
 
@@ -39,26 +55,27 @@
 
 .ui-chip--neutral {
   --chip-color: var(--text-2);
+  --k-edge: var(--line-strong);
 }
 
 .ui-chip--accent {
-  --chip-color: var(--accent);
+  --chip-color: var(--neon-ink);
   --chip-tint: var(--accent-soft);
-  --chip-solid: var(--accent-grad);
-  --chip-on-solid: var(--text-on-accent);
+  --chip-solid: var(--neon-fill);
+  --chip-on-solid: var(--on-neon);
 }
 
 .ui-chip--gold {
   --chip-color: var(--gold-text);
   --chip-tint: var(--gold-soft);
-  --chip-solid: var(--gold-grad);
+  --chip-solid: var(--gold);
   --chip-on-solid: var(--text-on-gold);
 }
 
 .ui-chip--catch {
   --chip-color: var(--catch-text);
   --chip-tint: var(--catch-soft);
-  --chip-solid: var(--catch-grad);
+  --chip-solid: color-mix(in srgb, var(--catch) 80%, #000);
   --chip-on-solid: var(--text-on-catch);
 }
 
@@ -79,28 +96,30 @@
 .ui-chip--danger {
   --chip-color: var(--danger-text);
   --chip-tint: var(--danger-soft);
-  --chip-solid: var(--danger-grad);
+  --chip-solid: color-mix(in srgb, var(--danger) 72%, #000);
   --chip-on-solid: var(--text-on-catch);
 }
 
 /* ---- variants ---- */
 
 .ui-chip--outline {
-  border-color: color-mix(in srgb, var(--chip-color) 45%, transparent);
-  background: transparent;
+  --k-edge: color-mix(in srgb, var(--chip-color) 50%, transparent);
+  --k-film: transparent;
 }
 
 .ui-chip--neutral.ui-chip--outline {
-  border-color: var(--line-strong);
+  --k-edge: var(--line-strong);
 }
 
 .ui-chip--solid {
-  background: var(--chip-solid);
+  --k-edge: var(--chip-solid);
+  --k-base: var(--chip-solid);
+  --k-film: transparent;
   color: var(--chip-on-solid);
 }
 
 .ui-chip--neutral.ui-chip--solid {
-  border-color: var(--line-strong);
+  --k-edge: var(--line-strong);
 }
 
 /* ---- interactive ---- */
@@ -111,22 +130,27 @@
   max-width: 100%;
 }
 
+/* A filter toggle: quiet at rest, lit with its tone when on. */
 .ui-chip--button {
-  border-color: var(--line);
-  background: var(--surface-1);
+  --k-edge: var(--line-strong);
+  --k-base: var(--ui-under, var(--bg));
+  --k-film: var(--panel);
   color: var(--text-2);
   cursor: pointer;
   transition:
-    background-color var(--dur-2) var(--ease-out),
-    border-color var(--dur-2) var(--ease-out),
     color var(--dur-2) var(--ease-out),
     transform var(--dur-1) var(--ease-out);
 }
 
 .ui-chip--button:hover:not(:disabled) {
-  border-color: var(--line-strong);
-  background: var(--surface-hover);
+  --k-edge: var(--edge);
+  --k-film: var(--surface-hover);
   color: var(--text-1);
+}
+
+.ui-chip--button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .ui-chip--button:active:not(:disabled) {
@@ -134,13 +158,13 @@
 }
 
 .ui-chip--button.is-selected {
-  border-color: color-mix(in srgb, var(--chip-color) 55%, transparent);
-  background: var(--chip-tint);
+  --k-edge: color-mix(in srgb, var(--chip-color) 70%, transparent);
+  --k-film: var(--chip-tint);
   color: var(--chip-color);
 }
 
 .ui-chip--button.ui-chip--neutral.is-selected {
-  --chip-color: var(--accent);
+  --chip-color: var(--neon-ink);
   --chip-tint: var(--accent-soft);
 }
 
@@ -154,14 +178,24 @@
 
 .ui-chip__remove {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   width: 16px;
   height: 16px;
-  margin-right: -5px;
-  border-radius: var(--r-full);
+  margin-right: -4px;
+  border-radius: 0;
   color: inherit;
-  opacity: 0.7;
+  opacity: 0.75;
+  clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
+  transition:
+    background-color var(--dur-2) var(--ease-out),
+    opacity var(--dur-2) var(--ease-out);
+}
+
+.ui-chip__remove:focus-visible {
+  clip-path: none;
+  outline-offset: 0;
 }
 
 .ui-chip-wrap .ui-chip__remove {
@@ -173,6 +207,6 @@
 }
 
 .ui-chip__remove:hover:not(:disabled) {
-  background: var(--surface-press);
+  background: color-mix(in srgb, currentColor 18%, transparent);
   opacity: 1;
 }

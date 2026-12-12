@@ -38,7 +38,7 @@ function MissingList({ def, context, id }: { def: AchievementDef; context: Achie
             return (
               <li key={`${item.species}-${item.form ?? 'any'}-${item.variant ?? ''}-${item.gmax ? 'g' : ''}`} className="ach-missing__cell">
                 <Tooltip content={label}>
-                  <Link href={paths.species(item.species, item.form)} className="ach-missing__item" aria-label={t('achievements.missing.open', { name: label })}>
+                  <Link href={paths.species(item.species, item.form)} className="ach-missing__item" data-cut="" aria-label={t('achievements.missing.open', { name: label })}>
                     <Sprite species={item.species} form={item.form ?? 0} variant={item.variant} gmax={item.gmax} shiny={def.test === 'shiny'} size={40} className="ach-missing__sprite" />
                   </Link>
                 </Tooltip>
@@ -78,6 +78,7 @@ export const AchievementCard = memo(function AchievementCard({ row, context, exp
     <article
       className={cx('ach-card', `ach-tier--${def.tier}`, unlocked ? 'is-unlocked' : 'is-locked', fresh && 'is-fresh', open && 'is-open')}
       data-ach={def.id}
+      data-cut=""
       aria-labelledby={titleId}
       tabIndex={-1}
     >

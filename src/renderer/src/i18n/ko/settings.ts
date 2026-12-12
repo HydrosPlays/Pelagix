@@ -60,10 +60,6 @@ const messages: Translation<'settings'> = {
   'rules.impact.slots': { other: '{count}칸' },
   'rules.footnote': '규칙을 바꿔도 기록은 절대 삭제되지 않습니다. 폼의 칸이 없어진 포획은 그 포켓몬의 기본 칸에 반영되고, 규칙을 다시 켜면 제 칸으로 돌아옵니다.',
   'appearance.description': 'Pelagix의 모양과 움직임입니다.',
-  'theme.label': '테마',
-  'theme.description': '어두운 테마는 밤에 눈이 편하고, 밝은 테마는 밝은 곳에서 보기 좋습니다.',
-  'theme.dark': '어둡게',
-  'theme.light': '밝게',
   'reduceMotion.label': '애니메이션 줄이기',
   'reduceMotion.description': '애니메이션과 전환 효과를 끕니다. Pelagix는 시스템의 애니메이션 줄이기 설정도 따릅니다.',
   'reduceMotion.system': '시스템에서 이미 애니메이션 줄이기를 요청하고 있어 애니메이션은 어느 쪽이든 꺼집니다.',
@@ -228,7 +224,21 @@ const messages: Translation<'settings'> = {
   'about.credit.renders.title': '렌더',
   'about.credit.renders.text': 'Pokémon HOME 렌더는 <link>PokeAPI sprites</link> 저장소에서 불러옵니다. Pelagix에 포함되어 있지 않습니다.',
   'about.legal':
-    '포켓몬 및 관련된 모든 이름과 이미지는 Nintendo, Game Freak, Creatures, The Pokémon Company의 상표이자 저작물입니다. Pelagix는 팬이 만든 비공식 도구이며, 이들 회사와 제휴하거나 후원 또는 승인을 받지 않았습니다.'
+    '포켓몬 및 관련된 모든 이름과 이미지는 Nintendo, Game Freak, Creatures, The Pokémon Company의 상표이자 저작물입니다. Pelagix는 팬이 만든 비공식 도구이며, 이들 회사와 제휴하거나 후원 또는 승인을 받지 않았습니다.',
+
+  'shell.label': '셸',
+  'shell.description': '화면을 둘러싼 프레임과 화면 속 강조 색상입니다.',
+  'shell.heat': '히트',
+  'shell.wash': '워시',
+  'shell.frost': '프로스트',
+  'shell.fan': '스핀',
+  'shell.mow': '커트',
+  'screen.label': '화면',
+  'screen.description': '홀로는 어두운 홀로그램 화면으로 밤에 눈이 편합니다. 밝은 방에서는 라이트가 더 잘 보입니다.',
+  'screen.holo': '홀로',
+  'screen.light': '라이트',
+  'assistant.label': '어시스턴트',
+  'assistant.description': '상단 바에 지금 상황을 한 줄로 알려 줍니다. 방해가 되지 않습니다.'
 }
 
 export default messages

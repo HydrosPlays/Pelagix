@@ -1,35 +1,25 @@
-/* Journal page. Prefix: journal-. */
+/*
+ * The Journal in the Smart Dex style. Prefix: journal-.
+ * A row of HUD tiles (what is in the Journal), a console bar of filters that sticks to the top of
+ * the screen, and the windowed list of entry rows under mono group headers.
+ */
 
 .journal {
   display: flex;
   flex-direction: column;
 }
 
-.journal > .page-header {
-  margin-bottom: var(--sp-5);
-}
-
-.journal-actions {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: var(--sp-2);
-}
-
 .journal-actions__sort {
-  width: 190px;
+  width: 200px;
 }
 
-/* ================================================================ summary strip */
+/* ================================================================ summary tiles */
 
 .journal-summary {
   display: flex;
   align-items: stretch;
+  gap: 10px;
   margin-bottom: var(--sp-4);
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  background: var(--surface-1);
-  box-shadow: var(--panel-shadow);
 }
 
 .journal-stat {
@@ -37,13 +27,19 @@
   flex: none;
   flex-direction: column;
   justify-content: space-between;
-  gap: var(--sp-2);
-  min-width: 104px;
-  padding: var(--sp-3) var(--sp-5);
+  gap: 8px;
+  min-width: 116px;
+  padding: 12px 16px 13px;
 }
 
-.journal-stat + .journal-stat {
-  border-left: 1px solid var(--line);
+.journal-stat__label {
+  overflow: hidden;
+  color: var(--dim);
+  font: 400 11px/1.3 var(--font-hud);
+  letter-spacing: var(--track-hud);
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .journal-stat__value {
@@ -51,14 +47,15 @@
   align-items: center;
   gap: 6px;
   height: 32px;
-  font-size: var(--fs-2xl);
-  font-weight: var(--fw-bold);
-  line-height: 1;
-  letter-spacing: var(--tracking-display);
+  font-size: 28px;
 }
 
 .journal-stat--shiny .journal-stat__value {
-  color: var(--gold-text);
+  color: var(--shiny-ink);
+}
+
+.journal-stat--shiny .pk-shiny {
+  filter: drop-shadow(0 0 5px var(--gold-soft));
 }
 
 .journal-stat--wide {
@@ -77,20 +74,18 @@
 }
 
 .journal-icons__item {
+  --k: 7px;
+  position: relative;
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
   padding: 2px;
-  border-radius: 9px;
-  transition:
-    background-color var(--dur-2) var(--ease-out),
-    box-shadow var(--dur-2) var(--ease-out),
-    transform var(--dur-1) var(--ease-out);
+  transition: transform var(--dur-1) var(--ease-out);
 }
 
 .journal-icons__item:hover {
-  background: var(--surface-hover);
+  --k-edge: var(--edge);
   transform: translateY(-1px);
 }
 
@@ -98,56 +93,61 @@
   outline-offset: 0;
 }
 
+/* A game or console that is filtered on: lit frame, neon film. */
 .journal-icons__item.is-on {
-  background: var(--accent-soft);
-  box-shadow: inset 0 0 0 1.5px var(--accent);
+  --k-edge: var(--neon);
+  --k-film: var(--accent-soft);
 }
 
 .journal-icons__item--system {
   width: 32px;
   height: 32px;
-  color: var(--text-2);
+  color: var(--ink-2);
 }
 
 .journal-icons__item--system.is-on {
-  color: var(--accent);
+  color: var(--neon-ink);
 }
 
 .journal-icons__more {
   flex: none;
   margin-left: var(--sp-1);
-  color: var(--text-3);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-medium);
+  color: var(--dim);
+  font: 400 var(--fs-sm) / 1 var(--font-hud);
 }
 
-/* ================================================================ sticky filter bar */
+/* ================================================================ the console bar (sticky) */
 
 .journal-bar {
+  --k: var(--cut);
+  --k-edge: var(--edge);
+  --k-base: var(--bg);
+  --k-film: var(--panel);
   position: sticky;
   top: 0;
   z-index: var(--z-sticky);
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-  margin-bottom: var(--sp-1);
-  padding: 10px var(--sp-3) 0;
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  background: var(--surface-solid);
-  box-shadow: var(--panel-shadow);
+  margin-bottom: var(--sp-2);
+  padding: 12px 14px 0;
 }
 
-/* Stuck to the top of the scroller: flush with the title bar, lifted off the rows below. */
+/* Stuck to the top of the screen: square, flush with it, lifted off the rows below. */
 .journal-bar[data-stuck] {
-  border-top-color: transparent;
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
-  box-shadow: var(--shadow-2);
+  --k: 0px;
+  --k-edge: var(--line);
+  margin-inline: calc(-1 * var(--page-pad));
+  padding-inline: calc(14px + var(--page-pad));
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.45));
+}
+
+:root[data-theme='light'] .journal-bar[data-stuck] {
+  filter: drop-shadow(0 8px 12px rgba(18, 44, 92, 0.14));
 }
 
 .journal-bar:not(:has(.journal-bar__columns)) {
-  padding-bottom: 10px;
+  padding-bottom: 12px;
 }
 
 .journal-bar__filters {
@@ -162,48 +162,58 @@
   min-width: 180px;
 }
 
-/* ---- filter buttons ---- */
+/* ---- filter keys ---- */
 
 .journal-filter {
+  --k: 6px;
+  --k-edge: var(--line-strong);
+  --k-base: var(--ui-under, var(--bg));
+  --k-film: var(--surface-inset);
+  position: relative;
   display: inline-flex;
   flex: none;
   align-items: center;
   gap: 6px;
   height: var(--ctl-md);
   padding: 0 var(--sp-2) 0 var(--sp-3);
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--surface-inset);
-  color: var(--text-2);
+  color: var(--ink-2);
   font-size: var(--fs-sm);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-semibold);
   white-space: nowrap;
-  transition:
-    border-color var(--dur-2) var(--ease-out),
-    background-color var(--dur-2) var(--ease-out),
-    color var(--dur-2) var(--ease-out);
+  transition: color var(--dur-2) var(--ease-out);
 }
 
 .journal-filter:hover {
-  border-color: var(--line-strong);
-  color: var(--text-1);
+  --k-edge: color-mix(in srgb, var(--neon) 45%, var(--line-strong));
+  color: var(--ink);
 }
 
 .journal-filter.is-open {
-  border-color: var(--line-accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-  color: var(--text-1);
+  --k-w: 2px;
+  --k-edge: var(--focus-ring);
+  color: var(--ink);
 }
 
 .journal-filter.is-active {
-  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-  background: var(--accent-soft);
-  color: var(--text-1);
+  --k-edge: var(--line-accent);
+  --k-film: var(--accent-soft);
+  color: var(--ink);
+}
+
+.journal-filter.is-active.is-open {
+  --k-edge: var(--focus-ring);
 }
 
 .journal-filter__chevron {
-  color: var(--text-3);
-  transition: transform var(--dur-2) var(--ease-out);
+  color: var(--dim);
+  transition:
+    transform var(--dur-2) var(--ease-out),
+    color var(--dur-2) var(--ease-out);
+}
+
+.journal-filter:hover .journal-filter__chevron,
+.journal-filter.is-open .journal-filter__chevron {
+  color: var(--neon-ink);
 }
 
 .journal-filter.is-open .journal-filter__chevron {
@@ -222,14 +232,13 @@
 
 .journal-bar__counts {
   flex: none;
-  color: var(--text-1);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-medium);
+  color: var(--neon-ink);
+  font: 400 12px/1.3 var(--font-hud);
+  letter-spacing: 0.06em;
 }
 
 .journal-bar__of {
-  color: var(--text-3);
-  font-weight: var(--fw-regular);
+  color: var(--dim);
 }
 
 .journal-chips {
@@ -242,11 +251,11 @@
 }
 
 .journal-chips__clear {
-  padding: 2px 6px;
-  border-radius: var(--r-xs);
-  color: var(--accent);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-medium);
+  padding: 3px 6px;
+  color: var(--neon-ink);
+  font: 400 11px/1.3 var(--font-hud);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
 }
 
 .journal-chips__clear:hover {
@@ -258,31 +267,30 @@
 }
 
 .journal-bar__picked {
-  color: var(--text-2);
+  color: var(--ink-2);
   font-size: var(--fs-sm);
 }
 
 .journal-bar__picked b {
-  color: var(--text-1);
-  font-weight: var(--fw-semibold);
+  color: var(--neon-ink);
+  font-weight: var(--fw-bold);
 }
 
 .journal-bar__hint {
   margin-right: auto;
-  color: var(--text-3);
+  color: var(--dim);
   font-size: var(--fs-xs);
 }
 
 /* Column labels: lined up with the rows below (which gain a checkbox column while selecting). */
 .journal-bar__columns {
-  margin: 0 calc(-1 * var(--sp-3));
-  /* One pixel less than the rows' inset: the bar's own border already takes it. */
-  padding: 0 calc(var(--sp-3) - 1px);
-  border-top: 1px solid var(--line);
+  margin: 0 -14px;
+  padding: 0 14px;
+  border-top: 1px dashed var(--line);
 }
 
 .journal-bar__columns.is-selecting {
-  padding-left: calc(var(--sp-3) + 29px);
+  padding-left: calc(14px + 30px);
 }
 
 /* ================================================================ list */
@@ -290,15 +298,15 @@
 .journal-list {
   position: relative;
   width: 100%;
-  /* The rows sit inside the bar's padding box, so their columns meet its labels. */
-  padding: 0;
 }
 
+/* A row's size is known up front: containing it keeps a scroll from laying out anything else. */
 .journal-row {
   position: absolute;
   top: 0;
-  right: var(--sp-3);
-  left: var(--sp-3);
+  right: 14px;
+  left: 14px;
+  contain: layout style;
 }
 
 .journal-row--header {
@@ -325,8 +333,8 @@
 }
 
 .journal-entry__card.is-selected {
-  border-color: var(--line-accent);
-  background-color: var(--accent-soft);
+  --entry-edge: var(--neon);
+  --entry-film: var(--accent-soft);
 }
 
 /* ---- group headers ---- */
@@ -336,19 +344,29 @@
   align-items: center;
   gap: var(--sp-3);
   height: 100%;
-  padding: 0 var(--sp-4);
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--surface-solid-2);
+  padding: 0 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
   white-space: nowrap;
+}
+
+.journal-group::before {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--neon);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  content: '';
 }
 
 .journal-group__label {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: var(--fs-md);
-  font-weight: var(--fw-semibold);
+  color: var(--ink);
+  font: 400 12px/1.3 var(--font-hud);
+  letter-spacing: var(--track-hud);
+  text-transform: uppercase;
 }
 
 .journal-group .pk-gamebadge__name {
@@ -357,16 +375,17 @@
 }
 
 .journal-group__count {
-  color: var(--text-3);
-  font-size: var(--fs-sm);
+  color: var(--dim);
+  font: 400 12px/1.3 var(--font-hud);
+  letter-spacing: 0.04em;
 }
 
 .journal-group__shiny {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--gold-text);
-  font-size: var(--fs-sm);
+  color: var(--shiny-ink);
+  font: 400 12px/1.3 var(--font-hud);
 }
 
 /* The current group's header, held under the filter bar while its rows scroll by. */
@@ -390,12 +409,17 @@
 }
 
 .journal-float__inner .journal-group {
-  box-shadow: var(--shadow-2);
+  border-bottom-color: var(--edge);
+  box-shadow: 0 8px 12px -8px rgba(0, 0, 0, 0.5);
 }
 
 /* ================================================================ filter popovers */
 
 .journal-pop {
+  --ui-under: var(--bg-raised);
+  --k: 8px;
+  --k-edge: var(--edge);
+  --k-base: var(--bg-raised);
   position: fixed;
   top: 0;
   left: 0;
@@ -403,14 +427,15 @@
   display: flex;
   visibility: hidden;
   flex-direction: column;
-  min-width: 240px;
+  min-width: 250px;
   max-width: min(360px, calc(100vw - 16px));
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-md);
-  background: var(--surface-solid);
-  box-shadow: var(--shadow-3);
   outline: none;
+  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.55));
   -webkit-app-region: no-drag;
+}
+
+:root[data-theme='light'] .journal-pop {
+  filter: drop-shadow(0 10px 20px rgba(18, 44, 92, 0.2));
 }
 
 .journal-pop__menu,
@@ -426,10 +451,16 @@
   flex: none;
   align-items: center;
   gap: var(--sp-2);
-  height: 38px;
-  padding: 0 var(--sp-3);
+  height: 40px;
+  margin: 0 1px;
+  padding: 0 var(--sp-3) 0 calc(var(--sp-3) + 4px);
   border-bottom: 1px solid var(--line);
-  color: var(--text-3);
+  color: var(--dim);
+}
+
+.journal-pop__search:focus-within {
+  border-bottom-color: var(--neon);
+  color: var(--neon-ink);
 }
 
 .journal-pop__search input {
@@ -439,35 +470,46 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--text-1);
+  color: var(--ink);
   outline: none;
 }
 
 .journal-pop__search input::placeholder {
-  color: var(--text-3);
+  color: var(--dim);
 }
 
 .journal-pop__list {
   flex: 1;
   min-height: 0;
-  padding: 4px;
+  padding: 5px;
   overflow-y: auto;
   outline: none;
   overscroll-behavior: contain;
 }
 
 .journal-pop__group {
-  padding: 10px 10px 4px;
-  color: var(--text-3);
-  font-size: var(--fs-2xs);
-  font-weight: var(--fw-semibold);
-  letter-spacing: var(--tracking-caps);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 5px;
+  color: var(--dim);
+  font: 400 10.5px/1.3 var(--font-hud);
+  letter-spacing: var(--track-hud);
   text-transform: uppercase;
+}
+
+.journal-pop__group::before {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background: var(--neon);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  content: '';
 }
 
 .journal-pop__none {
   padding: 10px 12px;
-  color: var(--text-3);
+  color: var(--dim);
   font-size: var(--fs-sm);
 }
 
@@ -477,19 +519,23 @@
   gap: 10px;
   min-height: 34px;
   padding: 4px 10px 4px 8px;
-  border-radius: var(--r-sm);
   font-size: var(--fs-md);
   cursor: pointer;
 }
 
 .journal-pop__option.is-active {
   background: var(--surface-hover);
+  box-shadow: inset 2px 0 0 var(--neon);
 }
 
 .journal-pop__list:focus-visible .journal-pop__option.is-active {
-  box-shadow: inset 0 0 0 1px var(--line-accent);
+  background: var(--accent-soft);
+  box-shadow:
+    inset 2px 0 0 var(--neon),
+    inset 0 0 0 1px var(--line-accent);
 }
 
+/* The tick: a small chamfered box, filled neon when on. */
 .journal-pop__tick {
   display: inline-flex;
   flex: none;
@@ -497,14 +543,21 @@
   justify-content: center;
   width: 16px;
   height: 16px;
-  border: 1.5px solid var(--line-strong);
-  border-radius: var(--r-xs);
-  color: var(--text-on-accent);
+  background:
+    linear-gradient(var(--surface-inset), var(--surface-inset)) padding-box,
+    var(--line-strong);
+  border: 1px solid transparent;
+  color: var(--on-neon);
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
 }
 
 .journal-pop__option.is-on .journal-pop__tick {
-  border-color: transparent;
-  background: var(--accent-grad);
+  background: var(--neon-fill);
+}
+
+.journal-pop__option.is-on .journal-pop__label {
+  color: var(--neon-ink);
+  font-weight: var(--fw-semibold);
 }
 
 .journal-pop__icon {
@@ -513,7 +566,7 @@
   align-items: center;
   justify-content: center;
   min-width: 22px;
-  color: var(--text-2);
+  color: var(--ink-2);
 }
 
 .journal-pop__label {
@@ -526,8 +579,8 @@
 
 .journal-pop__count {
   flex: none;
-  color: var(--text-3);
-  font-size: var(--fs-xs);
+  color: var(--dim);
+  font: 400 var(--fs-xs) / 1 var(--font-hud);
 }
 
 .journal-pop__foot {
@@ -536,9 +589,10 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-3);
-  padding: 6px 6px 6px var(--sp-3);
+  margin: 0 1px;
+  padding: 6px 10px 6px var(--sp-3);
   border-top: 1px solid var(--line);
-  color: var(--text-3);
+  color: var(--dim);
   font-size: var(--fs-xs);
 }
 
@@ -550,7 +604,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--sp-3);
-  padding: var(--sp-3);
+  padding: var(--sp-4) var(--sp-3) var(--sp-3);
 }
 
 .journal-pop__presets {
@@ -561,40 +615,56 @@
 }
 
 .journal-pop__preset {
+  --k: 5px;
+  --k-edge: var(--line-strong);
+  --k-film: var(--panel);
+  position: relative;
   height: 26px;
   padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-full);
-  color: var(--text-2);
+  color: var(--ink-2);
   font-size: var(--fs-sm);
-  font-weight: var(--fw-medium);
-  transition:
-    background-color var(--dur-2) var(--ease-out),
-    border-color var(--dur-2) var(--ease-out),
-    color var(--dur-2) var(--ease-out);
+  font-weight: var(--fw-semibold);
+  transition: color var(--dur-2) var(--ease-out);
 }
 
 .journal-pop__preset:hover {
-  border-color: var(--line-strong);
-  background: var(--surface-hover);
-  color: var(--text-1);
+  --k-edge: var(--edge);
+  --k-film: var(--surface-hover);
+  color: var(--ink);
 }
 
 .journal-pop__preset.is-on {
-  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-  background: var(--accent-soft);
-  color: var(--accent);
+  --k-edge: var(--line-accent);
+  --k-film: var(--accent-soft);
+  color: var(--neon-ink);
 }
 
 /* ================================================================ narrow windows */
 
-@media (max-width: 1100px) {
+@media (max-width: 1180px) {
+  .journal-summary {
+    gap: 8px;
+  }
+
   .journal-stat {
-    min-width: 88px;
-    padding: var(--sp-3) var(--sp-4);
+    min-width: 0;
+    padding: 12px 12px 13px;
+  }
+
+  .journal-stat__value {
+    font-size: 24px;
   }
 
   .journal-actions__sort {
-    width: 170px;
+    width: 176px;
   }
+}
+
+/* A row drawn light while the list is flung (JournalList): the same frame, only its words. */
+.journal-lite {
+  pointer-events: none;
+}
+
+.journal-lite .pk-entry__name {
+  color: var(--ink-2);
 }

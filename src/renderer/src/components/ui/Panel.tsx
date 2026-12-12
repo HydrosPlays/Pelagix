@@ -32,7 +32,7 @@ export interface PanelProps extends Omit<ComponentPropsWithRef<'div'>, 'title'> 
   as?: ElementType
   tone?: PanelTone
   padding?: PanelPadding
-  /** Cut the top-right and bottom-left corners (use on a few key panels only). */
+  /** A larger corner cut and a lit edge (use on a few key panels only). Every panel has the small Smart Dex cut. */
   chamfer?: boolean
   /** HUD corner brackets. */
   brackets?: boolean
@@ -45,13 +45,14 @@ export interface PanelProps extends Omit<ComponentPropsWithRef<'div'>, 'title'> 
   actions?: ReactNode
 }
 
-/** The standard surface: glass card with a hairline border. `Card` is the same component. */
+/** The standard surface: a chamfered holo panel with a 1 px edge. `Card` is the same component. */
 export function Panel({ as, tone = 'glass', padding = 'md', chamfer, brackets, interactive, title, eyebrow, actions, className, children, ...rest }: PanelProps) {
   const Element: ElementType = as ?? (title !== undefined ? 'section' : 'div')
   const hasHeader = title !== undefined || eyebrow !== undefined || actions !== undefined
   return (
     <Element className={cx('ui-panel', `ui-panel--${tone}`, `ui-panel--pad-${padding}`, chamfer && 'ui-panel--chamfer', interactive && 'ui-panel--interactive', className)} {...rest}>
-      {brackets && <HudBrackets corners={chamfer ? 'diagonal' : 'all'} />}
+      {/* The brackets take the two corners the cut leaves square (top right, bottom left). */}
+      {brackets && <HudBrackets corners="all" className="ui-brackets--square" />}
       {hasHeader && (
         <header className="ui-panel__header">
           <div className="ui-panel__heading">

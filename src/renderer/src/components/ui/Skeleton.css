@@ -1,17 +1,18 @@
+/* Loading placeholder: a faint holo block with a scan sheen running across it. */
+
 .ui-skeleton {
   position: relative;
   display: block;
   width: 100%;
   height: 16px;
   overflow: hidden;
-  border-radius: var(--r-sm);
+  border-radius: 0;
   background: var(--skeleton-a);
 }
 
 .ui-skeleton--text {
   display: inline-block;
   height: 0.8em;
-  border-radius: var(--r-xs);
   vertical-align: middle;
 }
 

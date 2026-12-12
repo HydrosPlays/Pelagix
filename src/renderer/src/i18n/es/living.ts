@@ -125,7 +125,7 @@ const messages: Translation<'living'> = {
   'grid.labelShiny': 'Huecos de la Living Dex variocolor',
   'grid.labelHome': 'Huecos de la HOME Dex',
   'grid.labelHomeShiny': 'Huecos de la HOME Dex variocolor',
-  'grid.hint': 'Usa las teclas de flecha para moverte entre los huecos e Intro para abrir uno.',
+  'grid.hint': 'Usa las teclas de flecha para moverte entre los huecos; el hueco seleccionado se muestra junto a las cajas. Intro lleva a sus acciones.',
   'grid.hintHome': 'Usa las teclas de flecha para moverte entre los huecos. Intro marca un Pokémon capturado como en Pokémon HOME, o abre el hueco si tiene varias entradas o ninguna.',
   'grid.otherPokemon': 'Otros Pokémon',
   'grid.missing': { one: 'Falta {count}', other: 'Faltan {count}' },
@@ -151,7 +151,21 @@ const messages: Translation<'living'> = {
   'toolbar.missingOnly.unavailable': 'Desactivado mientras «Guardado en» filtra: un hueco que falta no tiene ningún Pokémon guardado.',
   'find.bodyStored': '{name} no está guardado ahí, así que «Guardado en» ha vuelto a «Cualquier lugar».',
   'empty.stored.title': 'No hay nada guardado ahí',
-  'empty.stored.description': 'Ningún Pokémon capturado de esta vista tiene ese lugar de almacenamiento. Se elige en los detalles de una entrada.'
+  'empty.stored.description': 'Ningún Pokémon capturado de esta vista tiene ese lugar de almacenamiento. Se elige en los detalles de una entrada.',
+  'toolbar.label': 'Disposición y filtros',
+  'picker.complete': '{complete}/{count} completas',
+  'panel.title': 'Hueco seleccionado',
+  'panel.place': '{box} · {cell}',
+  'panel.game': 'Juego',
+  'panel.date': 'Capturado',
+  'panel.ball': 'Ball',
+  'panel.entries': 'Entradas',
+  'panel.allEntries': { one: '{count} entrada', other: '{count} entradas' },
+  'jog.label': 'Cajas, {number} de {count}',
+  'jog.labelNone': 'Cajas',
+  'jog.previous': 'Caja anterior: {box}',
+  'jog.next': 'Caja siguiente: {box}',
+  'side.label': 'Hueco seleccionado y navegación'
 }
 
 export default messages

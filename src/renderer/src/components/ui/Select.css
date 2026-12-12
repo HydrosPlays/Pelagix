@@ -1,6 +1,17 @@
+/*
+ * Select, Combobox and the list popover they share with Menu, in the Smart Dex style: the trigger
+ * is a chamfered well like the text fields (cut.css), the list a chamfered holo panel whose
+ * highlighted row carries a neon bar.
+ */
+
 /* ---------------------------------------------------------------- trigger */
 
 .ui-select {
+  --k: 6px;
+  --k-edge: var(--line-strong);
+  --k-base: var(--ui-under, var(--bg));
+  --k-film: var(--surface-inset);
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--sp-2);
@@ -8,44 +19,45 @@
   min-width: 0;
   height: var(--ctl-md);
   padding: 0 var(--sp-2) 0 var(--sp-3);
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--surface-inset);
-  color: var(--text-1);
+  border: 0;
+  border-radius: 0;
+  color: var(--ink);
   text-align: left;
-  transition:
-    border-color var(--dur-2) var(--ease-out),
-    box-shadow var(--dur-2) var(--ease-out);
   -webkit-app-region: no-drag;
 }
 
 .ui-select--sm {
+  --k: 5px;
   height: var(--ctl-sm);
   padding: 0 6px 0 var(--sp-2);
-  border-radius: var(--r-sm);
   font-size: var(--fs-sm);
 }
 
 .ui-select--lg {
+  --k: 8px;
   height: var(--ctl-lg);
   padding: 0 var(--sp-3) 0 var(--sp-4);
-  border-radius: var(--r-lg);
   font-size: var(--fs-lg);
 }
 
 .ui-select:hover:not(:disabled) {
-  border-color: var(--line-strong);
+  --k-edge: color-mix(in srgb, var(--neon) 45%, var(--line-strong));
 }
 
 .ui-select.is-open,
 .ui-select:focus-visible {
-  border-color: var(--line-accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  --k-w: 2px;
+  --k-edge: var(--focus-ring);
   outline: none;
 }
 
-.ui-select.is-invalid {
-  border-color: var(--danger);
+.ui-select.is-invalid,
+.ui-select.is-invalid:hover:not(:disabled) {
+  --k-edge: var(--danger);
+}
+
+.ui-select.is-invalid:focus-visible {
+  --k-w: 2px;
 }
 
 .ui-select:disabled {
@@ -55,7 +67,7 @@
 .ui-select__icon {
   display: inline-flex;
   flex: none;
-  color: var(--text-3);
+  color: var(--dim);
 }
 
 .ui-select__value {
@@ -67,12 +79,21 @@
 }
 
 .ui-select__value.is-placeholder {
-  color: var(--text-3);
+  color: var(--dim);
 }
 
 .ui-select__chevron {
-  color: var(--text-3);
-  transition: transform var(--dur-2) var(--ease-out);
+  flex: none;
+  color: var(--dim);
+  transition:
+    transform var(--dur-2) var(--ease-out),
+    color var(--dur-2) var(--ease-out);
+}
+
+.ui-select:hover .ui-select__chevron,
+.ui-select.is-open .ui-select__chevron,
+.ui-combobox.is-open .ui-select__chevron {
+  color: var(--neon-ink);
 }
 
 .is-open > .ui-select__chevron,
@@ -94,7 +115,7 @@
   justify-content: center;
   width: 24px;
   height: 24px;
-  border-radius: var(--r-sm);
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
 }
 
 .ui-combobox__toggle:hover:not(:disabled) {
@@ -102,12 +123,15 @@
 }
 
 .ui-combobox__spinner {
-  color: var(--text-3);
+  color: var(--dim);
 }
 
 /* ---------------------------------------------------------------- list popover (also used by Menu) */
 
 .ui-listbox {
+  --ui-under: var(--bg-raised);
+  --k: 8px;
+  --pop-shadow: rgba(0, 0, 0, 0.55);
   position: fixed;
   top: 0;
   left: 0;
@@ -117,12 +141,34 @@
   flex-direction: column;
   min-width: 160px;
   max-width: calc(100vw - 16px);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-md);
-  background: var(--surface-solid);
-  box-shadow: var(--shadow-3);
+  isolation: isolate;
+  filter: drop-shadow(0 12px 22px var(--pop-shadow));
   animation: ui-listbox-in var(--dur-2) var(--ease-out);
   -webkit-app-region: no-drag;
+}
+
+:root[data-theme='light'] .ui-listbox {
+  --pop-shadow: rgba(18, 44, 92, 0.2);
+}
+
+.ui-listbox::before,
+.ui-listbox::after {
+  position: absolute;
+  z-index: -1;
+  content: '';
+  pointer-events: none;
+}
+
+.ui-listbox::before {
+  inset: 0;
+  background: var(--edge);
+  clip-path: polygon(var(--k) 0, 100% 0, 100% calc(100% - var(--k)), calc(100% - var(--k)) 100%, 0 100%, 0 var(--k));
+}
+
+.ui-listbox::after {
+  inset: 1px;
+  background: var(--bg-raised);
+  clip-path: polygon(calc(var(--k) - 0.59px) 0, 100% 0, 100% calc(100% - var(--k) + 0.59px), calc(100% - var(--k) + 0.59px) 100%, 0 100%, 0 calc(var(--k) - 0.59px));
 }
 
 .ui-listbox[data-side='top'] {
@@ -146,29 +192,41 @@
 .ui-listbox__scroll {
   flex: 1;
   min-height: 0;
-  padding: 4px;
+  padding: 5px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
 .ui-listbox__group {
-  padding: 10px 10px 4px;
-  color: var(--text-3);
-  font-size: var(--fs-2xs);
-  font-weight: var(--fw-semibold);
-  letter-spacing: var(--tracking-caps);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 5px;
+  color: var(--dim);
+  font: 400 10.5px/1.3 var(--font-hud);
+  letter-spacing: var(--track-hud);
   text-transform: uppercase;
+}
+
+.ui-listbox__group::before {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  background: var(--neon);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  content: '';
 }
 
 .ui-listbox__empty,
 .ui-listbox__more {
   padding: 10px 12px;
-  color: var(--text-3);
+  color: var(--dim);
   font-size: var(--fs-sm);
 }
 
 .ui-listbox__more {
   flex: none;
+  margin: 0 1px;
   border-top: 1px solid var(--line);
   font-size: var(--fs-xs);
 }
@@ -179,19 +237,20 @@
   gap: 10px;
   min-height: 34px;
   padding: 5px 10px;
-  border-radius: var(--r-sm);
-  color: var(--text-1);
+  color: var(--ink);
   font-size: var(--fs-md);
   cursor: pointer;
 }
 
+/* The row under the pointer or the arrow keys: a soft neon film and a bar on its left edge. */
 .ui-option.is-active {
   background: var(--surface-hover);
+  box-shadow: inset 2px 0 0 var(--neon);
 }
 
 .ui-option[aria-selected='true'] {
-  color: var(--accent);
-  font-weight: var(--fw-medium);
+  color: var(--neon-ink);
+  font-weight: var(--fw-semibold);
 }
 
 .ui-option[aria-disabled='true'] {
@@ -216,12 +275,12 @@
 
 .ui-option__desc {
   flex: none;
-  color: var(--text-3);
+  color: var(--dim);
   font-size: var(--fs-xs);
   font-weight: var(--fw-regular);
 }
 
 .ui-option__check {
   flex: none;
-  color: var(--accent);
+  color: var(--neon-ink);
 }

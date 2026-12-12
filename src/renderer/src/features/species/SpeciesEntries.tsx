@@ -2,11 +2,12 @@ import { useMemo, useState } from 'react'
 import type { FormSummary, SpeciesSummary } from '@shared/dex-types'
 import type { CatchEntry } from '@shared/save-types'
 import { EntryCard } from '@renderer/components/pokemon'
-import { Badge, Button, Icon } from '@renderer/components/ui'
+import { Button, Icon } from '@renderer/components/ui'
 import { sortEntries } from '@renderer/domain/entries'
 import { useT } from '@renderer/i18n'
 import { formFullName, speciesName } from '@renderer/i18n/terms'
 import { editEntry } from '@renderer/lib/entry-actions'
+import { SpSection } from './SpSection'
 
 /** Cards shown before "Show all": two rows on a wide window. */
 const INITIAL = 6
@@ -36,38 +37,37 @@ export function SpeciesEntries({ species, form, entries, highlightId, onLogAnoth
   const otherForms = entries.length - ofForm
 
   return (
-    <section className="section sp-entries" aria-labelledby="sp-entries-title">
-      <div className="section-header">
-        <div>
-          <h2 id="sp-entries-title" className="section-title">
-            {t('species.entries.title')}
-            {entries.length > 0 && <Badge count={entries.length} max={999} tone="neutral" label={t('species.entries.logged', { count: entries.length })} />}
-          </h2>
-          {entries.length > 0 && otherForms > 0 && (
-            <p className="sp-entries__summary">{t('species.entries.summary', { ofForm, name: formFullName(species, form), others: otherForms })}</p>
-          )}
-        </div>
-        {entries.length > 0 && (
-          <Button variant="catch" icon="plus" onClick={onLogAnother}>
-            {t('species.entries.logAnother')}
-          </Button>
-        )}
-      </div>
+    <SpSection
+      id="sp-entries-title"
+      className="sp-entries"
+      title={t('species.entries.title')}
+      aside={
+        entries.length > 0 ? (
+          <>
+            <span>{t('species.entries.logged', { count: entries.length })}</span>
+            <button type="button" className="hud-btn hud-btn--go sp-entries__log" onClick={onLogAnother}>
+              <Icon name="plus" size={15} />
+              {t('species.entries.logAnother')}
+            </button>
+          </>
+        ) : undefined
+      }
+    >
+      {otherForms > 0 && <p className="sp-entries__summary">{t('species.entries.summary', { ofForm, name: formFullName(species, form), others: otherForms })}</p>}
 
       {entries.length === 0 ? (
-        <div className="sp-entries__empty">
+        <div className="hud-panel sp-entries__empty">
           <span className="sp-entries__ball" aria-hidden="true">
-            <Icon name="pokeball" size={24} />
+            <Icon name="pokeball" size={22} />
           </span>
           <div className="sp-entries__emptytext">
             <h3>{t('species.entries.empty.title', { name: speciesName(species) })}</h3>
             <p>{t('species.entries.empty.description')}</p>
           </div>
-          <div className="sp-entries__emptyactions">
-            <Button variant="primary" iconEnd="arrow-down" onClick={onFindIt}>
-              {t('species.entries.empty.find')}
-            </Button>
-          </div>
+          <button type="button" className="hud-btn hud-btn--go sp-entries__find" onClick={onFindIt}>
+            {t('species.entries.empty.find')}
+            <Icon name="arrow-down" size={16} />
+          </button>
         </div>
       ) : (
         <>
@@ -85,6 +85,6 @@ export function SpeciesEntries({ species, form, entries, highlightId, onLogAnoth
           )}
         </>
       )}
-    </section>
+    </SpSection>
   )
 }

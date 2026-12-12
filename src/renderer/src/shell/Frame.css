@@ -1,0 +1,720 @@
+/*
+ * The Smart Dex frame: a shell-coloured device body with a top bar and a left rail, and the holo
+ * screen inside it running to the window edges. Colours come from styles/smartdex.css.
+ * index.html repeats the frame's outline, the orb and the wordmark for the boot screen: keep the
+ * two in step.
+ */
+
+/* ================================================================ frame */
+
+.frame {
+  /* The orb and the frame's own neon are the Holo screen's, in Light too: they belong to the device. */
+  --orb: #3fe3ff;
+  --orb-glow: rgba(63, 227, 255, 0.75);
+  --frame-gold: #ffd23f;
+  --frame-ink: #e7f3ff;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--frame-rail) minmax(0, 1fr);
+  grid-template-rows: var(--frame-top) minmax(0, 1fr);
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--on-shell);
+  background: radial-gradient(150% 120% at 0 0, var(--shell-hi) 0%, var(--shell) 38%, var(--shell-lo) 100%);
+  transition: background-color var(--dur-4) var(--ease-out);
+}
+
+/* A little gloss along the top edge of the body, above the line of the wordmark. */
+.frame::before {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 0;
+  height: 22px;
+  background: linear-gradient(rgba(255, 255, 255, 0.12), transparent);
+  content: '';
+  pointer-events: none;
+}
+
+.frame :focus-visible {
+  outline-color: var(--focus-ring);
+}
+
+.frame-top :focus-visible,
+.frame-rail :focus-visible {
+  outline: 2px solid var(--on-shell);
+  outline-offset: 2px;
+}
+
+/* ================================================================ top bar */
+
+.frame-top {
+  position: relative;
+  z-index: var(--z-topbar);
+  display: flex;
+  grid-row: 1;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 0 calc(var(--wc-reserve) + 14px) 0 16px;
+}
+
+.frame-top__grow {
+  flex: 1 1 0;
+  min-width: 8px;
+}
+
+/* ---------------------------------------------------------------- orb */
+
+.orb {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 64px;
+}
+
+.orb__bolt {
+  position: absolute;
+  top: -6px;
+  width: 18px;
+  height: 30px;
+  background: var(--on-shell);
+  clip-path: polygon(55% 0, 100% 0, 62% 42%, 92% 42%, 20% 100%, 42% 54%, 8% 54%);
+  filter: drop-shadow(0 0 3px var(--orb-glow));
+  opacity: 0.92;
+}
+
+.orb__bolt--l {
+  left: -11px;
+  transform: rotate(-28deg);
+}
+
+.orb__bolt--r {
+  right: -11px;
+  transform: scaleX(-1) rotate(-28deg);
+}
+
+.orb__glass {
+  position: absolute;
+  inset: 4px;
+  overflow: hidden;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.85) 0 5%, transparent 6.5%),
+    radial-gradient(circle, #0b1830 30%, #050a14 72%);
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.72),
+    0 0 18px var(--orb-glow),
+    inset 0 0 16px var(--orb-glow);
+}
+
+/* A sweep of light around the rim. */
+.orb__sweep {
+  position: absolute;
+  inset: -30%;
+  background: conic-gradient(from 0deg, transparent 0 70%, var(--orb) 80%, transparent 90%);
+  opacity: 0.75;
+  animation: orb-turn 3.2s linear infinite;
+}
+
+/* The energy core: a soft glow with no edge, so it never reads as an eye. */
+.orb__core {
+  position: absolute;
+  inset: 22%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0 10%, var(--orb) 32%, rgba(63, 227, 255, 0.35) 56%, transparent 72%);
+  animation: orb-breathe 2.4s ease-in-out infinite;
+}
+
+.orb.is-zap .orb__glass {
+  animation: orb-zap 0.45s ease-out;
+}
+
+@keyframes orb-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orb-breathe {
+  50% {
+    opacity: 0.62;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes orb-zap {
+  30% {
+    box-shadow:
+      0 0 0 3px #ffffff,
+      0 0 40px var(--orb-glow),
+      inset 0 0 28px #ffffff;
+  }
+}
+
+/* ---------------------------------------------------------------- wordmark */
+
+.frame-brand {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.frame-brand__mark {
+  font: 400 19px/1 'Michroma', var(--font-head);
+  letter-spacing: 0.12em;
+}
+
+.frame-brand__tag {
+  font: 400 10px/1 var(--font-hud);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+:root:lang(ja) .frame-brand__tag,
+:root:lang(ko) .frame-brand__tag,
+:root:lang(zh-Hans) .frame-brand__tag,
+:root:lang(zh-Hant) .frame-brand__tag {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+/* ---------------------------------------------------------------- assistant bubble */
+
+.frame-bubble {
+  position: relative;
+  flex: 0 1 440px;
+  min-width: 0;
+  margin-left: 10px;
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: var(--bubble);
+  color: var(--bubble-ink);
+  box-shadow:
+    0 0 0 1px var(--bubble-edge),
+    0 6px 18px rgba(0, 0, 0, 0.22);
+  font: 500 13px/1.4 var(--font-body);
+}
+
+.frame-bubble::before {
+  position: absolute;
+  top: 50%;
+  left: -7px;
+  margin-top: -7px;
+  border: 7px solid transparent;
+  border-right-color: var(--bubble);
+  border-left: 0;
+  content: '';
+}
+
+.frame-bubble.is-empty {
+  visibility: hidden;
+}
+
+.frame-bubble__text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.frame-bubble b {
+  color: var(--bubble-mark);
+  font-weight: 600;
+}
+
+.frame-bubble__caret {
+  display: inline-block;
+  width: 7px;
+  height: 13px;
+  margin-left: 2px;
+  background: var(--bubble-mark);
+  vertical-align: -2px;
+  animation: frame-caret 1s steps(2) infinite;
+}
+
+@keyframes frame-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- tools: flags, search, shiny */
+
+.frame-top__tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+
+.frame-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: var(--r-full);
+  background: rgba(6, 10, 19, 0.8);
+  color: var(--frame-ink);
+  font: 600 12px var(--font-body);
+  white-space: nowrap;
+}
+
+.frame-flag--warning svg {
+  color: var(--frame-gold);
+}
+
+.frame-flag--danger svg {
+  color: #ff8a95;
+}
+
+.frame-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: 250px;
+  height: 38px;
+  padding: 0 8px 0 14px;
+  border-radius: var(--r-full);
+  background: var(--shell-well);
+  color: var(--on-shell);
+  font: 500 13px var(--font-body);
+  transition: background-color var(--dur-2) var(--ease-out);
+}
+
+.frame-search:hover {
+  background: var(--shell-well-hover);
+}
+
+.frame-search__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.frame-search__keys .ui-kbd {
+  height: 20px;
+  border-color: currentColor;
+  border-bottom-width: 1px;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-hud);
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+.frame-knob {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--shell-well);
+  color: var(--on-shell);
+  transition:
+    background-color var(--dur-2) var(--ease-out),
+    color var(--dur-2) var(--ease-out);
+}
+
+.frame-knob:hover {
+  background: var(--shell-well-hover);
+}
+
+.frame-knob.is-on {
+  background: var(--frame-gold);
+  color: #2a1c00;
+}
+
+/* ================================================================ rail */
+
+.frame-rail {
+  position: relative;
+  z-index: var(--z-rail);
+  display: flex;
+  grid-row: 2;
+  grid-column: 1;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  padding: 4px 0 14px;
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+
+.frame-rail__list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.frame-key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 86px;
+  padding: 3px 0;
+  border-radius: var(--r-xs);
+  color: var(--on-shell);
+  text-decoration: none;
+}
+
+.frame-key:hover {
+  text-decoration: none;
+}
+
+.frame-key__cap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--shell-well);
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+  transition: background-color var(--dur-2) var(--ease-out);
+}
+
+.frame-key__cap > svg {
+  position: relative;
+  z-index: 1;
+}
+
+.frame-key:hover .frame-key__cap {
+  background: var(--shell-well-hover);
+}
+
+/* The current section: a dark key with a 1 px neon edge and its glow. */
+.frame-key.is-active .frame-key__glow {
+  filter: drop-shadow(0 0 6px rgba(63, 227, 255, 0.5));
+}
+
+.frame-key.is-active .frame-key__cap {
+  background: var(--orb);
+  color: var(--orb);
+}
+
+.frame-key.is-active .frame-key__cap::before {
+  position: absolute;
+  inset: 1px;
+  background: #060a13;
+  clip-path: polygon(11.41px 0, 100% 0, 100% calc(100% - 11.41px), calc(100% - 11.41px) 100%, 0 100%, 0 11.41px);
+  content: '';
+}
+
+.frame-key__label {
+  max-width: 86px;
+  font: 600 10px/1.15 var(--font-body);
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+/* A long word in a narrow key: smaller and closer set, never broken in the middle. */
+.frame-key__label.is-long {
+  font-size: 9px;
+  letter-spacing: 0.02em;
+  overflow-wrap: normal;
+}
+
+:root:lang(ja) .frame-key__label,
+:root:lang(ko) .frame-key__label,
+:root:lang(zh-Hans) .frame-key__label,
+:root:lang(zh-Hant) .frame-key__label {
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+.frame-key--minor .frame-key__cap {
+  width: 34px;
+  height: 34px;
+}
+
+/* ---------------------------------------------------------------- rail foot */
+
+.frame-rail__foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+/* The jog wheel: two halves of one dial. */
+.frame-jog {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 58px;
+  height: 58px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0.34));
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.28);
+}
+
+.frame-jog__half {
+  display: grid;
+  place-items: center;
+  color: var(--on-shell);
+  transition: background-color var(--dur-1) linear;
+}
+
+.frame-jog__half:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.frame-jog__half:disabled {
+  opacity: 0.4;
+}
+
+.frame-jog__half:focus-visible {
+  outline-offset: -4px;
+}
+
+/* The update marker, as a key of the rail. */
+.frame-rail .upd-indicator.is-collapsed {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 0;
+  background: var(--shell-well);
+  color: var(--on-shell);
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+}
+
+.frame-rail .upd-indicator.is-collapsed:hover {
+  background: var(--shell-well-hover);
+}
+
+.frame-rail .upd-indicator__dot {
+  border-color: transparent;
+  background: var(--frame-gold);
+}
+
+/* The Living Dex figure: a small round screen with its own ring. */
+.frame-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+  border-radius: var(--r-sm);
+  color: var(--on-shell);
+  text-decoration: none;
+}
+
+.frame-progress:hover {
+  text-decoration: none;
+}
+
+.frame-progress__dial {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #060a13;
+  box-shadow: 0 0 0 2px var(--shell-well);
+}
+
+.frame-progress__dial svg {
+  position: absolute;
+  inset: 0;
+}
+
+.frame-progress__dial circle {
+  fill: none;
+  stroke-width: 3.5;
+}
+
+.frame-progress__track {
+  stroke: rgba(120, 190, 255, 0.18);
+}
+
+.frame-progress__arc {
+  stroke: var(--orb);
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 2px var(--orb-glow));
+}
+
+.frame-progress.is-complete .frame-progress__arc {
+  stroke: var(--frame-gold);
+}
+
+.frame-progress__pct {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--frame-ink);
+  font: 600 11px/1 var(--font-body);
+  letter-spacing: 0.02em;
+}
+
+.frame-progress__count {
+  font: 400 10px/1 var(--font-hud);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+/* A short window: the keys and the dial tighten so the rail, jog wheel included, still fits. */
+@media (max-height: 760px) {
+  .frame-rail__list {
+    gap: 2px;
+  }
+
+  .frame-key__cap {
+    width: 38px;
+    height: 38px;
+  }
+
+  .frame-rail__foot {
+    gap: 8px;
+    padding-top: 8px;
+  }
+
+  .frame-jog {
+    width: 50px;
+    height: 50px;
+  }
+}
+
+/* ================================================================ screen */
+
+.frame-screen {
+  position: relative;
+  display: flex;
+  grid-row: 2;
+  grid-column: 2;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-top-left-radius: var(--frame-radius);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.3);
+  color: var(--ink);
+  transition:
+    background-color var(--dur-4) var(--ease-out),
+    color var(--dur-4) var(--ease-out);
+}
+
+/* The dot grid of the holo screen. */
+.frame-screen::before {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, var(--line) 1px, transparent 1.5px) 0 0 / 22px 22px;
+  content: '';
+  pointer-events: none;
+}
+
+/* A slow scan line passing down the screen. */
+.frame-screen__scan {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  height: 120px;
+  background: linear-gradient(transparent, var(--scan), transparent);
+  transform: translateY(-120px);
+  animation: frame-scan 7s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes frame-scan {
+  to {
+    transform: translateY(100vh);
+  }
+}
+
+.shell-main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+}
+
+.shell-main__content {
+  min-height: 100%;
+  outline: none;
+}
+
+/* Pages get the full height of the main region to lay themselves out in (see .page--fill). */
+.shell-outlet {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.shell-main__content,
+.shell-main .ui-scroll__viewport {
+  display: flex;
+  flex-direction: column;
+}
+
+.shell-main__content,
+.shell-outlet {
+  flex: 1 0 auto;
+}
+
+.shell-suspense {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  color: var(--text-3);
+}
+
+.shell-skip {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: var(--z-tooltip);
+  padding: 6px 12px;
+  border-radius: var(--r-sm);
+  background: var(--surface-solid-2);
+  color: var(--text-1);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  transform: translateY(-200%);
+}
+
+.shell-skip:focus-visible {
+  transform: none;
+}
+
+/* ================================================================ reduced motion */
+/* data-motion="off" follows the setting and the system (lib/anim.ts): nothing in the frame moves. */
+
+:root[data-motion='off'] .frame-screen__scan {
+  display: none;
+}
+
+:root[data-motion='off'] .orb__sweep,
+:root[data-motion='off'] .orb__core,
+:root[data-motion='off'] .orb.is-zap .orb__glass,
+:root[data-motion='off'] .frame-bubble__caret {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame-screen__scan {
+    display: none;
+  }
+
+  .orb__sweep,
+  .orb__core,
+  .orb.is-zap .orb__glass,
+  .frame-bubble__caret {
+    animation: none;
+  }
+}

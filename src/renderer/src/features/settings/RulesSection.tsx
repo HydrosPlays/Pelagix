@@ -52,7 +52,7 @@ export function RulesSection() {
 
   return (
     <SettingsSection id="rules" description={t('settings.rules.description')}>
-      <div className="settings-impact" aria-live="polite" aria-atomic="true">
+      <div className="settings-impact" data-cut="" aria-live="polite" aria-atomic="true">
         <div className="settings-impact__total">
           <span className="settings-impact__number">
             <NumberTicker value={totals.slots} animateOnMount={false} />
@@ -88,7 +88,7 @@ export function RulesSection() {
             <span className="settings-rules__title">{group.title}</span>
             <span className="settings-rules__desc">{group.description}</span>
           </legend>
-          <ul className="settings-rules__list">
+          <ul className="settings-rules__list" data-cut="">
             {group.keys.map((key) => {
               const on = rules[key]
               const slots = impact[key]

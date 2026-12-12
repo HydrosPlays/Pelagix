@@ -651,7 +651,7 @@ export function EntryEditor({ dex, request, open }: EntryEditorProps) {
           <div ref={formRef} className="ee-form" inert={busy}>
             <Group title={t('entry.group.pokemon')}>
               {speciesLocked && species ? (
-                <div className={cx('ee-mon', formOptions.length <= 1 && 'ee-span')}>
+                <div className={cx('ee-mon', formOptions.length <= 1 && 'ee-span')} data-cut="">
                   <span className="ee-mon__art">
                     <Sprite species={species} form={form} size={40} />
                   </span>
@@ -763,7 +763,7 @@ export function EntryEditor({ dex, request, open }: EntryEditorProps) {
                 </>
               )}
               {draft.shiny && matched?.shiny === 'locked' && (
-                <p className="ee-warning ee-span" role="status">
+                <p className="ee-warning ee-span" role="status" data-cut="">
                   <Icon name="warning" size={16} />
                   <span>{t('entry.shiny.locked')}</span>
                 </p>
@@ -813,14 +813,14 @@ export function EntryEditor({ dex, request, open }: EntryEditorProps) {
 
           <aside className="ee-side" aria-label={t('entry.preview.label')}>
             {savedNote !== null && (
-              <p className="ee-saved" role="status">
+              <p className="ee-saved" role="status" data-cut="">
                 <Icon name="check" size={15} strokeWidth={2.6} />
                 <span>{savedNote}</span>
               </p>
             )}
             <CapturePreview ref={captureRef} entry={preview} spritePath={spritePath} types={form?.types ?? []} noGame={draft.game === ''} />
             {showErrors && hasErrors(errors) && (
-              <p className="ee-warning" role="alert">
+              <p className="ee-warning" role="alert" data-cut="">
                 <Icon name="warning" size={16} />
                 <span>{errors.species ?? errors.form ?? errors.game ?? errors.level ?? errors.date ?? errors.attempts ?? errors.pid ?? errors.ivs ?? errors.evs}</span>
               </p>

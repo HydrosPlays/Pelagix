@@ -12,22 +12,12 @@ import './AchievementsSummaryCard.css'
  * Achievements at a glance, for the Home page: rank, points, how much is unlocked, the latest
  * medals and a way into the full page. With nothing unlocked yet it points at the first goals.
  */
-export default function AchievementsSummaryCard(props: { className?: string }) {
+export default function AchievementsSummaryCard(props: { className?: string; /** Only the contents: the page draws the frame and the heading. */ bare?: boolean }) {
   const { rank, points, unlocked, total, recent, nearest } = useAchievementSummary(3, 2)
   const t = useT()
 
-  return (
-    <Panel
-      tone="gold"
-      title={t('achievements.summary.title')}
-      className={cx('ach-sum', props.className)}
-      actions={
-        <Link href={paths.achievements()} className="ach-sum__link">
-          {t('achievements.summary.viewAll')}
-          <Icon name="arrow-right" size={14} />
-        </Link>
-      }
-    >
+  const body = (
+    <>
       <div className="ach-sum__rank">
         <Medal tier={rankTier(rank.index)} glyph="trophy" size={60} />
         <div className="ach-sum__rank-text">
@@ -89,6 +79,23 @@ export default function AchievementsSummaryCard(props: { className?: string }) {
           )}
         </>
       )}
+    </>
+  )
+
+  if (props.bare) return <div className={cx('ach-sum', 'ach-sum--bare', props.className)}>{body}</div>
+  return (
+    <Panel
+      tone="gold"
+      title={t('achievements.summary.title')}
+      className={cx('ach-sum', props.className)}
+      actions={
+        <Link href={paths.achievements()} className="ach-sum__link">
+          {t('achievements.summary.viewAll')}
+          <Icon name="arrow-right" size={14} />
+        </Link>
+      }
+    >
+      {body}
     </Panel>
   )
 }

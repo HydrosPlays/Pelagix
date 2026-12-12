@@ -1,0 +1,18 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Pelagix Test",
+  "identifier": "com.pelagix.releasetest",
+  "bundle": {
+    "windows": {
+      "nsis": {
+        "installerHooks": "nsis/installer-hooks.test.nsh"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": ["http://127.0.0.1:47613/latest.json"],
+      "dangerousInsecureTransportProtocol": true
+    }
+  }
+}

@@ -123,7 +123,7 @@ function Foundations() {
         </div>
       </Section>
 
-      <Section id="type" title="Typography" note="Outfit Variable, tabular numerals">
+      <Section id="type" title="Typography" note="Saira (body), Michroma (headings), Share Tech Mono (HUD labels); tabular numerals">
         <Panel>
           <div className="kit-type">
             <div style={{ fontSize: 'var(--fs-display)', fontWeight: 800, lineHeight: 1.05, letterSpacing: 'var(--tracking-display)' }}>Garchomp</div>

@@ -52,7 +52,39 @@ const messages: Translation<'shell'> = {
   'language.title': '选择语言',
   'language.description': 'Pelagix 以及宝可梦、游戏和地点的名称都会以这种语言显示。之后可以在“设置”中更改。',
   'language.list': '语言',
-  'language.confirm': '继续'
+  'language.confirm': '继续',
+
+  // 窗口按钮和拨轮
+  'window.label': '窗口',
+  'window.minimize': '最小化',
+  'window.maximize': '最大化',
+  'window.restore': '向下还原',
+  'window.close': '关闭',
+  'jog.label': '上一只或下一只宝可梦',
+
+  // 顶栏里的助手
+  'assistant.greeting.morning': '早上好，{name}！',
+  'assistant.greeting.afternoon': '下午好，{name}！',
+  'assistant.greeting.evening': '晚上好，{name}！',
+  'assistant.home.start': '{greeting}记录你的第一次捕获吧，数量交给我来数。',
+  'assistant.home.closest': { other: '{greeting}<b>{region}</b>还差 {count} 只就完成了。' },
+  'assistant.home.left': { other: '{greeting}还有 <b>{count}</b> 格待填满。' },
+  'assistant.home.complete': '{greeting}所有格子都已填满。你的 Living Dex 完成了！',
+  'assistant.dex': '在任何页面按 <b>Ctrl K</b>，都能按名称或编号查找宝可梦。',
+  'assistant.species.caught': '<b>{name}</b>已在你的 Living Dex 中。',
+  'assistant.species.missing': '还没有捕获<b>{name}</b>。在哪里能遇到它，就写在这一页。',
+  'assistant.living': { other: '还有 <b>{count}</b> 格是空的。' },
+  'assistant.living.complete': '每个箱子都满了。干得漂亮！',
+  'assistant.homedex': { other: '有 <b>{count}</b> 只已捕获的宝可梦还不在 HOME 里。' },
+  'assistant.homedex.done': '你捕获的宝可梦都已在 HOME 里。',
+  'assistant.homedex.empty': '记录一次捕获后，这一页会显示它是否在 Pokémon HOME 里。',
+  'assistant.journal': { other: '目前共 {count} 条记录。最新的在最上面。' },
+  'assistant.achievements': '已解锁 <b>{unlocked}</b> / {total} 项成就。',
+  'assistant.settings': '外壳颜色、屏幕和语言都在“外观”中设置。',
+  'assistant.catch.new': { other: '<b>{name}</b>填上了一个新格子。还差 {count} 格。' },
+  'assistant.catch.shiny': '异色的<b>{name}</b>！已记录。',
+  'assistant.catch.again': '已记录<b>{name}</b>。这一格之前就已填满。',
+  'assistant.catch.complete': '<b>{name}</b>是最后一只。你的 Living Dex 完成了！'
 }
 
 export default messages

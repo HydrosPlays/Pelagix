@@ -9,6 +9,8 @@ const messages: Translation<'search'> = {
   'footer.move': '<keys/> Naviguer',
   'footer.open': '<keys/> Ouvrir',
   'footer.close': '<keys/> Fermer',
+  'footer.anywhere': '<keys/> depuis n’importe quelle page',
+  'key.ctrl': 'Ctrl',
   'status.none': 'Aucun résultat',
   'status.count': { one: '{count} résultat', many: '{count} résultats', other: '{count} résultats' },
 
@@ -23,13 +25,13 @@ const messages: Translation<'search'> = {
   'action.log': 'Enregistrer une capture de {name}',
   'action.shiny.on': 'Activer la vue chromatique',
   'action.shiny.off': 'Désactiver la vue chromatique',
-  'action.theme.light': 'Passer au thème clair',
-  'action.theme.dark': 'Passer au thème sombre',
+  'action.theme.light': 'Passer à l’écran Clair',
+  'action.theme.dark': 'Passer à l’écran Holo',
   'action.motion.on': 'Activer la réduction des animations',
   'action.motion.off': 'Désactiver la réduction des animations',
   'hint.on': 'Activé',
   'hint.off': 'Désactivé',
-  'hint.dark': 'Sombre',
+  'hint.dark': 'Holo',
   'hint.light': 'Clair',
 
   'toast.shiny.on': 'Vue chromatique activée',
@@ -47,7 +49,7 @@ const messages: Translation<'search'> = {
   'keywords.page.settings': 'paramètres parametres réglages reglages préférences preferences options règles regles thème theme importer exporter sauvegarde langue',
   'keywords.action.log': 'enregistrer capture ajouter nouvelle entrée entree capturé capture attrapé attrape',
   'keywords.action.shiny': 'basculer chromatique shiny vue sprites rendus',
-  'keywords.action.theme': 'basculer changer thème theme sombre clair apparence mode',
+  'keywords.action.theme': 'basculer changer écran ecran holo thème theme sombre clair apparence mode',
   'keywords.action.motion': 'basculer réduire reduire animation animations mouvement mouvements',
   'keywords.logPhrase': 'enregistrer une capture'
 }

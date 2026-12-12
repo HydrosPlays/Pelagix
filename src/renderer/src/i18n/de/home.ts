@@ -143,7 +143,24 @@ const messages: Translation<'home'> = {
   'balls.noBall': { one: 'Bei {count} Eintrag ist kein Ball erfasst.', other: 'Bei {count} Einträgen ist kein Ball erfasst.' },
 
   'achievements.title': 'Erfolge',
-  'achievements.failed': 'Deine Erfolge konnten hier nicht angezeigt werden. Sie sind sicher; öffne die Seite „Erfolge“, um sie zu sehen.'
+  'achievements.failed': 'Deine Erfolge konnten hier nicht angezeigt werden. Sie sind sicher; öffne die Seite „Erfolge“, um sie zu sehen.',
+
+  'next.closest': '{region} ist am nächsten dran: Es fehlen noch {missing}.',
+  'progress.title': 'Fortschritt',
+  'headline': { one: 'Noch {count} Platz.', other: 'Noch {count} Plätze.' },
+  'headline.complete': 'Jeder Platz gefüllt.',
+  'rings.living': 'Living Dex',
+  'rings.species': 'Arten',
+  'rings.shiny': 'Schillernd',
+  'rings.label': { one: 'Living Dex {living}, Arten {species}, {count} schillernder Platz', other: 'Living Dex {living}, Arten {species}, {count} schillernde Plätze' },
+  'boxes.title': { one: '{count} Box', other: '{count} Boxen' },
+  'boxes.more': 'Living Dex',
+  'boxes.label': {
+    one: '{count} Box mit 30 Plätzen, ein Balken pro Box, so hoch, wie die Box gefüllt ist. {full} voll, {empty} leer.',
+    other: '{count} Boxen mit 30 Plätzen, ein Balken pro Box, so hoch, wie die Box gefüllt ist. {full} voll, {empty} leer.'
+  },
+  'boxes.box': 'Box {number}: {percent}',
+  'status.title': 'Status'
 }
 
 export default messages

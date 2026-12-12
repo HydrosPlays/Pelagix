@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { collectionFor, RULE_PRESETS, type LivingSlot } from '@renderer/domain/slots'
 import { fixtureDex as dex, ID, makeEntry } from '@renderer/lib/test-fixture'
 import {
-  BOX_COLS, BOX_ROWS, BOX_SIZE, boxMetrics, boxRange, buildBoxes, computeStats, filledIn, generationSpans, layoutBoxes, layoutList, listMetrics, moveFocus, neighbour, romanNumeral, rulesKey, rulesLabel, rulesLine,
-  slotEntries, slotIndexByKey, slotInfo, slotMarker, slotStatus, slotTitle
+  BOX_ROWS, BOX_SIZE, MAX_BOX_CELL, boxFill, boxMetrics, boxRange, boxShown, boxSpan, buildBoxes, cellCode, computeStats, filledIn, generationSpans, layoutBoxes, layoutList, listMetrics, moveFocus, neighbour, pageBox,
+  romanNumeral, rulesKey, rulesLabel, rulesLine, slotEntries, slotIndexByKey, slotInfo, slotInBox, slotMarker, slotStatus, slotTitle
 } from './model'
 import { DEFAULT_LIVING_PREFS, parseLivingPrefs } from './prefs'
 
@@ -141,34 +141,42 @@ describe('markers and names', () => {
 
 describe('metrics', () => {
   it('fits as many boxes per row as the width allows, at least one and at most four', () => {
-    expect(boxMetrics(920).perRow).toBe(2)
-    expect(boxMetrics(1104).perRow).toBe(3)
-    expect(boxMetrics(1424).perRow).toBe(4)
+    expect(boxMetrics(600).perRow).toBe(1)
+    expect(boxMetrics(960).perRow).toBe(2)
+    expect(boxMetrics(1300).perRow).toBe(3)
+    expect(boxMetrics(1700).perRow).toBe(4)
     expect(boxMetrics(3000).perRow).toBe(4)
     expect(boxMetrics(200).perRow).toBe(1)
   })
 
   it('sizes cells in whole pixels that fit six across', () => {
-    for (const width of [300, 920, 1104, 1424]) {
+    for (const width of [300, 600, 960, 1300, 1700]) {
       const m = boxMetrics(width)
       expect(Number.isInteger(m.cell)).toBe(true)
-      expect(BOX_COLS * m.cell).toBeLessThanOrEqual(m.boxWidth)
+      expect(boxSpan(m.cell)).toBeLessThanOrEqual(m.boxWidth)
       expect(m.boxHeight).toBeGreaterThan(BOX_ROWS * m.cell)
     }
   })
 
-  it('fits list tiles to the width', () => {
+  it('caps the tiles of a box alone in a narrow column', () => {
+    const m = boxMetrics(700)
+    expect(m.perRow).toBe(1)
+    expect(m.cell).toBe(MAX_BOX_CELL)
+    expect(boxSpan(m.cell)).toBeLessThan(700)
+  })
+
+  it('fits list tiles to the width, the number inside each', () => {
     const m = listMetrics(1104)
-    expect(m.cols).toBe(14)
+    expect(m.cols).toBe(13)
     expect(m.cols * m.cell).toBeLessThanOrEqual(1104)
-    expect(m.lineHeight).toBeGreaterThan(m.cell)
+    expect(m.lineHeight).toBe(m.cell)
     expect(listMetrics(10).cols).toBe(1)
   })
 })
 
 describe('box layout', () => {
   const slots = fakeSlots(100) // boxes of 30, 30, 30, 10
-  const layout = layoutBoxes(slots, boxMetrics(1104)) // three per row
+  const layout = layoutBoxes(slots, boxMetrics(1300)) // three per row
 
   it('lays the boxes out in rows and shows every slot', () => {
     expect(layout.rows.map((r) => (r.kind === 'boxes' ? r.boxes.map((b) => b.index) : null))).toEqual([[0, 1, 2], [3]])
@@ -216,7 +224,7 @@ describe('box layout', () => {
   })
 
   it('hides whole boxes and keeps the slots of a shown box in place', () => {
-    const partial = layoutBoxes(slots, boxMetrics(1104), (box) => box.index !== 1)
+    const partial = layoutBoxes(slots, boxMetrics(1300), (box) => box.index !== 1)
     expect(partial.rows[0]).toMatchObject({ kind: 'boxes' })
     expect(partial.order).toHaveLength(70)
     expect(partial.rowOf[30]).toBe(-1)
@@ -228,7 +236,7 @@ describe('box layout', () => {
   })
 
   it('has nothing to move to when nothing is shown', () => {
-    const none = layoutBoxes(slots, boxMetrics(1104), () => false)
+    const none = layoutBoxes(slots, boxMetrics(1300), () => false)
     expect(none.rows).toEqual([])
     expect(none.offsets).toEqual([0])
     expect(moveFocus(none, 0, 'ArrowRight')).toBe(-1)
@@ -288,5 +296,62 @@ describe('remembered preferences', () => {
 
   it('keeps what is valid', () => {
     expect(parseLivingPrefs({ view: 'list', missingOnly: true, seen: { rules: '1100', slots: 1367 } })).toEqual({ view: 'list', missingOnly: true, seen: { rules: '1100', slots: 1367 } })
+  })
+})
+
+describe('the selected slot and paging boxes', () => {
+  const slots = fakeSlots(100) // boxes of 30, 30, 30, 10
+  const boxes = buildBoxes(slots)
+  const all = layoutBoxes(slots, boxMetrics(1300))
+
+  it('names a slot by its column letter and row number in its box', () => {
+    expect(cellCode(boxes[0]!, 0)).toBe('A1')
+    expect(cellCode(boxes[0]!, 5)).toBe('F1')
+    expect(cellCode(boxes[0]!, 6)).toBe('A2')
+    expect(cellCode(boxes[1]!, 59)).toBe('F5')
+    expect(cellCode(boxes[3]!, 97)).toBe('B2')
+  })
+
+  it('pages to the same place in the next and previous box', () => {
+    expect(pageBox(all, boxes, 7, 1)).toBe(37)
+    expect(pageBox(all, boxes, 37, -1)).toBe(7)
+    expect(pageBox(all, boxes, 37, 1)).toBe(67)
+  })
+
+  it('takes the last slot of a shorter box and stops at either end', () => {
+    expect(pageBox(all, boxes, 89, 1)).toBe(99)
+    expect(pageBox(all, boxes, 95, 1)).toBe(-1)
+    expect(pageBox(all, boxes, 3, -1)).toBe(-1)
+  })
+
+  it('starts at the first or last box without a selection', () => {
+    expect(pageBox(all, boxes, -1, 1)).toBe(0)
+    expect(pageBox(all, boxes, -1, -1)).toBe(90)
+  })
+
+  it('skips boxes a filter hides and slots it leaves out', () => {
+    const partial = layoutBoxes(slots, boxMetrics(1300), (box) => box.index !== 1)
+    expect(boxShown(partial, boxes[1]!)).toBe(false)
+    expect(pageBox(partial, boxes, 4, 1)).toBe(64)
+    expect(pageBox(partial, boxes, 64, -1)).toBe(4)
+    // The list view under "Missing only": a box with some slots shown keeps the place when it can, else its first shown slot.
+    const list = layoutList(slots, [{ gen: 1, start: 0, count: 100 }], listMetrics(800), (index) => index % 2 === 0)
+    expect(pageBox(list, boxes, 4, 1)).toBe(34)
+    expect(pageBox(list, boxes, 4, -1)).toBe(-1)
+    expect(slotInBox(list, boxes, 1, 5)).toBe(30)
+  })
+
+  it('picks a box at the place of the selection', () => {
+    expect(slotInBox(all, boxes, 2, 13)).toBe(73)
+    expect(slotInBox(all, boxes, 3, 29)).toBe(99)
+    expect(slotInBox(all, boxes, 0, -1)).toBe(0)
+    expect(slotInBox(all, boxes, 9, 0)).toBe(-1)
+  })
+
+  it('grades how full a box is', () => {
+    expect(boxFill(0, 30)).toBe('empty')
+    expect(boxFill(12, 30)).toBe('partial')
+    expect(boxFill(30, 30)).toBe('complete')
+    expect(boxFill(0, 0)).toBe('empty')
   })
 })

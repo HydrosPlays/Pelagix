@@ -117,7 +117,7 @@ const messages: Translation<'living'> = {
   'grid.labelShiny': '색이 다른 리빙 도감 칸',
   'grid.labelHome': 'HOME 도감 칸',
   'grid.labelHomeShiny': '색이 다른 HOME 도감 칸',
-  'grid.hint': '화살표 키로 칸 사이를 이동하고 Enter로 엽니다.',
+  'grid.hint': '화살표 키로 칸 사이를 이동합니다. 선택한 칸은 박스 옆에 표시되며, Enter로 그 칸의 작업으로 이동합니다.',
   'grid.hintHome': '화살표 키로 칸 사이를 이동합니다. Enter를 누르면 잡은 포켓몬을 Pokémon HOME에 있음으로 표시하고, 칸에 기록이 여러 개이거나 없으면 칸을 엽니다.',
   'grid.otherPokemon': '그 밖의 포켓몬',
   'grid.missing': { other: '{count}마리 없음' },
@@ -142,7 +142,21 @@ const messages: Translation<'living'> = {
   'toolbar.missingOnly.unavailable': '“보관 장소”로 거르는 동안에는 꺼집니다. 빠진 칸에는 보관된 포켓몬이 없습니다.',
   'find.bodyStored': '{name}은(는) 그곳에 보관되어 있지 않으므로 “보관 장소”를 “전체”로 되돌렸습니다.',
   'empty.stored.title': '그곳에 보관된 포켓몬이 없습니다',
-  'empty.stored.description': '이 화면의 잡은 포켓몬 중 그 보관 장소에 있는 포켓몬이 없습니다. 보관 장소는 기록의 세부 정보에서 설정합니다.'
+  'empty.stored.description': '이 화면의 잡은 포켓몬 중 그 보관 장소에 있는 포켓몬이 없습니다. 보관 장소는 기록의 세부 정보에서 설정합니다.',
+  'toolbar.label': '표시 및 필터',
+  'picker.complete': '{complete}/{count} 완성',
+  'panel.title': '선택한 칸',
+  'panel.place': '{box} · {cell}',
+  'panel.game': '게임',
+  'panel.date': '잡은 날',
+  'panel.ball': '볼',
+  'panel.entries': '기록',
+  'panel.allEntries': { other: '기록 {count}개' },
+  'jog.label': '박스 {number}/{count}',
+  'jog.labelNone': '박스',
+  'jog.previous': '이전 박스: {box}',
+  'jog.next': '다음 박스: {box}',
+  'side.label': '선택한 칸과 탐색'
 }
 
 export default messages

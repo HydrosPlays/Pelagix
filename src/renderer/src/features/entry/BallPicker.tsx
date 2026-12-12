@@ -21,7 +21,7 @@ function BallButton({ ball, selected, tabbable, onPick }: { ball: BallDef; selec
   const name = ballName(ball.id) ?? ball.name
   return (
     <Tooltip content={name} delay={250}>
-      <button type="button" role="radio" aria-checked={selected} aria-label={name} tabIndex={tabbable ? 0 : -1} className={cx('ee-ball', selected && 'is-selected')} onClick={onPick}>
+      <button type="button" role="radio" aria-checked={selected} aria-label={name} tabIndex={tabbable ? 0 : -1} className={cx('ee-ball', selected && 'is-selected')} data-cut="" onClick={onPick}>
         <BallIcon ball={ball} size={26} label="" />
       </button>
     </Tooltip>
@@ -60,7 +60,7 @@ export function BallPicker({ legal, value, onChange, forced, gameName }: BallPic
           </button>
         )}
       </div>
-      <div className="ee-balls__grid" role="radiogroup" aria-labelledby={labelId} data-ee-balls="" onKeyDown={rovingRadioKeyDown}>
+      <div className="ee-balls__grid" role="radiogroup" aria-labelledby={labelId} data-ee-balls="" data-cut="" onKeyDown={rovingRadioKeyDown}>
         {primary.map((ball) => (
           <BallButton key={ball.id} ball={ball} selected={ball.id === value} tabbable={ball.id === tabStop} onPick={() => onChange(ball.id)} />
         ))}

@@ -14,7 +14,9 @@ import { BootError, BootScreen, type BootStep } from '@renderer/shell/BootScreen
 import { applyLanguage } from '@renderer/shell/language'
 import { LanguagePrompt } from '@renderer/shell/LanguagePrompt'
 import { useHashLocation } from '@renderer/shell/router'
-import { applyTheme } from '@renderer/shell/theme'
+import { dismissBoot } from '@renderer/shell/boot'
+import { applyShell, applyTheme } from '@renderer/shell/theme'
+import { WindowControls } from '@renderer/shell/WindowControls'
 import { useSaveStore } from '@renderer/store/save'
 import { toast, useUiStore } from '@renderer/store/ui'
 
@@ -60,6 +62,7 @@ export default function App() {
   const saveStatus = useSaveStore((s) => s.status)
   const saveError = useSaveStore((s) => s.lastError)
   const theme = useSaveStore((s) => s.save.settings.theme)
+  const shell = useSaveStore((s) => s.save.settings.shell)
   const language = useSaveStore((s) => s.save.settings.language)
   const t = useT()
   const shown = useLanguage()
@@ -73,6 +76,10 @@ export default function App() {
   useEffect(() => {
     if (saveStatus === 'ready') applyTheme(theme)
   }, [saveStatus, theme])
+
+  useEffect(() => {
+    if (saveStatus === 'ready') applyShell(shell)
+  }, [saveStatus, shell])
 
   useEffect(() => {
     if (saveStatus === 'ready' && language !== undefined) void applyLanguage(language)
@@ -104,6 +111,11 @@ export default function App() {
   // a browser has nothing to check or install.
   const updateNotice = isElectron ? <UpdateNotice /> : undefined
   const askLanguage = !loading && !failed && language === undefined
+
+  // index.html's boot screen stays up while loading; then it fades out over the frame, or makes way for the error.
+  useEffect(() => {
+    if (!loading) dismissBoot()
+  }, [loading])
 
   let screen: ReactNode
   if (dexStatus === 'error') {
@@ -167,6 +179,10 @@ export default function App() {
       )}
       <ErrorBoundary fallback={() => null}>
         <Toaster />
+      </ErrorBoundary>
+      {/* The window's own buttons: on every screen, also when the shell could not start. */}
+      <ErrorBoundary fallback={() => null}>
+        <WindowControls />
       </ErrorBoundary>
     </>
   )

@@ -1,3 +1,5 @@
+/* Tabs in the Smart Dex style: mono uppercase labels on a hairline, a neon bar under the current one. */
+
 .ui-tabs {
   position: relative;
   display: flex;
@@ -25,30 +27,33 @@
   gap: var(--sp-2);
   height: 40px;
   padding: 0 var(--sp-3);
-  border-radius: var(--r-sm) var(--r-sm) 0 0;
-  color: var(--text-2);
-  font-size: var(--fs-md);
-  font-weight: var(--fw-medium);
+  color: var(--dim);
+  font: 400 12px/1 var(--font-hud);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
   white-space: nowrap;
   transition:
     color var(--dur-2) var(--ease-out),
     background-color var(--dur-2) var(--ease-out);
 }
 
+:root:is(:lang(ja), :lang(ko), :lang(zh-Hans), :lang(zh-Hant)) .ui-tabs__tab {
+  font: var(--fw-medium) 13px/1 var(--font-body);
+}
+
 .ui-tabs--sm .ui-tabs__tab {
   height: 34px;
   padding: 0 10px;
-  font-size: var(--fs-sm);
+  font-size: 11px;
 }
 
 .ui-tabs__tab:hover:not(:disabled) {
-  background: var(--surface-hover);
-  color: var(--text-1);
+  background: linear-gradient(to top, var(--surface-hover), transparent);
+  color: var(--ink);
 }
 
 .ui-tabs__tab[aria-selected='true'] {
-  color: var(--accent);
-  font-weight: var(--fw-semibold);
+  color: var(--neon-ink);
 }
 
 .ui-tabs__tab:disabled {
@@ -66,9 +71,8 @@
   left: 0;
   width: 1px;
   height: 2px;
-  border-radius: 2px;
-  background: var(--accent);
-  box-shadow: 0 -1px 8px var(--accent);
+  background: var(--neon);
+  box-shadow: 0 -1px 8px var(--glow);
   opacity: 0;
   transform-origin: left center;
   transition:
@@ -79,5 +83,4 @@
 
 .ui-tabpanel:focus-visible {
   outline-offset: 4px;
-  border-radius: var(--r-sm);
 }

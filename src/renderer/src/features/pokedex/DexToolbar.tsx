@@ -35,7 +35,7 @@ function GenerationPanel({ dex, value, onToggle }: { dex: Dex; value: readonly n
       {GENERATIONS.filter((gen) => counts.has(gen)).map((gen, i) => {
         const on = value.includes(gen)
         return (
-          <button key={gen} type="button" className={cx('dex-gen', on && 'is-on')} aria-pressed={on} aria-label={t('pokedex.filter.generationOption', { generation: generationName(gen), region: GENERATION_REGIONS[gen] ?? '', count: counts.get(gen) ?? 0 })} data-autofocus={i === 0 ? '' : undefined} onClick={() => onToggle(gen)}>
+          <button key={gen} type="button" className={cx('dex-opt', 'dex-gen', on && 'is-on')} aria-pressed={on} aria-label={t('pokedex.filter.generationOption', { generation: generationName(gen), region: GENERATION_REGIONS[gen] ?? '', count: counts.get(gen) ?? 0 })} data-autofocus={i === 0 ? '' : undefined} onClick={() => onToggle(gen)}>
             <span className="dex-gen__num">{romanNumeral(gen)}</span>
             <span className="dex-gen__region">{GENERATION_REGIONS[gen]}</span>
             <span className="dex-gen__count">{counts.get(gen) ?? 0}</span>
@@ -60,7 +60,7 @@ function TypePanel({ dex, value, match, onToggle, onMatch }: { dex: Dex; value: 
         {types.map((type, i) => {
           const on = value.includes(type)
           return (
-            <button key={type} type="button" className={cx('dex-typeopt', on && 'is-on')} style={{ '--tc': typeColor(type) } as CSSProperties} aria-pressed={on} data-autofocus={i === 0 ? '' : undefined} onClick={() => onToggle(type)}>
+            <button key={type} type="button" className={cx('dex-opt', 'dex-typeopt', on && 'is-on')} style={{ '--tc': typeColor(type) } as CSSProperties} aria-pressed={on} data-autofocus={i === 0 ? '' : undefined} onClick={() => onToggle(type)}>
               <span className="dex-typeopt__dot" aria-hidden="true" />
               {typeName(type)}
             </button>
@@ -190,7 +190,7 @@ export const DexToolbar = memo(function DexToolbar({ dex, searchRef, onEnterGrid
         <GenerationPanel dex={dex} value={filters.gens} onToggle={toggleGen} />
       </FilterPopover>
 
-      <FilterPopover label={t('pokedex.filter.type')} icon="flame" width={348} active={filters.types.length > 0} summary={filters.types.length > 0 ? <TypeSummary types={filters.types} /> : undefined} onClear={() => setFilters({ types: [], typeMatch: 'any' })}>
+      <FilterPopover label={t('pokedex.filter.type')} icon="flame" width={348} active={filters.types.length > 0} summary={filters.types.length > 0 ? <TypeSummary types={filters.types} /> : undefined} plainSummary onClear={() => setFilters({ types: [], typeMatch: 'any' })}>
         <TypePanel dex={dex} value={filters.types} match={filters.typeMatch} onToggle={(type) => toggleType(type, TYPE_IDS)} onMatch={(typeMatch) => setFilters({ typeMatch })} />
       </FilterPopover>
 
@@ -222,9 +222,10 @@ export const DexToolbar = memo(function DexToolbar({ dex, searchRef, onEnterGrid
       </FilterPopover>
 
       <Tooltip content={t('pokedex.filter.altForms.hint')} placement="bottom">
-        <Button icon="layers" className={cx('dex-filter', filters.altForms && 'is-active')} aria-pressed={filters.altForms} onClick={() => setFilters({ altForms: !filters.altForms })}>
-          {t('pokedex.filter.altForms')}
-        </Button>
+        <button type="button" className={cx('dex-key', filters.altForms && 'is-active')} aria-pressed={filters.altForms} onClick={() => setFilters({ altForms: !filters.altForms })}>
+          <Icon name="layers" size={16} className="dex-key__icon" />
+          <span>{t('pokedex.filter.altForms')}</span>
+        </button>
       </Tooltip>
     </div>
   )
@@ -233,9 +234,9 @@ export const DexToolbar = memo(function DexToolbar({ dex, searchRef, onEnterGrid
 function TypeSummary({ types }: { types: readonly TypeId[] }) {
   useT()
   return (
-    <span className="dex-filter__dots">
+    <span className="dex-key__dots">
       {types.slice(0, 4).map((type) => (
-        <span key={type} className="dex-filter__dot" style={{ background: typeColor(type) }} />
+        <span key={type} className="dex-key__dot" style={{ background: typeColor(type) }} />
       ))}
       {types.length > 4 && <span>+{types.length - 4}</span>}
       <span className="u-sr-only">{types.map(typeName).join(', ')}</span>
@@ -278,7 +279,7 @@ export const DexActiveFilters = memo(function DexActiveFilters({ shown, total, d
 
   return (
     <div className="dex-active" role="group" aria-label={t('pokedex.active.label')}>
-      <span className="dex-active__label u-eyebrow">
+      <span className="dex-active__label">
         <span aria-hidden="true">{byFilters ? t('pokedex.active.filters') : t('pokedex.active.search')}</span>
         <span className="u-sr-only">{t(SHOWN_KEYS[byFilters ? 'filters' : 'search'][display], { shown, count: total })}</span>
       </span>

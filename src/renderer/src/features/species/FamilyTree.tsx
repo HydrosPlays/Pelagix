@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import type { FamilyNode } from '@shared/dex-types'
 import { Sprite } from '@renderer/components/pokemon'
-import { cx, Icon } from '@renderer/components/ui'
+import { cx } from '@renderer/components/ui'
 import { useT } from '@renderer/i18n'
 import { evolutionText, formFullName, speciesName } from '@renderer/i18n/terms'
 import type { Dex } from '@renderer/lib/data'
@@ -51,8 +51,8 @@ function Branch({ branch, dex, current, shiny, onOpen, anyForm }: BranchProps) {
           {children.map((child) => (
             <li key={`${child.node.s}-${child.node.f}`} className="sp-fam__kid">
               <span className="sp-fam__how">
-                <Icon name="arrow-right" size={14} className="sp-fam__arrow" />
-                <span>{child.node.how !== undefined ? evolutionText(child.node.how) : t('species.family.evolves')}</span>
+                <span className="sp-fam__howtext">{child.node.how !== undefined ? evolutionText(child.node.how) : t('species.family.evolves')}</span>
+                <span className="sp-fam__wire" aria-hidden="true" />
               </span>
               <Branch branch={child} dex={dex} current={current} shiny={shiny} onOpen={onOpen} anyForm={anyForm} />
             </li>
@@ -63,7 +63,7 @@ function Branch({ branch, dex, current, shiny, onOpen, anyForm }: BranchProps) {
   )
 }
 
-/** The evolution family as renders with the "how" between stages; branches and regional lines included. */
+/** The evolution family as renders joined by lit wires, with the "how" over each wire; branches and regional lines included. */
 export function FamilyTree({ dex, family, current, shiny, onOpen }: FamilyTreeProps) {
   const t = useT()
   const tree = useMemo(() => buildFamilyTree(family, current), [family, current])

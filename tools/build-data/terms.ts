@@ -215,7 +215,26 @@ const loose = (text: string): string => text.replace(/[,!:]/g, '').replace(/\s+/
 /** PKHeX names Blue and Green on one line: "Blue [INT]/Green [JP]". */
 const BLUE_GREEN = /^(.+) \[[^\]]+\]\/(.+) \[[^\]]+\]$/
 
-function gameTerms(lang: PkLocalizedLanguage, english: PkLocalizedLanguage, brand: boolean): Pick<TermsFile, 'games' | 'gameShort' | 'gameGroups'> {
+const SPANISH_VERSIONS: Readonly<Record<string, string>> = { red: 'Rojo', yellow: 'Amarillo', black: 'Negro', white: 'Blanco', black2: 'Negro 2', white2: 'Blanco 2' }
+
+/**
+ * Version names as players write them, by language and `GameDef.id`. PKHeX has each name as it
+ * follows the word for "version" on the box ("Pokémon Edición Roja", "Versione Rossa", "Version
+ * Bleue", "Goldene Edition"), so the adjective agrees with that word. The app leaves the word out,
+ * and the name then agrees with "Pokémon", as the fan wikis of each language write it (WikiDex,
+ * Pokémon Central, Poképédia, Bisafans): Pokémon Rojo, Rosso, Bleu, Gold.
+ */
+export const VERSION_NAMES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  es: SPANISH_VERSIONS,
+  'es-419': SPANISH_VERSIONS,
+  it: { red: 'Rosso', yellow: 'Giallo', black: 'Nero', white: 'Bianco', black2: 'Nero 2', white2: 'Bianco 2' },
+  fr: { blue: 'Bleu', black: 'Noir', white: 'Blanc', black2: 'Noir 2', white2: 'Blanc 2' },
+  de: { gold: 'Gold', silver: 'Silber', heartgold: 'HeartGold', soulsilver: 'SoulSilver' }
+}
+
+function gameTerms(lang: PkLocalizedLanguage, english: PkLocalizedLanguage, language: TermLanguage): Pick<TermsFile, 'games' | 'gameShort' | 'gameGroups'> {
+  const brand = language.brand
+  const own = VERSION_NAMES[language.id] ?? {}
   const games: Record<string, string> = {}
   const gameShort: Record<string, string> = {}
   /** Game id -> the version's name in this language, where PKHeX's English name is the app's short name. */
@@ -231,6 +250,7 @@ function gameTerms(lang: PkLocalizedLanguage, english: PkLocalizedLanguage, bran
       local = tidy(blueGreen?.[part])
     }
     if (en === '' || local === '' || loose(en) !== loose(game.short)) continue
+    if (Object.hasOwn(own, game.id)) local = own[game.id]!
     version.set(game.id, local)
     if (local !== game.short) gameShort[game.id] = local
     // The full name is the brand and the version: "Pokémon Scarlet", "Pokémon: Let's Go, Pikachu!".
@@ -536,7 +556,7 @@ function buildLanguage(input: Inputs, language: TermLanguage): { file: TermsFile
 
   const file: TermsFile = {
     v: 1, language: language.id, species, genus, forms: formResult.forms, formFull: formResult.formFull, variants, types, abilities, balls,
-    ...gameTerms(lang, english, language.brand), flavor, locations: places.locations, names
+    ...gameTerms(lang, english, language), flavor, locations: places.locations, names
   }
   return {
     file,

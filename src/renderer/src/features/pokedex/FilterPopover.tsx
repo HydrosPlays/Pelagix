@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { Button, cx, Portal, useEscapeLayer, useFloating, useFocusTrap, type IconSlot } from '@renderer/components/ui'
+import { cx, Icon, Portal, renderIconSlot, useEscapeLayer, useFloating, useFocusTrap, type IconSlot } from '@renderer/components/ui'
 import { useT } from '@renderer/i18n'
 import { popIn } from '@renderer/lib/anim'
 
@@ -9,6 +9,8 @@ export interface FilterPopoverProps {
   icon?: IconSlot
   /** What is currently chosen, shown after the label: a count, a game name ... */
   summary?: ReactNode
+  /** The summary draws itself (type dots): no neon plate behind it. */
+  plainSummary?: boolean
   /** The filter narrows the list right now. */
   active?: boolean
   /** Panel width in px. */
@@ -24,7 +26,7 @@ export interface FilterPopoverProps {
  * toggles several of them (the shared `Menu` closes after each choice). Escape, a press outside or
  * Tab past the last control closes it, and focus goes back to the button.
  */
-export function FilterPopover({ label, icon, summary, active = false, width = 300, onClear, children }: FilterPopoverProps) {
+export function FilterPopover({ label, icon, summary, plainSummary = false, active = false, width = 300, onClear, children }: FilterPopoverProps) {
   const t = useT()
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -56,26 +58,27 @@ export function FilterPopover({ label, icon, summary, active = false, width = 30
 
   return (
     <>
-      <Button
+      <button
         ref={triggerRef}
-        icon={icon}
-        iconEnd="chevron-down"
-        className={cx('dex-filter', active && 'is-active', open && 'is-open')}
+        type="button"
+        className={cx('dex-key', active && 'is-active', open && 'is-open')}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         onClick={() => setOpen((v) => !v)}
       >
-        {label}
-        {summary !== undefined && summary !== null && summary !== false && <span className="dex-filter__summary">{summary}</span>}
-      </Button>
+        {icon !== undefined && <span className="dex-key__icon">{renderIconSlot(icon, 16)}</span>}
+        <span>{label}</span>
+        {summary !== undefined && summary !== null && summary !== false && <span className={cx('dex-key__summary', plainSummary && 'dex-key__summary--plain')}>{summary}</span>}
+        <Icon name="chevron-down" size={15} className="dex-key__chev" />
+      </button>
       {open && (
         <Portal>
           <div ref={panelRef} id={id} role="dialog" aria-label={label} tabIndex={-1} className="dex-pop" style={{ width }}>
             <div className="dex-pop__body">{typeof children === 'function' ? children(close) : children}</div>
             {/* After the body in the document, so focus starts on the first control; drawn above it. */}
             <div className="dex-pop__head">
-              <span className="u-eyebrow">{label}</span>
+              <span className="dex-pop__title">{label}</span>
               {onClear && active && (
                 <button
                   type="button"

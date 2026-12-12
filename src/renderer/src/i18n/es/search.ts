@@ -9,6 +9,8 @@ const messages: Translation<'search'> = {
   'footer.move': '<keys/> Mover',
   'footer.open': '<keys/> Abrir',
   'footer.close': '<keys/> Cerrar',
+  'footer.anywhere': '<keys/> desde cualquier página',
+  'key.ctrl': 'Ctrl',
   'status.none': 'Sin resultados',
   'status.count': { one: '{count} resultado', other: '{count} resultados' },
 
@@ -23,14 +25,14 @@ const messages: Translation<'search'> = {
   'action.log': 'Registrar una captura de {name}',
   'action.shiny.on': 'Activar la vista variocolor',
   'action.shiny.off': 'Desactivar la vista variocolor',
-  'action.theme.light': 'Cambiar al tema claro',
-  'action.theme.dark': 'Cambiar al tema oscuro',
+  'action.theme.light': 'Cambiar a la pantalla Clara',
+  'action.theme.dark': 'Cambiar a la pantalla Holo',
   'action.motion.on': 'Activar la reducción de movimiento',
   'action.motion.off': 'Desactivar la reducción de movimiento',
   'hint.on': 'Sí',
   'hint.off': 'No',
-  'hint.dark': 'Oscuro',
-  'hint.light': 'Claro',
+  'hint.dark': 'Holo',
+  'hint.light': 'Clara',
 
   'toast.shiny.on': 'Vista variocolor activada',
   'toast.shiny.on.body': 'Los Pokémon se muestran con sus colores variocolor.',
@@ -47,7 +49,7 @@ const messages: Translation<'search'> = {
   'keywords.page.settings': 'ajustes configuracion preferencias opciones reglas tema idioma importar exportar copia seguridad',
   'keywords.action.log': 'registrar captura capturar añadir anadir nueva entrada capturado',
   'keywords.action.shiny': 'alternar variocolor shiny vista sprites renders',
-  'keywords.action.theme': 'alternar cambiar tema oscuro claro apariencia aspecto modo',
+  'keywords.action.theme': 'alternar cambiar pantalla holo clara tema oscuro claro apariencia aspecto modo',
   'keywords.action.motion': 'alternar reducir reducido movimiento animacion animaciones',
   'keywords.logPhrase': 'registrar una captura'
 }

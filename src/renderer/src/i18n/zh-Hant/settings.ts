@@ -64,10 +64,6 @@ const messages: Translation<'settings'> = {
   'rules.footnote': '變更規則絕不會刪除記錄。形態失去格子的捕獲，會改為計入該寶可夢的基本格；重新開啟規則後，牠就會拿回自己的格子。',
 
   'appearance.description': 'Pelagix 的外觀與動態效果。',
-  'theme.label': '主題',
-  'theme.description': '深色在夜晚較不傷眼，淺色在明亮的房間裡較清楚。',
-  'theme.dark': '深色',
-  'theme.light': '淺色',
   'reduceMotion.label': '減少動態效果',
   'reduceMotion.description': '關閉動畫和轉場效果。Pelagix 也會遵循系統的減少動態效果設定。',
   'reduceMotion.system': '你的系統已要求減少動態效果，所以無論如何動畫都是關閉的。',
@@ -241,7 +237,21 @@ const messages: Translation<'settings'> = {
   'about.credit.renders.title': '圖像',
   'about.credit.renders.text': 'Pokémon HOME 圖像是從 <link>PokeAPI sprites</link> 儲存庫載入的，並不屬於 Pelagix 的一部分。',
   'about.legal':
-    'Pokémon 及所有相關名稱與圖像均為 Nintendo、Game Freak、Creatures 及 The Pokémon Company 的商標與著作權。Pelagix 是非官方的粉絲自製工具，與上述公司無任何關聯，亦未獲其贊助或認可。'
+    'Pokémon 及所有相關名稱與圖像均為 Nintendo、Game Freak、Creatures 及 The Pokémon Company 的商標與著作權。Pelagix 是非官方的粉絲自製工具，與上述公司無任何關聯，亦未獲其贊助或認可。',
+
+  'shell.label': '外殼',
+  'shell.description': '螢幕周圍外框的顏色，以及螢幕上的強調色。',
+  'shell.heat': '加熱',
+  'shell.wash': '清洗',
+  'shell.frost': '結冰',
+  'shell.fan': '旋轉',
+  'shell.mow': '切割',
+  'screen.label': '螢幕',
+  'screen.description': '全像是深色的全像螢幕，夜裡看起來更舒服。在明亮的房間裡，淺色更清楚。',
+  'screen.holo': '全像',
+  'screen.light': '淺色',
+  'assistant.label': '助手',
+  'assistant.description': '在頂端列用一句話告訴你目前的進度，不會妨礙操作。'
 }
 
 export default messages

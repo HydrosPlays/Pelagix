@@ -2,7 +2,7 @@
  * Pokémon HOME render URLs and the rules for picking the right render of a form.
  *
  * A sprite *path* is relative to the HOME folder (`25.png`, `shiny/female/25.png`); see
- * shared/sprites.ts. Inside Electron paths are served by the caching `sprite://` protocol, which
+ * shared/sprites.ts. Inside the desktop app paths are served by the caching `sprite` protocol, which
  * can also hand out thumbnails; in a browser they come straight from the CDN at full size.
  */
 
@@ -12,13 +12,19 @@ import { homeSpritePath, SPRITE_CDN_FALLBACK, SPRITE_CDN_PRIMARY } from '@shared
 import type { Dex } from './data'
 import { isElectron } from './env'
 
-/** Thumbnail widths the `sprite://` protocol serves. `full` is the original 512 px render. */
+/** Thumbnail widths the `sprite` protocol serves. `full` is the original 512 px render. */
 export const SPRITE_SIZES = [96, 128, 160, 256, 384] as const
 export type SpriteSize = (typeof SPRITE_SIZES)[number] | 'full'
 
-/** `sprite://home/<path>?w=<size>` as the main process expects it (no query for `full`). */
+/**
+ * Where the desktop app serves the `sprite` protocol: Tauri's `sprite` scheme as WebView2 addresses it
+ * (src-tauri/src/sprite_request.rs; the Electron build used `sprite://home/`).
+ */
+export const SPRITE_PROTOCOL_BASE = 'http://sprite.localhost/home/'
+
+/** `<SPRITE_PROTOCOL_BASE><path>?w=<size>` as the Rust side expects it (no query for `full`). */
 export function electronSpriteUrl(path: string, size: SpriteSize = 'full'): string {
-  return size === 'full' ? `sprite://home/${path}` : `sprite://home/${path}?w=${size}`
+  return size === 'full' ? `${SPRITE_PROTOCOL_BASE}${path}` : `${SPRITE_PROTOCOL_BASE}${path}?w=${size}`
 }
 
 /** Pinned jsDelivr URL of a render (always full size). */
@@ -27,7 +33,7 @@ export function cdnSpriteUrl(path: string): string {
 }
 
 /**
- * URL for an `<img>`: the cached `sprite://` protocol in Electron (at the requested thumbnail size),
+ * URL for an `<img>`: the cached `sprite` protocol in the desktop app (at the requested thumbnail size),
  * the CDN in a browser (size ignored). `size` defaults to the full 512 px render; grids should pass
  * `spriteSizeFor(cssPixels)`.
  */
@@ -37,7 +43,7 @@ export function spriteUrl(path: string, size: SpriteSize = 'full'): string {
 
 /**
  * Second source for the browser `onError` chain (raw.githubusercontent.com, same pinned commit).
- * Not needed in Electron, where the main process already retries both hosts.
+ * Not needed in the desktop app, where the Rust side already retries both hosts.
  */
 export function spriteFallbackUrl(path: string): string {
   return SPRITE_CDN_FALLBACK + path

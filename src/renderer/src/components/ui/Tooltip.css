@@ -2,7 +2,9 @@
   display: contents;
 }
 
+/* A small chamfered holo label: raised face, 1 px edge along the cut. */
 .ui-tooltip {
+  --k: 5px;
   position: fixed;
   top: 0;
   left: 0;
@@ -10,16 +12,37 @@
   visibility: hidden;
   max-width: min(280px, calc(100vw - 16px));
   padding: 6px 10px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-sm);
-  background: var(--surface-solid-2);
-  box-shadow: var(--shadow-2);
-  color: var(--text-1);
+  isolation: isolate;
+  color: var(--ink);
   font-size: var(--fs-xs);
   font-weight: var(--fw-medium);
   line-height: var(--lh-snug);
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
   pointer-events: none;
   animation: ui-tooltip-in var(--dur-2) var(--ease-out);
+}
+
+:root[data-theme='light'] .ui-tooltip {
+  filter: drop-shadow(0 4px 10px rgba(18, 44, 92, 0.18));
+}
+
+.ui-tooltip::before,
+.ui-tooltip::after {
+  position: absolute;
+  z-index: -1;
+  content: '';
+}
+
+.ui-tooltip::before {
+  inset: 0;
+  background: var(--edge);
+  clip-path: polygon(var(--k) 0, 100% 0, 100% calc(100% - var(--k)), calc(100% - var(--k)) 100%, 0 100%, 0 var(--k));
+}
+
+.ui-tooltip::after {
+  inset: 1px;
+  background: var(--bg-raised);
+  clip-path: polygon(calc(var(--k) - 0.59px) 0, 100% 0, 100% calc(100% - var(--k) + 0.59px), calc(100% - var(--k) + 0.59px) 100%, 0 100%, 0 calc(var(--k) - 0.59px));
 }
 
 @keyframes ui-tooltip-in {

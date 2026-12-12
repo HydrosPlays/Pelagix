@@ -1,0 +1,53 @@
+/* The window buttons: flush with the top right corner, 46 x 32 each, as Windows lays them out. */
+.wc {
+  position: fixed;
+  top: 0;
+  right: 0;
+  /* Above dialogs, popovers and toasts: the window can always be minimised or closed. */
+  z-index: 90;
+  display: flex;
+  height: var(--wc-button-h);
+  color: var(--on-shell);
+}
+
+.wc__button {
+  display: grid;
+  place-items: center;
+  width: var(--wc-button-w);
+  height: var(--wc-button-h);
+  color: inherit;
+  transition: background-color var(--dur-1) linear;
+}
+
+.wc__glyph {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.wc__button:hover,
+.wc__button.is-hover {
+  background: var(--shell-well);
+}
+
+.wc__button:active,
+.wc__button.is-pressed {
+  background: var(--shell-well-hover);
+}
+
+/* Close keeps Windows' own red, which every user reads the same way. */
+.wc__button--close:hover {
+  background: #c42b1c;
+  color: #ffffff;
+}
+
+.wc__button--close:active {
+  background: #a62316;
+  color: #ffffff;
+}
+
+.wc__button:focus-visible {
+  outline: 2px solid var(--on-shell);
+  outline-offset: -3px;
+}

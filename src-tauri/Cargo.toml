@@ -1,0 +1,79 @@
+[package]
+name = "pelagix"
+# No version here on purpose: the app's version is the one in package.json, which tauri.conf.json
+# reads and Tauri builds into the exe, the installer and the updater. Change it there only.
+description = "Living Dex tracker for Pokemon games"
+authors = ["HydrosPlays"]
+license = "GPL-3.0-only"
+edition = "2021"
+rust-version = "1.85"
+
+[lib]
+name = "pelagix_lib"
+crate-type = ["rlib"]
+
+[[bin]]
+name = "pelagix"
+path = "src/main.rs"
+
+[features]
+# The single-file copy (`npm run dist` names it Pelagix-<version>-portable.exe): the save reader is
+# built into the exe and unpacked on first use (portable_reader.rs), and updates stay in manual mode.
+portable = []
+# Only for the release tests (`npm run dist -- --test-identity` builds it): a build with the test
+# identity of tauri.test.conf.json. It falls back to a scratch data folder instead of the real one,
+# accepts an update server on 127.0.0.1 and reads --test-* arguments. The app refuses to start when
+# this feature and the identity do not match (distribution.rs), so it cannot end up in a release.
+test-identity = []
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+# The SHA-256 of the save reader built into the portable exe (build.rs).
+sha2 = "0.11"
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+# preserve_order: the save is written back with its keys in the order the page sent them, as JSON.stringify does.
+serde_json = { version = "1", features = ["preserve_order"] }
+tokio = { version = "1", features = ["sync", "time", "process", "macros", "rt-multi-thread", "io-util", "fs"] }
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+# Windows' own TLS (schannel) and certificate store, as Electron's network stack uses; nothing to build.
+reqwest = { version = "0.12", default-features = false, features = ["native-tls", "http2", "charset"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+regex = "1"
+url = "2"
+log = "0.4"
+dirs = "6"
+# Downloads, verifies (minisign, against the public key in tauri.conf.json) and starts the signed
+# setup exe of a new version. Pinned to a minor version: updates/installer.rs passes it a reqwest
+# client setting. Windows' TLS, like the rest of the app.
+tauri-plugin-updater = { version = "2.14", default-features = false, features = ["native-tls", "system-proxy"] }
+sha2 = "0.11"
+
+[target.'cfg(windows)'.dependencies]
+# The WebView2 settings Tauri does not expose (see lock_down_webview); the versions Tauri itself uses.
+webview2-com = "0.39"
+windows-core = "0.62"
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging", "Win32_Security", "Win32_Graphics_Gdi", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_LibraryLoader"] }
+
+[dev-dependencies]
+tempfile = "3"
+# Checks of the release files: the uninstall key electron-builder derives for com.pelagix.app, and
+# the signature in dist/latest.json, verified with the library the updater itself uses.
+uuid = { version = "1", features = ["v5"] }
+minisign-verify = "0.3"
+base64 = "0.22"
+
+[profile.dev.package."*"]
+# Dependencies optimised even in debug builds: PNG decoding and resizing are painfully slow otherwise.
+opt-level = 2
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

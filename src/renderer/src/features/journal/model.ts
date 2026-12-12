@@ -330,3 +330,33 @@ export function idRange(order: readonly string[], a: string, b: string): string[
   if (i < 0 || j < 0) return j >= 0 ? [b] : []
   return order.slice(Math.min(i, j), Math.max(i, j) + 1)
 }
+
+// ---------------------------------------------------------------- drawing rows light during a fling
+
+/** A move of the list this large between two scroll events is a fling (the scroll thumb dragged, a long jump). */
+export const FLING_PX = 600
+
+/** True when the list moved from `previousTop` to `top` (px) in one scroll event far enough to count as a fling. */
+export function isFling(previousTop: number | null, top: number): boolean {
+  return previousTop !== null && Math.abs(top - previousTop) >= FLING_PX
+}
+
+export interface LightRowState {
+  flinging: boolean
+  selecting: boolean
+  /** Row that holds keyboard focus, or -1. */
+  focusRow: number
+  /** Entry ringed as just logged, or null. */
+  highlightId: string | null
+  /** Keys of the rows drawn in full at the last commit. */
+  fullBefore: ReadonlySet<string>
+}
+
+/**
+ * Whether an entry row is drawn light (name, number and date only): while the list is flung, a
+ * row that was not already on screen in full, unless it holds the focus, is the entry just logged,
+ * or the list is selecting (its checkboxes stay real).
+ */
+export function drawsLight(state: LightRowState, row: number, key: string, id: string): boolean {
+  return state.flinging && !state.selecting && row !== state.focusRow && state.highlightId !== id && !state.fullBefore.has(key)
+}

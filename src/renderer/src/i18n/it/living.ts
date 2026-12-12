@@ -197,7 +197,7 @@ const messages: Translation<'living'> = {
   'grid.labelShiny': 'Slot del Living Dex cromatico',
   'grid.labelHome': 'Slot dello HOME Dex',
   'grid.labelHomeShiny': 'Slot dello HOME Dex cromatico',
-  'grid.hint': 'Usa i tasti freccia per spostarti tra gli slot e Invio per aprirne uno.',
+  'grid.hint': 'Usa i tasti freccia per spostarti tra gli slot; lo slot selezionato è mostrato accanto ai Box. Invio porta alle sue azioni.',
   'grid.hintHome': 'Usa i tasti freccia per spostarti tra gli slot. Invio segna un Pokémon catturato come presente in Pokémon HOME, oppure apre lo slot quando contiene più voci o nessuna.',
   'grid.otherPokemon': 'Altri Pokémon',
   'grid.missing': { one: '{count} mancante', many: '{count} mancanti', other: '{count} mancanti' },
@@ -224,7 +224,21 @@ const messages: Translation<'living'> = {
   'toolbar.missingOnly.unavailable': 'Disattivato mentre “Conservato in” filtra: uno slot mancante non contiene Pokémon da conservare.',
   'find.bodyStored': '{name} non è conservato lì, quindi “Conservato in” è tornato a “Ovunque”.',
   'empty.stored.title': 'Niente è conservato lì',
-  'empty.stored.description': 'Nessun Pokémon catturato in questa vista ha quel luogo di conservazione. Si imposta nei dettagli di una voce.'
+  'empty.stored.description': 'Nessun Pokémon catturato in questa vista ha quel luogo di conservazione. Si imposta nei dettagli di una voce.',
+  'toolbar.label': 'Disposizione e filtri',
+  'picker.complete': '{complete}/{count} completi',
+  'panel.title': 'Slot selezionato',
+  'panel.place': '{box} · {cell}',
+  'panel.game': 'Gioco',
+  'panel.date': 'Catturato',
+  'panel.ball': 'Ball',
+  'panel.entries': 'Voci',
+  'panel.allEntries': { one: '{count} voce', many: '{count} voci', other: '{count} voci' },
+  'jog.label': 'Box, {number} di {count}',
+  'jog.labelNone': 'Box',
+  'jog.previous': 'Box precedente: {box}',
+  'jog.next': 'Box successivo: {box}',
+  'side.label': 'Slot selezionato e navigazione'
 }
 
 export default messages

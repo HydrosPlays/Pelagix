@@ -11,29 +11,33 @@
   flex: none;
 }
 
+/* The Smart Dex type plate: a slanted tag in the type's game colour. */
 .pk-type--pill {
   align-items: center;
   justify-content: center;
-  min-width: 68px;
+  min-width: 72px;
   height: 22px;
-  padding: 0 10px;
-  border-radius: var(--r-full);
+  padding: 0 14px;
   background: var(--tc);
-  box-shadow:
-    inset 0 1px 0 var(--bevel-light),
-    inset 0 -1px 0 var(--bevel-dark);
   font-size: var(--fs-2xs);
   font-weight: var(--fw-bold);
   line-height: 1;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
 }
 
 .pk-type--pill.pk-type--sm {
-  min-width: 56px;
+  min-width: 58px;
   height: 18px;
-  padding: 0 7px;
+  padding: 0 10px;
   font-size: 10px;
+  letter-spacing: 0.1em;
+  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+}
+
+:root:is(:lang(ja), :lang(ko), :lang(zh-Hans), :lang(zh-Hant)) .pk-type--pill {
+  letter-spacing: 0.02em;
 }
 
 .pk-type--ink-dark {
@@ -51,9 +55,7 @@
   height: 12px;
   border-radius: 50%;
   background: var(--tc);
-  box-shadow:
-    inset 0 1px 0 var(--bevel-light),
-    0 0 0 1px var(--bevel-dark);
+  box-shadow: 0 0 0 1px var(--bevel-dark);
 }
 
 .pk-type--dot.pk-type--sm {

@@ -43,13 +43,13 @@ describe('buildPalette without a query', () => {
     const off = actions(buildPalette(input()))
     expect(off.map((a) => [a.label, a.hint])).toEqual([
       ['Turn shiny view on', 'Off'],
-      ['Switch to the light theme', 'Dark'],
+      ['Switch to the Light screen', 'Holo'],
       ['Turn reduced motion on', 'Off']
     ])
     const on = actions(buildPalette(input({ shinyView: true, theme: 'light', reduceMotion: true })))
     expect(on.map((a) => [a.label, a.hint])).toEqual([
       ['Turn shiny view off', 'On'],
-      ['Switch to the dark theme', 'Light'],
+      ['Switch to the Holo screen', 'Light'],
       ['Turn reduced motion off', 'On']
     ])
   })
@@ -91,6 +91,8 @@ describe('buildPalette with a query', () => {
   it('finds the toggles by what they are about', () => {
     expect(actions(buildPalette(input({ query: 'shiny' }))).map((a) => a.action)).toContain('shiny')
     expect(actions(buildPalette(input({ query: 'dark' }))).map((a) => a.action)).toContain('theme')
+    expect(actions(buildPalette(input({ query: 'holo' }))).map((a) => a.action)).toContain('theme')
+    expect(actions(buildPalette(input({ query: 'screen' }))).map((a) => a.action)).toContain('theme')
     expect(actions(buildPalette(input({ query: 'animation' }))).map((a) => a.action)).toEqual(['motion'])
     expect(actions(buildPalette(input({ query: 'toggle' }))).map((a) => a.action)).toEqual(['shiny', 'theme', 'motion'])
   })

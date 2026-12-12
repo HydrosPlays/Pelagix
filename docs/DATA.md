@@ -182,8 +182,8 @@ Pokémon HOME renders are not in the repository or in the installer. They come f
 [PokeAPI/sprites](https://github.com/PokeAPI/sprites) repository, pinned to one commit so that
 the keys in the datasets always match the files.
 
-- The app asks for a render through its own `sprite://` address. The main process answers from
-  the cache, or downloads the file from
+- The app asks for a render through its own `sprite` protocol (`http://sprite.localhost/home/...`).
+  The Rust core (`src-tauri/src/sprites.rs`) answers from the cache, or downloads the file from
   `cdn.jsdelivr.net/gh/PokeAPI/sprites@<commit>/sprites/pokemon/other/home/`, falling back to
   `raw.githubusercontent.com`.
 - Originals (512 px) are stored under `sprite-cache\full\`. Smaller copies are made on demand at

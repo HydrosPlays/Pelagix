@@ -108,7 +108,7 @@ const messages: Translation<'living'> = {
   'grid.labelShiny': 'Emplacements du Living Dex chromatique',
   'grid.labelHome': 'Emplacements du HOME Dex',
   'grid.labelHomeShiny': 'Emplacements du HOME Dex chromatique',
-  'grid.hint': 'Utilisez les flèches pour passer d’un emplacement à l’autre et Entrée pour en ouvrir un.',
+  'grid.hint': 'Utilisez les flèches pour passer d’un emplacement à l’autre ; l’emplacement choisi s’affiche à côté des Boîtes. Entrée mène à ses actions.',
   'grid.hintHome': 'Utilisez les flèches pour passer d’un emplacement à l’autre. Entrée marque un Pokémon capturé comme présent dans Pokémon HOME, ou ouvre l’emplacement s’il contient plusieurs entrées ou aucune.',
   'grid.otherPokemon': 'Autres Pokémon',
   'grid.missing': { one: '{count} manquant', many: '{count} manquants', other: '{count} manquants' },
@@ -132,7 +132,21 @@ const messages: Translation<'living'> = {
   'toolbar.missingOnly.unavailable': 'Désactivé tant que « Stocké dans » filtre : un emplacement manquant ne contient aucun Pokémon à stocker.',
   'find.bodyStored': '{name} n’est pas stocké là : « Stocké dans » est revenu à « N’importe où ».',
   'empty.stored.title': 'Rien n’est stocké là',
-  'empty.stored.description': 'Aucun Pokémon capturé de cette vue n’a ce lieu de stockage. Il se choisit dans les détails d’une entrée.'
+  'empty.stored.description': 'Aucun Pokémon capturé de cette vue n’a ce lieu de stockage. Il se choisit dans les détails d’une entrée.',
+  'toolbar.label': 'Disposition et filtres',
+  'picker.complete': '{complete}/{count} complètes',
+  'panel.title': 'Emplacement choisi',
+  'panel.place': '{box} · {cell}',
+  'panel.game': 'Jeu',
+  'panel.date': 'Capturé',
+  'panel.ball': 'Ball',
+  'panel.entries': 'Entrées',
+  'panel.allEntries': { one: '{count} entrée', many: '{count} entrées', other: '{count} entrées' },
+  'jog.label': 'Boîtes, {number} sur {count}',
+  'jog.labelNone': 'Boîtes',
+  'jog.previous': 'Boîte précédente : {box}',
+  'jog.next': 'Boîte suivante : {box}',
+  'side.label': 'Emplacement choisi et navigation'
 }
 
 export default messages

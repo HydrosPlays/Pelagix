@@ -64,10 +64,6 @@ const messages: Translation<'settings'> = {
   'rules.footnote': 'Modifier les règles ne supprime jamais d’entrée. Une capture dont la forme perd son emplacement compte simplement pour l’emplacement de base de ce Pokémon, et retrouve le sien quand vous réactivez la règle.',
 
   'appearance.description': 'L’aspect et les animations de Pelagix.',
-  'theme.label': 'Thème',
-  'theme.description': 'Le thème sombre repose les yeux la nuit. Le thème clair convient mieux à une pièce lumineuse.',
-  'theme.dark': 'Sombre',
-  'theme.light': 'Clair',
   'reduceMotion.label': 'Réduire les animations',
   'reduceMotion.description': 'Désactive les animations et les transitions. Pelagix respecte aussi le réglage de réduction des animations de votre système.',
   'reduceMotion.system': 'Votre système demande déjà de réduire les animations : elles sont donc désactivées dans tous les cas.',
@@ -221,7 +217,21 @@ const messages: Translation<'settings'> = {
   'about.credit.names.text': 'Les noms, les types, les textes du Pokédex et d’autres détails viennent de <link>PokeAPI</link>.',
   'about.credit.renders.title': 'Rendus',
   'about.credit.renders.text': 'Les rendus de Pokémon HOME sont chargés depuis le dépôt <link>PokeAPI sprites</link>. Ils ne font pas partie de Pelagix.',
-  'about.legal': 'Pokémon ainsi que tous les noms et images associés sont des marques et des œuvres protégées de Nintendo, Game Freak, Creatures et The Pokémon Company. Pelagix est un outil non officiel, créé par un fan. Il n’est ni affilié à ces sociétés, ni sponsorisé ou approuvé par elles.'
+  'about.legal': 'Pokémon ainsi que tous les noms et images associés sont des marques et des œuvres protégées de Nintendo, Game Freak, Creatures et The Pokémon Company. Pelagix est un outil non officiel, créé par un fan. Il n’est ni affilié à ces sociétés, ni sponsorisé ou approuvé par elles.',
+
+  'shell.label': 'Coque',
+  'shell.description': 'La couleur du cadre autour de l’écran, et de l’accent qui y figure.',
+  'shell.heat': 'Chaleur',
+  'shell.wash': 'Lavage',
+  'shell.frost': 'Froid',
+  'shell.fan': 'Hélice',
+  'shell.mow': 'Tonte',
+  'screen.label': 'Écran',
+  'screen.description': 'Holo est l’écran holographique sombre, reposant pour les yeux le soir. Clair convient mieux à une pièce lumineuse.',
+  'screen.holo': 'Holo',
+  'screen.light': 'Clair',
+  'assistant.label': 'Assistant',
+  'assistant.description': 'Une courte phrase dans la barre du haut sur votre progression. Elle ne gêne jamais.'
 }
 
 export default messages

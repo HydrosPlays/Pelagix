@@ -1,3 +1,5 @@
+/* Badge: a small HUD counter, a chamfered tag with mono digits. */
+
 .ui-badge {
   display: inline-flex;
   flex: none;
@@ -6,13 +8,17 @@
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border-radius: var(--r-full);
+  border-radius: 0;
   background: var(--surface-3);
   color: var(--text-1);
-  font-size: var(--fs-2xs);
+  font: 400 11px/1 var(--font-hud);
+  letter-spacing: 0.04em;
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+}
+
+:root:is(:lang(ja), :lang(ko), :lang(zh-Hans), :lang(zh-Hant)) .ui-badge {
+  font-family: var(--font-body);
   font-weight: var(--fw-bold);
-  line-height: 1;
-  letter-spacing: 0.02em;
 }
 
 .ui-badge--dot {
@@ -20,25 +26,31 @@
   width: 8px;
   height: 8px;
   padding: 0;
+  border-radius: 50%;
+  clip-path: none;
 }
 
 .ui-badge--accent {
-  background: var(--accent-grad);
-  color: var(--text-on-accent);
+  background: var(--neon-fill);
+  color: var(--on-neon);
+}
+
+.ui-badge--dot.ui-badge--accent {
+  box-shadow: 0 0 6px var(--glow);
 }
 
 .ui-badge--gold {
-  background: var(--gold-grad);
+  background: var(--gold);
   color: var(--text-on-gold);
 }
 
 .ui-badge--catch {
-  background: var(--catch-grad);
+  background: color-mix(in srgb, var(--catch) 80%, #000);
   color: var(--text-on-catch);
 }
 
 .ui-badge--danger {
-  background: var(--danger-grad);
+  background: color-mix(in srgb, var(--danger) 72%, #000);
   color: var(--text-on-catch);
 }
 

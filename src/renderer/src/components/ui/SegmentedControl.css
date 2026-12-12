@@ -1,20 +1,28 @@
+/*
+ * SegmentedControl in the Smart Dex style: a chamfered well (cut.css) with a sliding chamfered
+ * thumb, neon-edged, under the current choice.
+ */
+
 .ui-seg {
+  --k: 6px;
+  --k-edge: var(--line-strong);
+  --k-base: var(--ui-under, var(--bg));
+  --k-film: var(--surface-inset);
   position: relative;
   display: inline-flex;
   flex: none;
   align-items: stretch;
   height: var(--ctl-md);
   padding: 3px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--surface-inset);
+  border: 0;
+  border-radius: 0;
   -webkit-app-region: no-drag;
 }
 
 .ui-seg--sm {
+  --k: 5px;
   height: var(--ctl-sm);
   padding: 2px;
-  border-radius: var(--r-sm);
 }
 
 .ui-seg--fill {
@@ -38,10 +46,9 @@
   gap: 6px;
   min-width: 30px;
   padding: 0 var(--sp-3);
-  border-radius: calc(var(--r-md) - 3px);
-  color: var(--text-2);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-medium);
+  color: var(--ink-2);
+  font: var(--fw-semibold) 12.5px/1 var(--font-body);
+  letter-spacing: 0.02em;
   white-space: nowrap;
   transition: color var(--dur-2) var(--ease-out);
 }
@@ -49,17 +56,19 @@
 .ui-seg--sm .ui-seg__item {
   min-width: 26px;
   padding: 0 var(--sp-2);
-  border-radius: calc(var(--r-sm) - 2px);
   font-size: var(--fs-xs);
 }
 
 .ui-seg__item:hover:not(:disabled) {
-  color: var(--text-1);
+  color: var(--ink);
 }
 
 .ui-seg__item[aria-checked='true'] {
-  color: var(--text-1);
-  font-weight: var(--fw-semibold);
+  color: var(--neon-ink);
+}
+
+.ui-seg__item:focus-visible {
+  outline-offset: -1px;
 }
 
 .ui-seg__item:disabled {
@@ -68,15 +77,15 @@
 
 /* Width is set at once; only the slide is animated. */
 .ui-seg__thumb {
+  --k: 4px;
+  --k-edge: var(--neon);
+  --k-base: var(--ui-under, var(--bg));
+  --k-film: var(--accent-soft);
   position: absolute;
   top: 3px;
   bottom: 3px;
   left: 0;
   width: 0;
-  border: 1px solid var(--line-strong);
-  border-radius: calc(var(--r-md) - 3px);
-  background: var(--surface-solid-2);
-  box-shadow: var(--shadow-1), var(--highlight-inset);
   opacity: 0;
   transition:
     transform var(--dur-3) var(--ease-out),
@@ -85,7 +94,7 @@
 }
 
 .ui-seg--sm .ui-seg__thumb {
+  --k: 3px;
   top: 2px;
   bottom: 2px;
-  border-radius: calc(var(--r-sm) - 2px);
 }

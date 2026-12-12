@@ -52,7 +52,39 @@ const messages: Translation<'shell'> = {
   'language.title': 'Elige tu idioma',
   'language.description': 'Pelagix y los nombres de los Pokémon, los juegos y los lugares se mostrarán en este idioma. Puedes cambiarlo más adelante en Ajustes.',
   'language.list': 'Idioma',
-  'language.confirm': 'Continuar'
+  'language.confirm': 'Continuar',
+
+  // Botones de la ventana y rueda
+  'window.label': 'Ventana',
+  'window.minimize': 'Minimizar',
+  'window.maximize': 'Maximizar',
+  'window.restore': 'Restaurar',
+  'window.close': 'Cerrar',
+  'jog.label': 'Pokémon anterior o siguiente',
+
+  // El asistente de la barra superior
+  'assistant.greeting.morning': '¡Buenos días, {name}!',
+  'assistant.greeting.afternoon': '¡Buenas tardes, {name}!',
+  'assistant.greeting.evening': '¡Buenas noches, {name}!',
+  'assistant.home.start': '{greeting} Registra tu primera captura y yo llevo la cuenta.',
+  'assistant.home.closest': { one: '{greeting} A <b>{region}</b> solo le falta {count} Pokémon.', other: '{greeting} A <b>{region}</b> solo le faltan {count} Pokémon.' },
+  'assistant.home.left': { one: '{greeting} Queda <b>{count}</b> hueco por llenar.', other: '{greeting} Quedan <b>{count}</b> huecos por llenar.' },
+  'assistant.home.complete': '{greeting} Todos los huecos están ocupados. ¡Tu Living Dex está completa!',
+  'assistant.dex': 'Busca cualquier Pokémon por nombre o número con <b>Ctrl K</b>, desde cualquier página.',
+  'assistant.species.caught': '<b>{name}</b> está en tu Living Dex.',
+  'assistant.species.missing': 'Aún no has capturado a <b>{name}</b>. En esta página verás dónde encontrarlo.',
+  'assistant.living': { one: 'Queda <b>{count}</b> hueco vacío.', other: 'Quedan <b>{count}</b> huecos vacíos.' },
+  'assistant.living.complete': 'Todas las cajas están llenas. ¡Bien hecho!',
+  'assistant.homedex': { one: '<b>{count}</b> Pokémon capturado aún no está en HOME.', other: '<b>{count}</b> Pokémon capturados aún no están en HOME.' },
+  'assistant.homedex.done': 'Todo lo que has capturado está en HOME.',
+  'assistant.homedex.empty': 'Registra una captura y esta página mostrará si está en Pokémon HOME.',
+  'assistant.journal': { one: '{count} entrada hasta ahora. La más reciente está arriba.', other: '{count} entradas hasta ahora. Las más recientes están arriba.' },
+  'assistant.achievements': '<b>{unlocked}</b> de {total} logros desbloqueados.',
+  'assistant.settings': 'El color de la carcasa, la pantalla y el idioma están en Apariencia.',
+  'assistant.catch.new': { one: '<b>{name}</b> llena un hueco nuevo. Falta {count}.', other: '<b>{name}</b> llena un hueco nuevo. Faltan {count}.' },
+  'assistant.catch.shiny': '¡Un <b>{name}</b> variocolor! Registrado.',
+  'assistant.catch.again': '<b>{name}</b> registrado. Ese hueco ya estaba ocupado.',
+  'assistant.catch.complete': '<b>{name}</b> era el último. ¡Tu Living Dex está completa!'
 }
 
 export default messages

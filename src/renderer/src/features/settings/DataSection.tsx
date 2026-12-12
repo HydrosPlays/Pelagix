@@ -135,7 +135,7 @@ function ImportDialog({ report, onClose, onReplaced }: ImportDialogProps) {
           </dl>
 
           {(summary.dropped > 0 || summary.repaired > 0 || summary.newer) && (
-            <ul className="settings-import__warnings" role="status">
+            <ul className="settings-import__warnings" role="status" data-cut="">
               {summary.newer && (
                 <li>
                   <Icon name="warning" size={16} />
@@ -158,7 +158,7 @@ function ImportDialog({ report, onClose, onReplaced }: ImportDialogProps) {
           )}
 
           <div className="settings-import__choices">
-            <div className="settings-choice">
+            <div className="settings-choice" data-cut="">
               <h3 className="settings-choice__title">
                 <Icon name="plus" size={16} />
                 {t('settings.import.merge.title')}
@@ -174,7 +174,7 @@ function ImportDialog({ report, onClose, onReplaced }: ImportDialogProps) {
                 {t('settings.import.merge.title')}
               </Button>
             </div>
-            <div className="settings-choice settings-choice--danger">
+            <div className="settings-choice settings-choice--danger" data-cut="">
               <h3 className="settings-choice__title">
                 <Icon name="swap" size={16} />
                 {t('settings.import.replace.title')}
@@ -421,7 +421,7 @@ export function DataSection({ app, onReplaced }: DataSectionProps) {
         </div>
       </div>
 
-      <div className="settings-actions">
+      <div className="settings-actions" data-cut="">
         <div className="settings-action">
           <div className="settings-row__text">
             <span className="settings-row__label">{t('settings.data.export.label')}</span>
@@ -464,7 +464,7 @@ export function DataSection({ app, onReplaced }: DataSectionProps) {
         )}
       </div>
 
-      <div className="settings-danger">
+      <div className="settings-danger" data-cut="">
         <div className="settings-row__text">
           <span className="settings-danger__title">
             <Icon name="warning" size={16} />

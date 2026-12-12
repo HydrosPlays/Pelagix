@@ -228,7 +228,7 @@ export function GameSaveDialog({ source: contents, onClose, onImported }: GameSa
           </div>
 
           {view.contents.note !== undefined && (
-            <p className="gamesave__note">
+            <p className="gamesave__note" data-cut="">
               <Icon name="warning" size={16} />
               {view.contents.note}
             </p>
@@ -260,7 +260,7 @@ export function GameSaveDialog({ source: contents, onClose, onImported }: GameSa
                   {t('gamesave.bar.onlyEmpty')}
                 </Button>
               </div>
-              <div className="gamesave__list">
+              <div className="gamesave__list" data-cut="">
                 <VirtualGrid
                   items={view.preview.rows}
                   itemKey={(row) => row.index}

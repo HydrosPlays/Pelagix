@@ -67,6 +67,7 @@ export function CategoryList({ stats, value, onChange, panelId }: CategoryListPr
             aria-controls={panelId}
             tabIndex={selected ? 0 : -1}
             className={cx('ach-cat', selected && 'is-selected', complete && 'is-complete')}
+            data-cut=""
             onClick={() => onChange(item.id)}
           >
             <span className="ach-cat__icon">

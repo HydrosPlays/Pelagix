@@ -60,10 +60,6 @@ const messages: Translation<'settings'> = {
   'rules.impact.slots': { other: '{count}枠' },
   'rules.footnote': 'ルールを変えても記録が削除されることはありません。枠がなくなったすがたのゲットは、そのポケモンの通常の枠に数えられ、ルールをオンに戻すと元の枠に戻ります。',
   'appearance.description': 'Pelagixの見た目と動き。',
-  'theme.label': 'テーマ',
-  'theme.description': 'ダークは夜でも目にやさしく、ライトは明るい部屋で見やすくなります。',
-  'theme.dark': 'ダーク',
-  'theme.light': 'ライト',
   'reduceMotion.label': '視覚効果を減らす',
   'reduceMotion.description': 'アニメーションと画面の切り替え効果をオフにします。Pelagixはシステムの視覚効果の設定にも従います。',
   'reduceMotion.system': 'システムですでに視覚効果を減らす設定になっているため、アニメーションはどちらの場合もオフです。',
@@ -228,7 +224,21 @@ const messages: Translation<'settings'> = {
   'about.credit.renders.title': '画像',
   'about.credit.renders.text': 'Pokémon HOMEの画像は<link>PokeAPI sprites</link>リポジトリから読み込んでいます。Pelagixには含まれていません。',
   'about.legal':
-    'ポケモンおよび関連するすべての名称と画像は、任天堂、ゲームフリーク、クリーチャーズ、株式会社ポケモンの商標および著作物です。Pelagixはファンが制作した非公式のツールであり、これらの企業とは提携しておらず、後援や承認も受けていません。'
+    'ポケモンおよび関連するすべての名称と画像は、任天堂、ゲームフリーク、クリーチャーズ、株式会社ポケモンの商標および著作物です。Pelagixはファンが制作した非公式のツールであり、これらの企業とは提携しておらず、後援や承認も受けていません。',
+
+  'shell.label': 'シェル',
+  'shell.description': '画面を囲むフレームと、画面上のアクセントの色です。',
+  'shell.heat': 'ヒート',
+  'shell.wash': 'ウォッシュ',
+  'shell.frost': 'フロスト',
+  'shell.fan': 'スピン',
+  'shell.mow': 'カット',
+  'screen.label': '画面',
+  'screen.description': 'ホロは暗いホログラムの画面で、夜でも目にやさしい表示です。明るい部屋ではライトが見やすくなります。',
+  'screen.holo': 'ホロ',
+  'screen.light': 'ライト',
+  'assistant.label': 'アシスタント',
+  'assistant.description': '上部バーに、いまの状況をひとことで表示します。操作のじゃまにはなりません。'
 }
 
 export default messages

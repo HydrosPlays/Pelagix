@@ -1,6 +1,7 @@
 import { isValidElement, type ComponentPropsWithRef, type ReactElement, type ReactNode } from 'react'
 import { cx } from './cx'
 import { Icon, type IconName } from './Icon'
+import './cut.css'
 import './Button.css'
 
 export type ButtonVariant = 'primary' | 'catch' | 'ghost' | 'subtle' | 'danger'

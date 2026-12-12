@@ -1,0 +1,228 @@
+/*
+ * Smart Dex palette: the one place where the frame and screen colours are defined.
+ *
+ *   data-shell  heat | wash | frost | fan | mow   the device body (frame) and the accent
+ *   data-theme  dark (Holo screen) | light        the screen inside the frame
+ *
+ * Both attributes sit on <html>: index.html sets them from localStorage before the first paint,
+ * shell/theme.ts once the save is loaded. tokens.css maps the older token names onto these, so the
+ * screens that are not redesigned yet follow the same palette.
+ *
+ * Values here are plain hex or rgba(): styles/smartdex.test.ts reads this file and checks the
+ * contrast of text and controls in all ten combinations.
+ */
+
+:root {
+  /* ---- type ---- */
+  --font-head: 'Michroma', 'Segoe UI', system-ui, sans-serif;
+  --font-body: 'Saira Variable', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --font-hud: 'Share Tech Mono', 'Cascadia Mono', 'Consolas', monospace;
+  /* Letter spacing of the small uppercase HUD labels; Japanese, Korean and Chinese get almost none. */
+  --track-hud: 0.16em;
+  --track-label: 0.12em;
+
+  /* ---- frame ---- */
+  --frame-top: 88px;
+  --frame-rail: 96px;
+  --frame-radius: 24px;
+  /* Corner cut of chamfered panels and buttons. */
+  --cut: 12px;
+  --cut-sm: 8px;
+}
+
+/* Michroma and Saira have no Japanese, Korean or Chinese glyphs. Each of those languages falls back
+   to the Windows interface font of its own script (never another script's Han shapes). */
+:root:lang(ja) {
+  --font-head: 'Michroma', 'Yu Gothic UI', 'Meiryo UI', 'Meiryo', 'Segoe UI', sans-serif;
+  --font-body: 'Saira Variable', 'Yu Gothic UI', 'Meiryo UI', 'Meiryo', 'Segoe UI', sans-serif;
+  --font-hud: 'Share Tech Mono', 'Yu Gothic UI', 'Meiryo UI', 'Consolas', monospace;
+}
+
+:root:lang(ko) {
+  --font-head: 'Michroma', 'Malgun Gothic', 'Segoe UI', sans-serif;
+  --font-body: 'Saira Variable', 'Malgun Gothic', 'Segoe UI', sans-serif;
+  --font-hud: 'Share Tech Mono', 'Malgun Gothic', 'Consolas', monospace;
+}
+
+:root:lang(zh-Hans) {
+  --font-head: 'Michroma', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+  --font-body: 'Saira Variable', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+  --font-hud: 'Share Tech Mono', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Consolas', monospace;
+}
+
+:root:lang(zh-Hant) {
+  --font-head: 'Michroma', 'Microsoft JhengHei UI', 'Microsoft JhengHei', 'Segoe UI', sans-serif;
+  --font-body: 'Saira Variable', 'Microsoft JhengHei UI', 'Microsoft JhengHei', 'Segoe UI', sans-serif;
+  --font-hud: 'Share Tech Mono', 'Microsoft JhengHei UI', 'Microsoft JhengHei', 'Consolas', monospace;
+}
+
+:root:lang(ja),
+:root:lang(ko),
+:root:lang(zh-Hans),
+:root:lang(zh-Hant) {
+  --track-hud: 0.04em;
+  --track-label: 0.02em;
+}
+
+/* ================================================================ shells (the frame) */
+/* --shell-hi top-left highlight, --shell the body, --shell-lo the far corner. Text on the frame
+   (--on-shell) keeps 4.5:1 against all three. Same in Holo and Light. An element with
+   data-shell-preview shows that shell whatever the current one is (the picker in Settings). */
+
+:root,
+:root[data-shell='heat'],
+[data-shell-preview='heat'] {
+  --shell-hi: #d0431a;
+  --shell: #bd3713;
+  --shell-lo: #7a1e06;
+  --on-shell: #ffffff;
+  --shell-well: rgba(0, 0, 0, 0.28);
+  --shell-well-hover: rgba(0, 0, 0, 0.42);
+  --shell-swatch: #e0481c;
+}
+
+:root[data-shell='wash'],
+[data-shell-preview='wash'] {
+  --shell-hi: #2869dc;
+  --shell: #1d5ac8;
+  --shell-lo: #0f3488;
+  --on-shell: #ffffff;
+  --shell-well: rgba(0, 0, 0, 0.28);
+  --shell-well-hover: rgba(0, 0, 0, 0.42);
+  --shell-swatch: #2869dc;
+}
+
+:root[data-shell='frost'],
+[data-shell-preview='frost'] {
+  --shell-hi: #e8f7ff;
+  --shell: #c3e4f6;
+  --shell-lo: #9ccbe6;
+  --on-shell: #0d2b42;
+  --shell-well: rgba(13, 43, 66, 0.14);
+  --shell-well-hover: rgba(13, 43, 66, 0.24);
+  --shell-swatch: #c3e4f6;
+}
+
+:root[data-shell='fan'],
+[data-shell-preview='fan'] {
+  --shell-hi: #7356e6;
+  --shell: #6246d6;
+  --shell-lo: #35208a;
+  --on-shell: #ffffff;
+  --shell-well: rgba(0, 0, 0, 0.28);
+  --shell-well-hover: rgba(0, 0, 0, 0.42);
+  --shell-swatch: #7356e6;
+}
+
+:root[data-shell='mow'],
+[data-shell-preview='mow'] {
+  --shell-hi: #1f8445;
+  --shell: #1a763d;
+  --shell-lo: #0d4a24;
+  --on-shell: #ffffff;
+  --shell-well: rgba(0, 0, 0, 0.28);
+  --shell-well-hover: rgba(0, 0, 0, 0.42);
+  --shell-swatch: #1f8445;
+}
+
+/* ================================================================ screens */
+
+/* Holo: the dark holographic screen (the default). */
+:root,
+:root[data-theme='dark'] {
+  --bg: #060a13;
+  /* Opaque surface for what floats over the screen (menus, dialogs, the speech bubble). */
+  --bg-raised: #0c1424;
+  --panel: rgba(110, 170, 255, 0.055);
+  --panel-strong: rgba(110, 170, 255, 0.09);
+  --edge: rgba(110, 200, 255, 0.28);
+  --line: rgba(120, 190, 255, 0.12);
+  --ink: #e7f3ff;
+  --ink-2: #b4c6de;
+  --dim: #8297b3;
+  /* --neon draws (rings, edges, glows); --neon-ink is the same hue where it is text. */
+  --neon: #3fe3ff;
+  --neon-ink: #3fe3ff;
+  /* A filled neon control and the text on it. */
+  --neon-fill: #3fe3ff;
+  --on-neon: #04121a;
+  --shiny: #ffd23f;
+  --shiny-ink: #ffd23f;
+  --scan: rgba(63, 227, 255, 0.07);
+  --glow: rgba(63, 227, 255, 0.4);
+  --bubble: rgba(6, 10, 19, 0.84);
+  --bubble-ink: #e7f3ff;
+  --bubble-edge: rgba(120, 200, 255, 0.35);
+  --bubble-mark: #3fe3ff;
+}
+
+:root[data-theme='light'] {
+  --bg: #edf3fa;
+  --bg-raised: #ffffff;
+  --panel: rgba(255, 255, 255, 0.85);
+  --panel-strong: rgba(255, 255, 255, 0.96);
+  --edge: rgba(20, 70, 140, 0.22);
+  --line: rgba(20, 70, 140, 0.1);
+  --ink: #0b1a2e;
+  --ink-2: #33445e;
+  --dim: #4f6280;
+  --neon: #0091c7;
+  --neon-ink: #006b94;
+  --neon-fill: #0079a8;
+  --on-neon: #ffffff;
+  --shiny: #b47b00;
+  --shiny-ink: #8a5a00;
+  --scan: rgba(0, 145, 199, 0.06);
+  --glow: rgba(0, 145, 199, 0.28);
+  /* The bubble sits on the frame, so it stays dark in Light too. */
+  --bubble: rgba(6, 10, 19, 0.84);
+  --bubble-ink: #e7f3ff;
+  --bubble-edge: rgba(120, 200, 255, 0.35);
+  --bubble-mark: #3fe3ff;
+}
+
+/* ================================================================ accent: shell × screen */
+/* The shell's own colour on the screen: the second activity ring, the start of every bar gradient,
+   the equaliser. Strong enough to be text on the screen in each combination. */
+
+:root,
+:root[data-shell='heat'] {
+  --acc: #ff7a3c;
+}
+
+:root[data-shell='wash'] {
+  --acc: #4aa8ff;
+}
+
+:root[data-shell='frost'] {
+  --acc: #a8dcff;
+}
+
+:root[data-shell='fan'] {
+  --acc: #b197ff;
+}
+
+:root[data-shell='mow'] {
+  --acc: #45e08a;
+}
+
+:root[data-theme='light'],
+:root[data-theme='light'][data-shell='heat'] {
+  --acc: #b8400c;
+}
+
+:root[data-theme='light'][data-shell='wash'] {
+  --acc: #1f5fcf;
+}
+
+:root[data-theme='light'][data-shell='frost'] {
+  --acc: #3a6994;
+}
+
+:root[data-theme='light'][data-shell='fan'] {
+  --acc: #6a48dd;
+}
+
+:root[data-theme='light'][data-shell='mow'] {
+  --acc: #157a3e;
+}

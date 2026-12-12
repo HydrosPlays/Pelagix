@@ -1,7 +1,9 @@
 /**
- * The contract between the Electron preload script and the renderer.
+ * The contract between the desktop app and the renderer. In the Tauri build `window.api` is put in
+ * place by src/renderer/src/bridge (each call is a command of src-tauri); the Electron build had a
+ * preload script. Kept as the Electron build defined it.
  *
- * `window.api` exists only inside Electron. In a plain browser (`npm run dev:web`) it is
+ * `window.api` exists only inside the desktop app. In a plain browser (`npm run dev:web`) it is
  * undefined and the renderer falls back to localStorage and direct CDN sprite URLs.
  *
  * Types only: this file must stay free of runtime code.
@@ -25,7 +27,9 @@ export interface SpriteCacheInfo {
 
 export interface AppInfo {
   version: string
+  /** The runtime's version: Electron's in the Electron build, Tauri's in the Tauri build. */
   electron: string
+  /** The Chromium version: Electron's own, or the WebView2 runtime's. */
   chrome: string
   /** Folder holding save.json, backups/ and sprite-cache/. */
   userData: string

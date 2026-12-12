@@ -1,16 +1,18 @@
-import { memo, useCallback, useEffect, useId, useImperativeHandle, useRef, type CSSProperties, type FocusEvent, type KeyboardEvent, type MouseEvent, type Ref } from 'react'
-import { BallIcon, HomeMark, Sprite } from '@renderer/components/pokemon'
+import { memo, useCallback, useEffect, useId, useImperativeHandle, useRef, type CSSProperties, type FocusEvent, type KeyboardEvent, type MouseEvent, type Ref, type SyntheticEvent } from 'react'
+import { BallIcon, resolveGame } from '@renderer/components/pokemon'
 import { Icon, Tooltip, cx } from '@renderer/components/ui'
 import { sectionsOf } from '@renderer/domain/gamedex'
 import { generationName } from '@renderer/domain/generation'
 import { homeStatus, type HomeDex, type HomeState } from '@renderer/domain/home'
 import type { Collection, LivingSlot } from '@renderer/domain/slots'
-import { SectionHeading } from '@renderer/features/pokedex/GamePicker'
 import { t, useT } from '@renderer/i18n'
+import { gameIconUrl } from '@renderer/lib/assets'
+import { isElectron } from '@renderer/lib/env'
 import { dexNo, formatCount, ratio } from '@renderer/lib/format'
+import { spriteFallbackUrl, spriteSizeFor, spriteUrl } from '@renderer/lib/sprites'
 import { FloatingTip, useHoverTarget } from './HoverTip'
 import {
-  BOX_GAP, LIST_GAP, MOVE_KEYS, boxRange, boxText, moveFocus, slotInfo, slotMarker, slotStatus, slotTitle,
+  BOX_GAP, BOX_SIZE, LIST_GAP, MOVE_KEYS, boxIndexAt, boxRange, boxSpan, boxText, buildBoxes, moveFocus, slotInfo, slotMarker, slotStatus, slotTitle,
   type BoxModel, type GenStat, type LivingLayout, type LivingMode, type LivingRow, type LivingStats, type MoveKey, type SlotMarker
 } from './model'
 import { useRowWindow, type ScrollToRowOptions } from './windowing'
@@ -52,12 +54,16 @@ export interface LivingGridProps {
   scroller: HTMLElement | null
   /** Height of the sticky toolbar the rows scroll under, px. */
   inset: number
-  /** Slot index holding the grid's tab stop. */
+  /** Slot index holding the grid's tab stop: the selected slot, shown in the side panel. */
   focusIndex: number
   /** Slot index to ring as "found", or -1. */
   foundIndex: number
   onFocusIndex: (index: number) => void
-  onOpen: (index: number) => void
+  /**
+   * A slot was activated: clicked (`keyboard` false) or pressed with Enter / Space (`keyboard` true).
+   * Either way it is the selected slot by then.
+   */
+  onOpen: (index: number, keyboard: boolean) => void
   /** First and last slot index on screen, whenever that changes. */
   onVisible: (first: number, last: number) => void
   /** Only on the HOME Dex page. */
@@ -68,6 +74,27 @@ export interface LivingGridProps {
 // ---------------------------------------------------------------- one slot
 
 const MARKER_LABEL: Readonly<Record<SlotMarker, string>> = { male: '♂', female: '♀', gmax: 'G', variant: '' }
+
+/** Share of the tile the render takes (see .ld-tile__img). */
+const TILE_ART = 0.8
+
+/** The HOME icon of the tiles in Pokémon HOME: a plain image, shared by every tile. */
+const HOME_GAME = resolveGame('home')
+const HOME_ICON = HOME_GAME ? gameIconUrl(HOME_GAME) : null
+
+/**
+ * A render that failed: in a browser the second CDN is tried once, then the image is hidden and the
+ * tile shows its empty pad (the desktop app's sprite server already tried both hosts).
+ */
+function onImageError(event: SyntheticEvent<HTMLImageElement>): void {
+  const img = event.currentTarget
+  const fallback = img.dataset.fallback
+  if (!isElectron && fallback && img.src !== fallback) {
+    img.src = fallback
+    return
+  }
+  img.classList.add('is-broken')
+}
 
 interface SlotCellProps {
   slot: LivingSlot
@@ -80,54 +107,62 @@ interface SlotCellProps {
   sparkle: boolean
   /** Accessible status ("Caught · 2 entries"). */
   status: string
-  tabbable: boolean
+  /** Holds the grid's tab stop: the selected slot. */
+  selected: boolean
   found: boolean
   quiet: boolean
   /** Kept in its box for its place only: "Stored in" does not match it. */
   dim?: boolean
-  /** Print the dex number under the render (list view). */
-  caption: boolean
+  /** Width the render is drawn at, CSS px: picks the thumbnail. */
   resolution: number
   /** HOME Dex: where the slot stands there. */
   home?: HomeState
-  /** HOME Dex: the slot is a switch (one entry fills it) and this is its state; undefined when it opens the drawer. */
+  /** HOME Dex: the slot is a switch (one entry fills it) and this is its state; undefined when it opens the slot. */
   pressed?: boolean
 }
 
-const SlotCell = memo(function SlotCell({ slot, index, shiny, filled, count, ball, sparkle, status, tabbable, found, quiet, dim, caption, resolution, home, pressed }: SlotCellProps) {
+/**
+ * One slot: a chamfered pad with the render, the dex number in its corner and the small marks.
+ * Hundreds of these are mounted while the boxes scroll, so it is plain markup: one image at the
+ * size it is drawn, no state, no fade-in (an animated image per tile would put a layer per tile on
+ * the compositor).
+ */
+const SlotCell = memo(function SlotCell({ slot, index, shiny, filled, count, ball, sparkle, status, selected, found, quiet, dim, resolution, home, pressed }: SlotCellProps) {
   const marker = slotMarker(slot)
+  const path = slot.spritePath(shiny)
   return (
     <button
       type="button"
-      className={cx('living-slot', filled ? 'is-filled' : 'is-missing', shiny && 'is-shiny', found && 'is-found', quiet && 'is-quiet', dim && 'is-dim', caption && 'has-caption', home === 'home' && 'is-in-home')}
+      className={cx('ld-tile', filled ? 'is-filled' : 'is-missing', shiny && 'is-shiny', selected && 'is-selected', found && 'is-found', quiet && 'is-quiet', dim && 'is-dim', home === 'home' && 'is-in-home', home === 'pending' && 'is-pending')}
       data-slot={index}
-      data-key={slot.key}
-      tabIndex={tabbable ? 0 : -1}
-      aria-haspopup={pressed === undefined ? 'dialog' : undefined}
+      tabIndex={selected ? 0 : -1}
       aria-pressed={pressed}
+      aria-current={selected && pressed === undefined ? 'true' : undefined}
       aria-label={t('living.slot.label', { slot: slotTitle(slot), status })}
     >
-      <span className="living-slot__art">
-        {quiet ? (
-          <span className="living-slot__tick">
-            <Icon name="check" size={14} strokeWidth={2.4} />
-          </span>
-        ) : (
-          <Sprite path={slot.spritePath(shiny)} size="fill" resolution={resolution} silhouette={!filled} />
-        )}
-        {marker !== null && (
-          <span className={cx('living-slot__marker', `living-slot__marker--${marker}`)}>{marker === 'variant' ? <Icon name="layers" size={9} strokeWidth={2.4} /> : MARKER_LABEL[marker]}</span>
-        )}
-        {!quiet && filled && count > 1 && <span className="living-slot__count">{count > 99 ? '99+' : count}</span>}
-        {!quiet && filled && ball !== undefined && <BallIcon ball={ball} size={resolution >= 60 ? 16 : 14} label="" className="living-slot__ball" />}
-        {home === 'home' && <HomeMark size={resolution >= 60 ? 18 : 15} label="" className="living-slot__home" />}
-        {!quiet && sparkle && (
-          <span className="living-slot__sparkle">
-            <Icon name="sparkle" size={11} />
-          </span>
-        )}
+      {quiet ? (
+        <span className="ld-tile__tick" aria-hidden="true">
+          <Icon name="check" size={14} strokeWidth={2.4} />
+        </span>
+      ) : (
+        <img className="ld-tile__img" src={spriteUrl(path, spriteSizeFor(resolution))} data-fallback={spriteFallbackUrl(path)} alt="" decoding="async" draggable={false} onError={onImageError} />
+      )}
+      <span className="ld-tile__no" aria-hidden="true">
+        {dexNo(slot.species).slice(1)}
+        {marker !== null && <span className={cx('ld-tile__marker', `ld-tile__marker--${marker}`)}>{marker === 'variant' ? <Icon name="layers" size={9} strokeWidth={2.4} /> : MARKER_LABEL[marker]}</span>}
       </span>
-      {caption && <span className="living-slot__no">{dexNo(slot.species)}</span>}
+      {!quiet && sparkle && (
+        <span className="ld-tile__sparkle" aria-hidden="true">
+          <Icon name="sparkle" size={11} />
+        </span>
+      )}
+      {!quiet && filled && count > 1 && (
+        <span className="ld-tile__count" aria-hidden="true">
+          ×{count > 99 ? '99+' : count}
+        </span>
+      )}
+      {!quiet && filled && ball !== undefined && <BallIcon ball={ball} size={resolution >= 52 ? 16 : 14} label="" className="ld-tile__ball" />}
+      {home === 'home' && HOME_ICON !== null && <img className="ld-tile__home" src={HOME_ICON} alt="" width={16} height={16} decoding="async" draggable={false} />}
     </button>
   )
 })
@@ -142,7 +177,7 @@ interface SlotBinding {
   home?: LivingGridHome
 }
 
-function renderSlot(slot: LivingSlot, index: number, bind: SlotBinding, extra: { quietFilled: boolean; matching?: ReadonlySet<string> | null; caption: boolean }) {
+function renderSlot(slot: LivingSlot, index: number, bind: SlotBinding, extra: { quietFilled: boolean; matching?: ReadonlySet<string> | null }) {
   const info = slotInfo(bind.collection, slot.key, bind.mode)
   const home = bind.home ? (bind.home.dex.states.get(slot.key) ?? 'missing') : undefined
   return (
@@ -158,11 +193,10 @@ function renderSlot(slot: LivingSlot, index: number, bind: SlotBinding, extra: {
       status={home === undefined ? slotStatus(info, bind.mode) : info.count > 1 ? t('living.status.withEntries', { status: homeStatus(home, bind.mode === 'shiny'), count: info.count }) : homeStatus(home, bind.mode === 'shiny')}
       home={home}
       pressed={home !== undefined && info.count === 1 ? home === 'home' : undefined}
-      tabbable={index === bind.tabStop}
+      selected={index === bind.tabStop}
       found={index === bind.found}
       quiet={extra.quietFilled && info.filled}
       dim={extra.matching ? !extra.matching.has(slot.key) : false}
-      caption={extra.caption}
       resolution={bind.resolution}
     />
   )
@@ -175,9 +209,11 @@ interface BoxPanelProps extends SlotBinding {
   filled: number
   quietFilled: boolean
   matching?: ReadonlySet<string> | null
+  /** The box holds the selected slot. */
+  current: boolean
 }
 
-const BoxPanel = memo(function BoxPanel({ box, filled, quietFilled, matching, ...bind }: BoxPanelProps) {
+const BoxPanel = memo(function BoxPanel({ box, filled, quietFilled, matching, current, ...bind }: BoxPanelProps) {
   const t = useT()
   const titleId = useId()
   const size = box.slots.length
@@ -185,37 +221,41 @@ const BoxPanel = memo(function BoxPanel({ box, filled, quietFilled, matching, ..
   const home = bind.home
   const canMark = home !== undefined && box.slots.some((slot) => home.dex.states.get(slot.key) === 'pending')
   return (
-    <section className={cx('living-box', complete && 'is-complete', bind.mode === 'shiny' && 'is-shiny')} data-box={box.index} aria-labelledby={titleId}>
-      <header className="living-box__head">
-        <h2 id={titleId} className="living-box__title">
+    <section className={cx('ld-box', complete && 'is-complete', current && 'is-current', bind.mode === 'shiny' && 'is-shiny')} data-box={box.index} aria-labelledby={titleId}>
+      <header className="ld-box__head">
+        <h2 id={titleId} className="ld-box__title">
           {t('living.box.name', { number: box.no })}
         </h2>
-        <span className="living-box__range">{boxRange(box)}</span>
+        <span className="ld-box__range">{boxRange(box)}</span>
         {home && canMark && (
           <Tooltip content={t('living.box.markHint')}>
-            <button type="button" className="living-box__action" aria-label={boxText(box, { plain: 'living.box.mark', dex: 'living.box.markOfDex', other: 'living.box.markOfOther' })} onClick={() => home.onMarkBox(box.index)}>
-              <HomeMark size={14} label="" />
+            <button type="button" className="ld-box__action" aria-label={boxText(box, { plain: 'living.box.mark', dex: 'living.box.markOfDex', other: 'living.box.markOfOther' })} onClick={() => home.onMarkBox(box.index)}>
+              {HOME_ICON !== null && <img src={HOME_ICON} alt="" width={14} height={14} draggable={false} />}
               {t('living.box.markShort')}
             </button>
           </Tooltip>
         )}
-        <span className="living-box__status">
+        <span className="ld-box__status">
           {complete ? (
             <>
-              <Icon name="check" size={13} strokeWidth={2.6} />
+              <Icon name="check" size={12} strokeWidth={2.6} />
               {t('living.box.status.complete')}
             </>
           ) : (
             <>
-              <b>{filled}</b> / {size}
+              <b>{filled}</b>/{size}
             </>
           )}
         </span>
-        <span className="living-box__bar" aria-hidden="true">
+        <span className="ld-box__bar" aria-hidden="true">
           <span style={{ transform: `scaleX(${ratio(filled, size)})` }} />
         </span>
       </header>
-      <div className="living-box__grid">{box.slots.map((slot, k) => renderSlot(slot, box.start + k, bind, { quietFilled, matching, caption: false }))}</div>
+      <div className="ld-box__grid">
+        {box.slots.map((slot, k) => renderSlot(slot, box.start + k, bind, { quietFilled, matching }))}
+        {/* A last, shorter box still looks like a box of thirty, as in the game: its unused places are bare pads. */}
+        {box.slots.length < BOX_SIZE && Array.from({ length: BOX_SIZE - box.slots.length }, (_, k) => <span key={`unused-${k}`} className="ld-tile-unused" aria-hidden="true" />)}
+      </div>
     </section>
   )
 })
@@ -230,21 +270,22 @@ const SlotsRow = memo(function SlotsRow({ indices, ...bind }: SlotsRowProps) {
     <>
       {indices.map((index) => {
         const slot = slots[index]
-        return slot ? renderSlot(slot, index, bind, { quietFilled: false, caption: true }) : null
+        return slot ? renderSlot(slot, index, bind, { quietFilled: false }) : null
       })}
     </>
   )
 })
 
-function Divider({ gen, stat, countMissing }: { gen: number; stat: GenStat | undefined; countMissing: boolean }) {
+/** The heading of a run of slots in the list view (a generation) or of a Pokédex section (a game view), in the HUD style. */
+function Divider({ title, stat, countMissing }: { title: string; stat: Pick<GenStat, 'slots' | 'filled'> | undefined; countMissing: boolean }) {
   const t = useT()
-  const name = gen > 0 ? generationName(gen) : t('living.grid.otherPokemon')
   const missing = stat ? stat.slots - stat.filled : 0
   return (
-    <div className="living-divider">
-      <h2 className="living-divider__title">{name}</h2>
+    <div className="ld-divider">
+      <h2 className="ld-divider__title">{title}</h2>
+      <span className="ld-divider__line" aria-hidden="true" />
       {stat && (
-        <span className="living-divider__count">
+        <span className={cx('ld-divider__count', stat.slots > 0 && stat.filled === stat.slots && 'is-complete')}>
           {countMissing ? (
             t('living.grid.missing', { count: missing })
           ) : (
@@ -254,7 +295,6 @@ function Divider({ gen, stat, countMissing }: { gen: number; stat: GenStat | und
           )}
         </span>
       )}
-      <span className="living-divider__line" aria-hidden="true" />
     </div>
   )
 }
@@ -279,15 +319,17 @@ function rowSpan(row: LivingRow | undefined): [number, number] | null {
 
 /**
  * The slots of the Living Dex, windowed by row: a row of boxes in the box view, a line of tiles
- * or a generation divider in the list view. One tab stop for the whole grid; the arrow keys walk
- * the slots the way they sit on screen, Enter or a click opens one.
+ * or a heading in the list view. Only the rows near the viewport are mounted. One tab stop for the
+ * whole grid, on the selected slot; the arrow keys walk the slots the way they sit on screen (and
+ * move the selection), Enter or a click activates one.
  */
 export function LivingGrid({ collection, mode, layout, cell, columns, stats, quietFilled, matching, countMissing, scroller, inset, focusIndex, foundIndex, onFocusIndex, onOpen, onVisible, home, ref }: LivingGridProps) {
   const listRef = useRef<HTMLDivElement>(null)
   const hintId = useId()
   const pendingFocus = useRef<number | null>(null)
   const { rows, offsets } = layout
-  const { window: win, scrollToRow } = useRowWindow({ scroller, listRef, offsets, inset, overscan: 320, gap: layout.view === 'boxes' ? BOX_GAP : LIST_GAP })
+  // Rows are tall (a row of boxes is ~450 px): mount the next one well before it scrolls in.
+  const { window: win, scrollToRow } = useRowWindow({ scroller, listRef, offsets, inset, overscan: 480, gap: layout.view === 'boxes' ? BOX_GAP : LIST_GAP })
   const tip = useHoverTarget('[data-slot]')
 
   const slotElement = useCallback((index: number): HTMLElement | null => listRef.current?.querySelector<HTMLElement>(`[data-slot="${index}"]`) ?? null, [])
@@ -335,7 +377,7 @@ export function LivingGrid({ collection, mode, layout, cell, columns, stats, qui
     }
   })
 
-  // Tell the page which slots are on screen (box index, generation tabs).
+  // Tell the page which slots are on screen (box index, generation chips).
   const firstVisible = rowSpan(rows[win.top]) ?? rowSpan(rows[win.top + 1])
   const lastVisible = rowSpan(rows[win.bottom]) ?? rowSpan(rows[win.bottom - 1])
   const visibleFrom = firstVisible?.[0] ?? -1
@@ -345,20 +387,24 @@ export function LivingGrid({ collection, mode, layout, cell, columns, stats, qui
   }, [onVisible, visibleFrom, visibleTo])
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
-    if (!MOVE_KEYS.has(event.key) || event.altKey || event.metaKey || event.shiftKey) return
     const element = (event.target as HTMLElement).closest<HTMLElement>('[data-slot]')
     if (!element) return
-    event.preventDefault()
-    const from = Number(element.dataset.slot)
-    const next = moveFocus(layout, from, event.key as MoveKey, event.ctrlKey)
-    if (next >= 0 && next !== from) focusSlot(next)
+    if (MOVE_KEYS.has(event.key) && !event.altKey && !event.metaKey && !event.shiftKey) {
+      event.preventDefault()
+      const from = Number(element.dataset.slot)
+      const next = moveFocus(layout, from, event.key as MoveKey, event.ctrlKey)
+      if (next >= 0 && next !== from) focusSlot(next)
+    }
   }
 
   const onClick = (event: MouseEvent<HTMLDivElement>): void => {
     const element = (event.target as HTMLElement).closest<HTMLElement>('[data-slot]')
     if (!element) return
     tip.hide()
-    onOpen(Number(element.dataset.slot))
+    const index = Number(element.dataset.slot)
+    if (index !== focusIndex) onFocusIndex(index)
+    // Enter and Space on a button arrive as a click without a pointer (detail 0).
+    onOpen(index, event.detail === 0)
   }
 
   const onFocus = (event: FocusEvent<HTMLDivElement>): void => {
@@ -375,9 +421,12 @@ export function LivingGrid({ collection, mode, layout, cell, columns, stats, qui
   const keep = layout.rowOf[focusIndex] ?? -1
   if (keep >= 0 && keep < rows.length && (keep < win.start || keep >= win.end)) mounted.push(keep)
 
-  const resolution = cell
+  // The render is drawn at 80% of the tile (.ld-tile__img): ask the sprite server for that size, not the tile's.
+  const resolution = Math.round(cell * TILE_ART)
   const genStats = new Map(stats.gens.map((g) => [g.gen, g]))
   const sections = sectionsOf(collection.slots)
+  const boxes = buildBoxes(collection.slots)
+  const currentBox = focusIndex >= 0 ? boxIndexAt(boxes, focusIndex) : -1
   const total = offsets[rows.length] ?? 0
   const tipIndex = tip.target ? Number(tip.target.dataset.slot) : -1
   const tipSlot = tipIndex >= 0 ? collection.slots[tipIndex] : undefined
@@ -390,8 +439,8 @@ export function LivingGrid({ collection, mode, layout, cell, columns, stats, qui
       role="group"
       aria-label={home ? (mode === 'shiny' ? t('living.grid.labelHomeShiny') : t('living.grid.labelHome')) : mode === 'shiny' ? t('living.grid.labelShiny') : t('living.grid.label')}
       aria-describedby={hintId}
-      className={cx('living-grid', `living-grid--${layout.view}`, mode === 'shiny' && 'is-shiny')}
-      style={{ height: total, '--living-cell': `${cell}px`, '--living-columns': columns, '--living-box-gap': `${BOX_GAP}px`, '--living-list-gap': `${LIST_GAP}px` } as CSSProperties}
+      className={cx('ld-grid', `ld-grid--${layout.view}`, mode === 'shiny' && 'is-shiny', home && 'is-home', quietFilled && 'is-missing-only')}
+      style={{ height: total, '--ld-cell': `${cell}px`, '--ld-columns': columns, '--ld-box': `${boxSpan(cell)}px`, '--ld-box-gap': `${BOX_GAP}px`, '--ld-list-gap': `${LIST_GAP}px` } as CSSProperties}
       onKeyDown={onKeyDown}
       onClick={onClick}
       onFocus={onFocus}
@@ -411,7 +460,7 @@ export function LivingGrid({ collection, mode, layout, cell, columns, stats, qui
         const holds = (index: number): number => (span && index >= span[0] && index <= span[1] ? index : -1)
         if (row.kind === 'boxes') {
           return (
-            <div key={row.key} className="living-row living-row--boxes" style={style}>
+            <div key={row.key} className="ld-row ld-row--boxes" style={style}>
               {row.boxes.map((box) => {
                 const inBox = (index: number): number => (index >= box.start && index < box.start + box.slots.length ? index : -1)
                 return (
@@ -421,6 +470,7 @@ export function LivingGrid({ collection, mode, layout, cell, columns, stats, qui
                     filled={stats.boxFilled[box.index] ?? 0}
                     quietFilled={quietFilled}
                     matching={matching}
+                    current={box.index === currentBox}
                     collection={collection}
                     mode={mode}
                     tabStop={inBox(focusIndex)}
@@ -434,39 +484,29 @@ export function LivingGrid({ collection, mode, layout, cell, columns, stats, qui
           )
         }
         if (row.kind === 'section') {
-          const stat = stats.sections[row.section]
           return (
-            <div key={row.key} className="living-row living-row--divider" style={style}>
-              <SectionHeading title={sections[row.section]?.title ?? ''}>
-                {stat &&
-                  (countMissing ? (
-                    t('living.grid.missing', { count: stat.slots - stat.filled })
-                  ) : (
-                    <>
-                      <b>{formatCount(stat.filled)}</b> / {formatCount(stat.slots)}
-                    </>
-                  ))}
-              </SectionHeading>
+            <div key={row.key} className="ld-row ld-row--divider" style={style}>
+              <Divider title={sections[row.section]?.title ?? ''} stat={stats.sections[row.section]} countMissing={countMissing} />
             </div>
           )
         }
         if (row.kind === 'divider') {
           return (
-            <div key={row.key} className="living-row living-row--divider" style={style}>
-              <Divider gen={row.gen} stat={genStats.get(row.gen)} countMissing={countMissing} />
+            <div key={row.key} className="ld-row ld-row--divider" style={style}>
+              <Divider title={row.gen > 0 ? generationName(row.gen) : t('living.grid.otherPokemon')} stat={genStats.get(row.gen)} countMissing={countMissing} />
             </div>
           )
         }
         return (
-          <div key={row.key} className="living-row living-row--slots" style={style}>
+          <div key={row.key} className="ld-row ld-row--slots" style={style}>
             <SlotsRow indices={row.indices} collection={collection} mode={mode} tabStop={holds(focusIndex)} found={holds(foundIndex)} resolution={resolution} home={home} />
           </div>
         )
       })}
       {tip.target && tipSlot && tipInfo && (
         <FloatingTip key={tipIndex} target={tip.target}>
-          <span className="living-tip__title">{slotTitle(tipSlot)}</span>
-          <span className={cx('living-tip__status', (tipHome === undefined ? tipInfo.filled : tipHome === 'home') && 'is-filled', mode === 'shiny' && 'is-shiny')}>
+          <span className="ld-tip__title">{slotTitle(tipSlot)}</span>
+          <span className={cx('ld-tip__status', (tipHome === undefined ? tipInfo.filled : tipHome === 'home') && 'is-filled', mode === 'shiny' && 'is-shiny')}>
             {tipHome === undefined ? slotStatus(tipInfo, mode) : homeStatus(tipHome, mode === 'shiny')}
           </span>
         </FloatingTip>

@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "What the app's own page may call besides its own commands: listening to the update and frame events, keeping the window title in step with the page, and dragging the frameless window by its top bar (double click maximises).",
+  "windows": ["main"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten", "core:window:allow-set-title", "core:window:allow-start-dragging", "core:window:allow-internal-toggle-maximize"]
+}

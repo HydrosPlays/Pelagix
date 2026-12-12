@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
-import logo from '@renderer/assets/logo-small.png'
-import { Button, Icon, Lens, cx } from '@renderer/components/ui'
+import { createPortal } from 'react-dom'
+import { Button, Icon, cx } from '@renderer/components/ui'
 import { useT } from '@renderer/i18n'
-import { Backdrop } from './Backdrop'
+import { bootStatusSlot } from './boot'
+import { Orb } from './Orb'
 import './BootScreen.css'
 
 export interface BootStep {
@@ -12,33 +13,53 @@ export interface BootStep {
   state: 'pending' | 'active' | 'done' | 'error'
 }
 
-function Frame({ children, className }: { children: ReactNode; className?: string }) {
+/** The Smart Dex frame around a start-up screen: shell, orb and wordmark, and the screen with `children`. */
+function BootFrame({ children, className }: { children: ReactNode; className?: string }) {
+  const t = useT()
   return (
-    <div className={cx('boot', className)}>
-      <Backdrop />
-      <div className="boot__drag" />
-      <div className="boot__body">{children}</div>
+    <div className={cx('boot-frame', className)}>
+      <div className="boot-frame__top" data-tauri-drag-region="deep">
+        <Orb />
+        <div className="frame-brand">
+          <span className="frame-brand__mark">PELAGIX</span>
+          <span className="frame-brand__tag">{t('shell.nav.tagline')}</span>
+        </div>
+      </div>
+      <div className="boot-frame__screen">{children}</div>
     </div>
   )
 }
 
-/** Branded loading screen shown while the save and the Pokédex datasets load. */
-export function BootScreen({ steps }: { steps: readonly BootStep[] }) {
+function Steps({ steps }: { steps: readonly BootStep[] }) {
   return (
-    <Frame className="boot--loading">
-      <img className="boot__logo" src={logo} alt="Pelagix" width={300} height={225} draggable={false} />
-      <div className="boot__status" role="status" aria-live="polite">
-        <Lens size={34} busy />
-        <ul className="boot__steps">
-          {steps.map((step) => (
-            <li key={step.id ?? step.label} className={cx('boot__step', `is-${step.state}`)}>
-              <span className="boot__step-mark">{step.state === 'done' ? <Icon name="check" size={12} strokeWidth={3} /> : null}</span>
-              {step.label}
-            </li>
-          ))}
-        </ul>
+    <ul className="boot-steps" role="status" aria-live="polite">
+      {steps.map((step) => (
+        <li key={step.id ?? step.label} className={cx('boot-steps__step', `is-${step.state}`)}>
+          <span className="boot-steps__mark" aria-hidden="true">
+            {step.state === 'done' ? <Icon name="check" size={11} strokeWidth={3} /> : null}
+          </span>
+          {step.label}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/**
+ * Shown while the save and the Pokédex datasets load. Normally index.html's boot screen is still
+ * up, and the steps are written into it; without it (a page opened another way) the same frame is
+ * drawn here.
+ */
+export function BootScreen({ steps }: { steps: readonly BootStep[] }) {
+  const slot = bootStatusSlot()
+  if (slot) return createPortal(<Steps steps={steps} />, slot)
+  return (
+    <BootFrame className="boot-frame--loading">
+      <div className="boot-frame__status">
+        <span className="boot-frame__signal" aria-hidden="true" />
+        <Steps steps={steps} />
       </div>
-    </Frame>
+    </BootFrame>
   )
 }
 
@@ -54,19 +75,19 @@ export interface BootErrorProps {
   notice?: ReactNode
 }
 
-/** Full-window error for a start-up failure (datasets missing, save unreadable). */
+/** Full-window error for a start-up failure (datasets missing, save unreadable), in the frame. */
 export function BootError({ title, hint, detail, onRetry, retrying, notice }: BootErrorProps) {
   const t = useT()
   return (
-    <Frame>
-      <div className="boot__error" role="alert">
-        <span className="boot__error-icon">
-          <Icon name="warning" size={28} />
+    <BootFrame>
+      <div className="boot-error" role="alert">
+        <span className="boot-error__icon">
+          <Icon name="warning" size={26} />
         </span>
-        <h1 className="boot__error-title">{title}</h1>
-        <p className="boot__error-hint">{hint}</p>
-        {detail !== undefined && detail !== '' && <pre className="boot__error-detail u-selectable">{detail}</pre>}
-        <div className="boot__error-actions">
+        <h1 className="boot-error__title">{title}</h1>
+        <p className="boot-error__hint">{hint}</p>
+        {detail !== undefined && detail !== '' && <pre className="boot-error__detail u-selectable">{detail}</pre>}
+        <div className="boot-error__actions">
           <Button variant="primary" icon="refresh" loading={retrying} onClick={onRetry}>
             {t('shell.boot.retry')}
           </Button>
@@ -74,8 +95,8 @@ export function BootError({ title, hint, detail, onRetry, retrying, notice }: Bo
             {t('shell.boot.reload')}
           </Button>
         </div>
-        {notice !== undefined && <div className="boot__error-notice">{notice}</div>}
+        {notice !== undefined && <div className="boot-error__notice">{notice}</div>}
       </div>
-    </Frame>
+    </BootFrame>
   )
 }

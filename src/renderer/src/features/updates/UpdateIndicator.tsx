@@ -16,7 +16,7 @@ export interface UpdateIndicatorViewProps {
 export function UpdateIndicatorView({ info, collapsed, onOpen }: UpdateIndicatorViewProps) {
   return (
     <Tooltip content={info.label} placement="right" disabled={!collapsed}>
-      <button type="button" className={cx('upd-indicator', collapsed && 'is-collapsed', info.ready && 'is-ready')} aria-label={collapsed ? info.label : undefined} aria-haspopup="dialog" onClick={onOpen}>
+      <button type="button" data-cut="" className={cx('upd-indicator', collapsed && 'is-collapsed', info.ready && 'is-ready')} aria-label={collapsed ? info.label : undefined} aria-haspopup="dialog" onClick={onOpen}>
         <span className="upd-indicator__icon">
           <Icon name={info.icon} size={18} />
           <span className="upd-indicator__dot" />
