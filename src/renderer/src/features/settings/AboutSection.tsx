@@ -65,7 +65,8 @@ export function AboutSection({ app }: { app: AppInfoState }) {
           <p className="settings-text">{t('settings.about.tagline')}</p>
           {app.info && (
             <p className="settings-about__runtime">
-              Electron {app.info.electron} · Chromium {app.info.chrome}
+              {/* The Tauri build reports its Tauri version in the `electron` field and WebView2 (Chromium) in `chrome`. */}
+              Tauri {app.info.electron} · Chromium {app.info.chrome}
             </p>
           )}
           {app.error !== null && <p className="settings-about__runtime">{app.error}</p>}
@@ -94,7 +95,7 @@ export function AboutSection({ app }: { app: AppInfoState }) {
       </dl>
 
       <h3 className="settings-subtitle">{t('settings.about.shortcuts.title')}</h3>
-      <ul className="settings-shortcuts">
+      <ul className="settings-shortcuts" data-cut="">
         {SHORTCUTS.map((shortcut) => (
           <li key={shortcut.does} className="settings-shortcut">
             <span className="settings-shortcut__keys">

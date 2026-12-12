@@ -46,7 +46,39 @@ const messages: Translation<'shell'> = {
   'language.title': 'Scegli la lingua',
   'language.description': 'Pelagix e i nomi di Pokémon, giochi e luoghi saranno mostrati in questa lingua. Puoi cambiarla in seguito nelle Impostazioni.',
   'language.list': 'Lingua',
-  'language.confirm': 'Continua'
+  'language.confirm': 'Continua',
+
+  // Pulsanti della finestra e rotella
+  'window.label': 'Finestra',
+  'window.minimize': 'Riduci a icona',
+  'window.maximize': 'Ingrandisci',
+  'window.restore': 'Ripristina',
+  'window.close': 'Chiudi',
+  'jog.label': 'Pokémon precedente o successivo',
+
+  // L'assistente nella barra in alto
+  'assistant.greeting.morning': 'Buongiorno, {name}!',
+  'assistant.greeting.afternoon': 'Buon pomeriggio, {name}!',
+  'assistant.greeting.evening': 'Buonasera, {name}!',
+  'assistant.home.start': '{greeting} Registra la tua prima cattura, al conteggio ci penso io.',
+  'assistant.home.closest': { one: '{greeting} A <b>{region}</b> manca solo {count} Pokémon.', many: '{greeting} A <b>{region}</b> mancano solo {count} Pokémon.', other: '{greeting} A <b>{region}</b> mancano solo {count} Pokémon.' },
+  'assistant.home.left': { one: '{greeting} Resta <b>{count}</b> slot da riempire.', many: '{greeting} Restano <b>{count}</b> slot da riempire.', other: '{greeting} Restano <b>{count}</b> slot da riempire.' },
+  'assistant.home.complete': '{greeting} Ogni slot è pieno. Il tuo Living Dex è completo!',
+  'assistant.dex': 'Trova qualsiasi Pokémon per nome o numero con <b>Ctrl K</b>, da qualunque pagina.',
+  'assistant.species.caught': '<b>{name}</b> è nel tuo Living Dex.',
+  'assistant.species.missing': '<b>{name}</b> non è ancora stato catturato. Dove trovarlo è indicato in questa pagina.',
+  'assistant.living': { one: 'Resta <b>{count}</b> slot vuoto.', many: 'Restano <b>{count}</b> slot vuoti.', other: 'Restano <b>{count}</b> slot vuoti.' },
+  'assistant.living.complete': 'Ogni box è pieno. Ottimo lavoro!',
+  'assistant.homedex': { one: '<b>{count}</b> Pokémon catturato non è ancora in HOME.', many: '<b>{count}</b> Pokémon catturati non sono ancora in HOME.', other: '<b>{count}</b> Pokémon catturati non sono ancora in HOME.' },
+  'assistant.homedex.done': 'Tutto ciò che hai catturato è in HOME.',
+  'assistant.homedex.empty': 'Registra una cattura e questa pagina terrà traccia di cosa è in Pokémon HOME.',
+  'assistant.journal': { one: 'Finora {count} voce. La più recente è in cima.', many: 'Finora {count} voci. Le più recenti sono in cima.', other: 'Finora {count} voci. Le più recenti sono in cima.' },
+  'assistant.achievements': '<b>{unlocked}</b> obiettivi sbloccati su {total}.',
+  'assistant.settings': 'Colore della scocca, schermo e lingua si trovano in Aspetto.',
+  'assistant.catch.new': { one: '<b>{name}</b> riempie un nuovo slot. Ne manca {count}.', many: '<b>{name}</b> riempie un nuovo slot. Ne mancano {count}.', other: '<b>{name}</b> riempie un nuovo slot. Ne mancano {count}.' },
+  'assistant.catch.shiny': 'Un <b>{name}</b> cromatico! Registrato.',
+  'assistant.catch.again': '<b>{name}</b> registrato. Quello slot era già pieno.',
+  'assistant.catch.complete': '<b>{name}</b> era l’ultimo. Il tuo Living Dex è completo!'
 }
 
 export default messages

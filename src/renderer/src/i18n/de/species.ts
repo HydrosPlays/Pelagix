@@ -11,6 +11,8 @@ const messages: Translation<'species'> = {
   'unknown.open': 'Pokédex öffnen',
   'retry': 'Erneut versuchen',
   'showFewer': 'Weniger zeigen',
+  'id.line': '{number} · {generation}',
+  'id.notCaught': 'Noch nicht gefangen',
 
   'hero.alt.shiny': 'Schillerndes {name}',
   'hero.alt.variant': '{name} mit {variant}',
@@ -24,6 +26,7 @@ const messages: Translation<'species'> = {
   'hero.noShiny.sweet': 'Von dieser Zuckerdeko gibt es kein schillerndes Bild.',
   'hero.sweet': 'Zuckerdeko',
   'hero.variant': 'Variante',
+  'about.title': 'Pokédex-Daten',
 
   'about.flavorError': 'Der Pokédex-Eintrag konnte nicht geladen werden.',
   'about.height': 'Größe',
@@ -87,6 +90,7 @@ const messages: Translation<'species'> = {
   'where.logManually': 'Manuell eintragen',
   'where.noGames': 'Diese Form gibt es noch in keinem Spiel.',
   'where.showUnavailable': 'Nicht verfügbare zeigen',
+  'where.legend.logged': 'Eingetragen',
   'where.otherGames': 'Andere',
   'where.summary.obtainable': { one: 'Erhältlich in {count} Spiel', other: 'Erhältlich in {count} Spielen' },
   'where.summary.event.first': { one: 'Nur per Event in {count}', other: 'Nur per Event in {count}' },

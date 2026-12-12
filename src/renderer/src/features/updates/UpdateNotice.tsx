@@ -13,7 +13,7 @@ export interface UpdateNoticeViewProps {
 /** The line itself, without the store: also what the kit previews. */
 export function UpdateNoticeView({ info, onOpen }: UpdateNoticeViewProps) {
   return (
-    <div className="upd-notice">
+    <div className="upd-notice" data-cut="">
       <span className="upd-notice__icon" aria-hidden="true">
         <Icon name={info.icon} size={18} />
       </span>

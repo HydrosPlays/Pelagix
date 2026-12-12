@@ -1,10 +1,11 @@
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
+import { useMemo, useState, type ReactNode, type Ref } from 'react'
 import type { FormSummary, SpeciesSummary } from '@shared/dex-types'
 import { GAME_BY_ID, SYSTEM_BY_ID, type GameDef } from '@shared/games'
 import type { CatchEntry } from '@shared/save-types'
 import { GameIcon, SystemIcon } from '@renderer/components/pokemon'
 import { Button, Chip, cx, EmptyState, Icon, Skeleton, Switch, Tag, TextField } from '@renderer/components/ui'
 import { sourcesByGame, type GameSources, type SourcePreset } from '@renderer/domain/encounters'
+import { romanNumeral } from '@renderer/features/pokedex/dex-query'
 import { useT, type MessageKey } from '@renderer/i18n'
 import { formFullName, gameName, gameShortName } from '@renderer/i18n/terms'
 import type { Dex } from '@renderer/lib/data'
@@ -27,6 +28,7 @@ import {
   type SourceView,
   type ViewChoices
 } from './sources'
+import { SpSection } from './SpSection'
 
 /** The game picked last, for the rest of the session: moving to another Pokémon keeps showing it. */
 let rememberedGame: string | null = null
@@ -65,33 +67,31 @@ function StateTag({ state, battleOnly }: { state: GameState; battleOnly: boolean
   return <Tag variant="outline">{t(STATE_TEXT[state])}</Tag>
 }
 
-function GameItem({ game, state, battleOnly, selected, logged, onPick }: { game: GameDef; state: GameState; battleOnly: boolean; selected: boolean; logged: boolean; onPick: () => void }) {
+/** The marks a game chip carries after its name: event only, transfer only, logged. */
+function ChipMarks({ state, logged }: { state: GameState; logged: boolean }) {
+  return (
+    <>
+      {state === 'event' && <Icon name="star" size={11} className="sp-chip__event" />}
+      {state === 'transfer' && <Icon name="swap" size={11} className="sp-chip__transfer" />}
+      {logged && (
+        <span className="sp-chip__logged">
+          <Icon name="check" size={10} strokeWidth={3} />
+        </span>
+      )}
+    </>
+  )
+}
+
+/** One game of the picker: a chamfered chip with the game's icon and short name; a radio of the group. */
+function GameChip({ game, state, battleOnly, selected, logged, onPick }: { game: GameDef; state: GameState; battleOnly: boolean; selected: boolean; logged: boolean; onPick: () => void }) {
   const t = useT()
   const stateText = state === 'transfer' && battleOnly ? t('species.where.state.battle') : t(STATE_TEXT[state])
+  const label = t(logged ? 'species.where.game.optionLogged' : 'species.where.game.option', { game: gameName(game.id), state: stateText })
   return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={selected}
-      aria-label={t(logged ? 'species.where.game.optionLogged' : 'species.where.game.option', { game: gameName(game.id), state: stateText })}
-      tabIndex={selected ? 0 : -1}
-      className={cx('sp-game', `sp-game--${state}`, selected && 'is-selected')}
-      onClick={onPick}
-    >
-      <GameIcon game={game} size={24} tooltip={false} alt="" />
-      <span className="sp-game__name">{gameShortName(game.id)}</span>
-      {state === 'event' && (
-        <span className="sp-game__state sp-game__state--event">
-          <Icon name="star" size={11} />
-          {t('species.where.state.event')}
-        </span>
-      )}
-      {(state === 'transfer' || state === 'absent') && <span className="sp-game__state">{state === 'absent' ? t('species.where.state.absentShort') : stateText}</span>}
-      {logged && (
-        <span className="sp-game__logged" title={t('species.where.game.logged')}>
-          <Icon name="check" size={12} strokeWidth={2.6} />
-        </span>
-      )}
+    <button type="button" role="radio" aria-checked={selected} aria-label={label} tabIndex={selected ? 0 : -1} className={cx('sp-chip', `sp-chip--${state}`, selected && 'is-selected')} onClick={onPick}>
+      <GameIcon game={game} size={18} tooltip={false} alt="" />
+      <span className="sp-chip__name">{gameShortName(game.id)}</span>
+      <ChipMarks state={state} logged={logged} />
     </button>
   )
 }
@@ -119,24 +119,27 @@ function Elsewhere({ dex, species, form, game, state, onPick }: { dex: Dex; spec
       </div>
       {obtainable.length > 0 && (
         <div className="sp-else__group">
-          <div className="u-eyebrow">{t('species.where.else.obtainable')}</div>
+          <h4 className="sp-else__title">{t('species.where.else.obtainable')}</h4>
           <div className="sp-else__games">
             {obtainable.map((g) => (
-              <Chip key={g.id} icon={<GameIcon game={g} size={16} tooltip={false} alt="" />} onClick={() => onPick(g.id)}>
-                {gameShortName(g.id)}
-              </Chip>
+              <button key={g.id} type="button" className="sp-chip" onClick={() => onPick(g.id)}>
+                <GameIcon game={g} size={18} tooltip={false} alt="" />
+                <span className="sp-chip__name">{gameShortName(g.id)}</span>
+              </button>
             ))}
           </div>
         </div>
       )}
       {events.length > 0 && (
         <div className="sp-else__group">
-          <div className="u-eyebrow">{t('species.where.else.event')}</div>
+          <h4 className="sp-else__title">{t('species.where.else.event')}</h4>
           <div className="sp-else__games">
             {events.map((g) => (
-              <Chip key={g.id} tone="gold" icon={<GameIcon game={g} size={16} tooltip={false} alt="" />} onClick={() => onPick(g.id)}>
-                {gameShortName(g.id)}
-              </Chip>
+              <button key={g.id} type="button" className="sp-chip sp-chip--event" onClick={() => onPick(g.id)}>
+                <GameIcon game={g} size={18} tooltip={false} alt="" />
+                <span className="sp-chip__name">{gameShortName(g.id)}</span>
+                <Icon name="star" size={11} className="sp-chip__event" />
+              </button>
             ))}
           </div>
         </div>
@@ -226,8 +229,8 @@ function SourcesPane({ dex, game, subject, target, view, sources, eventOnly, onL
 }
 
 /**
- * The centrepiece of the Pokémon page: pick a game, see every way it offers the selected form,
- * and log a catch straight from the way you got it.
+ * The centrepiece of the Pokémon page: pick a game from the chips, see every way it offers the
+ * selected form, and log a catch straight from the way you got it.
  */
 export function WhereToFind({ dex, species, form, detail, entries, view, onLog, onOpenSpecies, headingRef }: WhereToFindProps) {
   const t = useT()
@@ -254,18 +257,6 @@ export function WhereToFind({ dex, species, form, detail, entries, view, onLog, 
     rememberedGame = id
     setUserPick(id)
   }
-
-  // The picked game is kept in view inside the list (it may start far down, or be picked from a chip).
-  // Only the list itself is scrolled; `scrollIntoView` would move the page as well.
-  const listRef = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    const list = listRef.current
-    const selected = list?.querySelector<HTMLElement>('.sp-game.is-selected')
-    if (!list || !selected) return
-    const frame = list.getBoundingClientRect()
-    const item = selected.getBoundingClientRect()
-    if (item.top < frame.top + 30 || item.bottom > frame.bottom - 8) list.scrollTop += item.top + item.height / 2 - (frame.top + frame.height / 2)
-  }, [gameId, showAbsent, form.f])
 
   const system = game ? SYSTEM_BY_ID.get(game.system) : undefined
   const battleOnly = isBattleOnly(form)
@@ -294,7 +285,7 @@ export function WhereToFind({ dex, species, form, detail, entries, view, onLog, 
       <div className="sp-loading" aria-busy="true">
         <span className="u-sr-only">{t('species.where.loading', { name: fullName })}</span>
         {[0, 1, 2, 3, 4, 5].map((i) => (
-          <Skeleton key={i} height={38} radius={8} />
+          <Skeleton key={i} height={38} radius={0} />
         ))}
       </div>
     )
@@ -314,66 +305,87 @@ export function WhereToFind({ dex, species, form, detail, entries, view, onLog, 
   }
 
   const visibleGroups = overview.groups
-    .map((group) => ({ label: group.label, games: group.games.filter((g) => showAbsent || g.state !== 'absent' || g.game.id === gameId) }))
+    .map((group) => ({ ...group, games: group.games.filter((g) => showAbsent || g.state !== 'absent' || g.game.id === gameId) }))
     .filter((group) => group.games.length > 0)
+  const shownStates = new Set(visibleGroups.flatMap((group) => group.games.map((g) => g.state)))
 
   return (
-    <section className="section sp-where" aria-labelledby="sp-where-title">
-      <div className="section-header sp-where__header">
-        <div>
-          <h2 id="sp-where-title" ref={headingRef} tabIndex={-1} className="section-title">
-            {form.cat === 'base' ? t('species.where.title') : t('species.where.titleForm', { name: fullName })}
-          </h2>
-          <p className="sp-where__summary">{overviewSummary(overview.counts, battleOnly)}</p>
-        </div>
-        <Button icon="edit" onClick={() => onLog(manualPreset(target, game, state))}>
+    <SpSection id="sp-where-title" headingRef={headingRef} className="sp-where" title={form.cat === 'base' ? t('species.where.title') : t('species.where.titleForm', { name: fullName })}>
+      <div className="sp-where__bar">
+        <p className="sp-where__summary">{overviewSummary(overview.counts, battleOnly)}</p>
+        <button type="button" className="hud-btn sp-where__manual" onClick={() => onLog(manualPreset(target, game, state))}>
+          <Icon name="edit" size={15} />
           {t('species.where.logManually')}
-        </Button>
+        </button>
       </div>
 
-      <div className="sp-where__layout">
-        <div className="sp-games">
-          <div ref={listRef} className="sp-games__list" role="radiogroup" aria-label={t('pokedex.game.label')} onKeyDown={rovingRadioKeyDown}>
-            {visibleGroups.length === 0 && <p className="sp-games__none">{t('species.where.noGames')}</p>}
-            {visibleGroups.map((group) => (
-              <div key={group.label} className="sp-games__group" role="presentation">
-                <div className="sp-games__label">{group.label}</div>
-                {group.games.map(({ game: g, state: s }) => (
-                  <GameItem key={g.id} game={g} state={s} battleOnly={battleOnly} selected={g.id === gameId} logged={logged.has(g.id)} onPick={() => pick(g.id)} />
-                ))}
-              </div>
+      <div className="sp-games" role="radiogroup" aria-label={t('pokedex.game.label')} onKeyDown={rovingRadioKeyDown}>
+        {visibleGroups.length === 0 && <p className="sp-games__none">{t('species.where.noGames')}</p>}
+        {visibleGroups.map((group) => (
+          <div key={group.label} className="sp-games__group" role="presentation">
+            <span className={cx('sp-games__gen', group.generation === 0 && 'sp-games__gen--other')} title={group.label} aria-hidden="true">
+              {group.generation > 0 ? romanNumeral(group.generation) : group.label}
+            </span>
+            {group.games.map(({ game: g, state: s }) => (
+              <GameChip key={g.id} game={g} state={s} battleOnly={battleOnly} selected={g.id === gameId} logged={logged.has(g.id)} onPick={() => pick(g.id)} />
             ))}
           </div>
-          {overview.counts.absent > 0 && (
-            <div className="sp-games__foot">
-              <Switch checked={showAbsent} onChange={setShowAbsent} label={t('species.where.showUnavailable')} />
-            </div>
-          )}
-        </div>
-
-        <div className="sp-pane">
-          {game && state !== null && (
-            <header className="sp-pane__head">
-              <GameIcon game={game} size={40} tooltip={false} alt="" />
-              <div className="sp-pane__title">
-                <h3 className="sp-pane__name">{gameName(game.id)}</h3>
-                <div className="sp-pane__meta">
-                  {system && (
-                    <>
-                      <SystemIcon system={system.id} size={14} label="" />
-                      <span>{system.name}</span>
-                      <span aria-hidden="true">·</span>
-                    </>
-                  )}
-                  <span>{game.year}</span>
-                </div>
-              </div>
-              <StateTag state={state} battleOnly={battleOnly} />
-            </header>
-          )}
-          {body}
-        </div>
+        ))}
       </div>
-    </section>
+
+      <div className="sp-games__foot">
+        <ul className="sp-legend" aria-hidden="true">
+          {shownStates.has('event') && (
+            <li>
+              <Icon name="star" size={11} className="sp-chip__event" />
+              {t('species.where.state.event')}
+            </li>
+          )}
+          {shownStates.has('transfer') && (
+            <li>
+              <Icon name="swap" size={11} className="sp-chip__transfer" />
+              {battleOnly ? t('species.where.state.battle') : t('species.where.state.transfer')}
+            </li>
+          )}
+          {logged.size > 0 && (
+            <li>
+              <span className="sp-chip__logged">
+                <Icon name="check" size={10} strokeWidth={3} />
+              </span>
+              {t('species.where.legend.logged')}
+            </li>
+          )}
+          {shownStates.has('absent') && (
+            <li>
+              <span className="sp-legend__absent">{t('species.where.state.absentShort')}</span>
+            </li>
+          )}
+        </ul>
+        {overview.counts.absent > 0 && <Switch checked={showAbsent} onChange={setShowAbsent} label={t('species.where.showUnavailable')} />}
+      </div>
+
+      <div className="sp-pane">
+        {game && state !== null && (
+          <header className="sp-pane__head">
+            <GameIcon game={game} size={40} tooltip={false} alt="" />
+            <div className="sp-pane__title">
+              <h3 className="sp-pane__name">{gameName(game.id)}</h3>
+              <div className="sp-pane__meta">
+                {system && (
+                  <>
+                    <SystemIcon system={system.id} size={14} label="" />
+                    <span>{system.name}</span>
+                    <span aria-hidden="true">·</span>
+                  </>
+                )}
+                <span>{game.year}</span>
+              </div>
+            </div>
+            <StateTag state={state} battleOnly={battleOnly} />
+          </header>
+        )}
+        {body}
+      </div>
+    </SpSection>
   )
 }

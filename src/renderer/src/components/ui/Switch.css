@@ -1,45 +1,69 @@
+/*
+ * Switch and Checkbox in the Smart Dex style: chamfered track and box (cut.css) with a real edge;
+ * on is a neon edge and a lit neon thumb or tick.
+ */
+
 /* ---------------------------------------------------------------- switch */
 
 .ui-switch {
+  --k: 5px;
+  --k-edge: var(--line-strong);
+  --k-base: var(--ui-under, var(--bg));
+  --k-film: var(--surface-inset);
   position: relative;
   flex: none;
-  width: 38px;
+  width: 40px;
   height: 22px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-full);
-  background: var(--surface-inset);
-  transition:
-    background-color var(--dur-2) var(--ease-out),
-    border-color var(--dur-2) var(--ease-out);
+  border: 0;
+  border-radius: 0;
   -webkit-app-region: no-drag;
 }
 
 .ui-switch__thumb {
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--switch-thumb);
-  box-shadow: var(--shadow-1), 0 0 0 1px var(--line);
+  top: 4px;
+  left: 4px;
+  width: 14px;
+  height: 14px;
+  background: var(--dim);
+  clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
   transition:
-    transform var(--dur-2) var(--ease-spring),
-    background-color var(--dur-2) var(--ease-out);
+    transform var(--dur-2) var(--ease-out),
+    background-color var(--dur-2) var(--ease-out),
+    filter var(--dur-2) var(--ease-out);
 }
 
 .ui-switch[aria-checked='true'] {
-  border-color: transparent;
-  background: var(--accent-grad);
+  --k-edge: var(--neon);
+  --k-film: var(--accent-soft);
 }
 
 .ui-switch[aria-checked='true'] .ui-switch__thumb {
-  background: var(--pure-white);
-  transform: translateX(16px);
+  background: var(--neon-fill);
+  filter: drop-shadow(0 0 4px var(--glow));
+  transform: translateX(18px);
 }
 
 .ui-switch:hover:not(:disabled) {
-  border-color: var(--line-accent);
+  --k-edge: color-mix(in srgb, var(--neon) 55%, var(--line-strong));
+}
+
+.ui-switch[aria-checked='true']:hover:not(:disabled) {
+  --k-edge: var(--neon);
+  --k-film: var(--surface-press);
+}
+
+.ui-switch:hover:not(:disabled) .ui-switch__thumb {
+  background: var(--ink-2);
+}
+
+.ui-switch[aria-checked='true']:hover:not(:disabled) .ui-switch__thumb {
+  background: var(--neon-fill);
+}
+
+.ui-switch:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
 }
 
 .ui-switch:disabled {
@@ -71,31 +95,31 @@
 }
 
 .ui-checkbox__box {
+  --k: 4px;
+  --k-edge: var(--line-strong);
+  --k-base: var(--ui-under, var(--bg));
+  --k-film: var(--surface-inset);
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 18px;
   height: 18px;
-  border: 1.5px solid var(--line-strong);
-  border-radius: 5px;
-  background: var(--surface-inset);
   color: transparent;
-  transition:
-    background-color var(--dur-1) var(--ease-out),
-    border-color var(--dur-1) var(--ease-out),
-    color var(--dur-1) var(--ease-out);
+  transition: color var(--dur-1) var(--ease-out);
   pointer-events: none;
 }
 
 .ui-checkbox__input:hover:not(:disabled) + .ui-checkbox__box {
-  border-color: var(--line-accent);
+  --k-edge: var(--neon);
 }
 
 .ui-checkbox__input:checked + .ui-checkbox__box,
 .ui-checkbox__input:indeterminate + .ui-checkbox__box {
-  border-color: transparent;
-  background: var(--accent-grad);
-  color: var(--text-on-accent);
+  --k-edge: var(--neon-fill);
+  --k-base: var(--neon-fill);
+  --k-film: transparent;
+  color: var(--on-neon);
 }
 
 .ui-checkbox__input:focus-visible + .ui-checkbox__box {
@@ -138,14 +162,14 @@
 }
 
 .ui-check-row__label {
-  color: var(--text-1);
+  color: var(--ink);
   font-size: var(--fs-md);
   font-weight: var(--fw-medium);
   line-height: 22px;
 }
 
 .ui-check-row__desc {
-  color: var(--text-2);
+  color: var(--ink-2);
   font-size: var(--fs-sm);
   line-height: var(--lh-snug);
 }

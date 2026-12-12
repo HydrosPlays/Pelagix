@@ -3,6 +3,7 @@ import { t } from '@renderer/i18n'
 import { cx } from './cx'
 import { renderIconSlot, type IconSlot } from './Button'
 import { Icon } from './Icon'
+import './cut.css'
 import './Chip.css'
 
 export type Tone = 'neutral' | 'accent' | 'gold' | 'catch' | 'success' | 'warning' | 'danger'

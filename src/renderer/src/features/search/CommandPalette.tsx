@@ -19,6 +19,7 @@ import { NAV_ITEMS } from '@renderer/shell/routes'
 import { entriesBySpecies, useEntries, useSaveStore, useSettings } from '@renderer/store/save'
 import { toast, useUiStore } from '@renderer/store/ui'
 import { buildPalette, type ActionItem, type PaletteItem, type PalettePage, type PokemonItem } from './palette-model'
+import { paletteKeys } from './keys'
 import { readRecent, recentFromLocation, recordRecent } from './recent'
 import './CommandPalette.css'
 
@@ -257,7 +258,7 @@ function Palette({ closing }: { closing: boolean }) {
             )}
             {sections.map((section) => (
               <div key={section.id} role="group" aria-labelledby={`${baseId}-${section.id}`} className="cmdk__group">
-                <div id={`${baseId}-${section.id}`} className="cmdk__group-title u-eyebrow">
+                <div id={`${baseId}-${section.id}`} className="cmdk__group-title">
                   {section.title}
                 </div>
                 {section.items.map((item) => {
@@ -302,6 +303,7 @@ function Palette({ closing }: { closing: boolean }) {
             <span className="cmdk__key">{rich('search.footer.move', { keys: () => <Kbd keys={['↑', '↓']} /> })}</span>
             <span className="cmdk__key">{rich('search.footer.open', { keys: () => <Kbd>↵</Kbd> })}</span>
             <span className="cmdk__key">{rich('search.footer.close', { keys: () => <Kbd>Esc</Kbd> })}</span>
+            <span className="cmdk__key cmdk__key--end">{rich('search.footer.anywhere', { keys: () => <Kbd keys={paletteKeys()} /> })}</span>
           </div>
           <span className="u-sr-only" role="status">
             {searching ? (items.length === 0 ? t('search.status.none') : t('search.status.count', { count: items.length })) : ''}

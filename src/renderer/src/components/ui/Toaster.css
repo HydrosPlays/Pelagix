@@ -1,3 +1,8 @@
+/*
+ * Toasts in the Smart Dex style: small chamfered holo panels with a coloured spine on the left,
+ * stacked in a corner. Achievement toasts are edged in gold around their medal.
+ */
+
 .ui-toaster {
   position: fixed;
   right: var(--sp-5);
@@ -54,22 +59,50 @@ body:has(> .ui-modal--dialog:not([data-state='closing'])) > .ui-toaster .ui-toas
 }
 
 .ui-toast {
-  --toast-color: var(--accent);
+  --ui-under: var(--bg-raised);
+  --toast-color: var(--neon);
+  --toast-edge: var(--edge);
+  --toast-film: transparent;
+  --k: 12px;
   position: relative;
   display: flex;
   align-items: flex-start;
   gap: var(--sp-3);
   width: 100%;
-  padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-4);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-lg);
-  background: var(--surface-solid-2);
-  box-shadow: var(--shadow-3);
+  padding: var(--sp-3) var(--sp-3) var(--sp-3) calc(var(--sp-4) + 2px);
+  isolation: isolate;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.5));
   pointer-events: auto;
   animation: ui-toast-in var(--dur-4) var(--ease-spring);
   transition:
     opacity 170ms var(--ease-out),
     transform 170ms var(--ease-out);
+}
+
+:root[data-theme='light'] .ui-toast {
+  filter: drop-shadow(0 10px 20px rgba(18, 44, 92, 0.2));
+}
+
+.ui-toast::before,
+.ui-toast::after {
+  position: absolute;
+  z-index: -1;
+  content: '';
+  pointer-events: none;
+}
+
+.ui-toast::before {
+  inset: 0;
+  background: var(--toast-edge);
+  clip-path: polygon(var(--k) 0, 100% 0, 100% calc(100% - var(--k)), calc(100% - var(--k)) 100%, 0 100%, 0 var(--k));
+}
+
+/* The face, with the coloured spine painted along its left edge (cut by the corner like the rest). */
+.ui-toast::after {
+  inset: 1px;
+  background: linear-gradient(90deg, var(--toast-color) 0 3px, transparent 3px), var(--toast-film-image, none), var(--bg-raised);
+  box-shadow: inset 0 0 0 100vmax var(--toast-film);
+  clip-path: polygon(calc(var(--k) - 0.59px) 0, 100% 0, 100% calc(100% - var(--k) + 0.59px), calc(100% - var(--k) + 0.59px) 100%, 0 100%, 0 calc(var(--k) - 0.59px));
 }
 
 @keyframes ui-toast-in {
@@ -83,18 +116,6 @@ body:has(> .ui-modal--dialog:not([data-state='closing'])) > .ui-toaster .ui-toas
   }
 }
 
-/* Coloured spine on the left edge. */
-.ui-toast::before {
-  position: absolute;
-  top: 10px;
-  bottom: 10px;
-  left: 0;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--toast-color);
-  content: '';
-}
-
 .ui-toast.is-leaving {
   opacity: 0;
   transform: translateX(16px);
@@ -106,11 +127,20 @@ body:has(> .ui-modal--dialog:not([data-state='closing'])) > .ui-toaster .ui-toas
 
 .ui-toast--error {
   --toast-color: var(--danger);
+  --toast-edge: color-mix(in srgb, var(--danger) 55%, transparent);
 }
 
 .ui-toast__icon {
   margin-top: 1px;
   color: var(--toast-color);
+}
+
+.ui-toast--error .ui-toast__icon {
+  color: var(--danger-text);
+}
+
+.ui-toast--success .ui-toast__icon {
+  color: var(--success-text);
 }
 
 .ui-toast__image {
@@ -126,7 +156,7 @@ body:has(> .ui-modal--dialog:not([data-state='closing'])) > .ui-toaster .ui-toas
 }
 
 .ui-toast__title {
-  color: var(--text-1);
+  color: var(--ink);
   font-size: var(--fs-md);
   font-weight: var(--fw-semibold);
   line-height: var(--lh-snug);
@@ -135,38 +165,42 @@ body:has(> .ui-modal--dialog:not([data-state='closing'])) > .ui-toaster .ui-toas
 
 .ui-toast__body {
   margin-top: 2px;
-  color: var(--text-2);
+  color: var(--ink-2);
   font-size: var(--fs-sm);
   line-height: var(--lh-snug);
   overflow-wrap: anywhere;
 }
 
-/* Optional action ("Undo", "View"): sits between the text and the close button. */
+/* Optional action ("Undo", "View"): a small key between the text and the close button. */
 .ui-toast__action {
+  --k: 5px;
+  --k-edge: var(--line-accent);
+  --k-base: var(--bg-raised);
+  --k-film: var(--accent-softer);
+  position: relative;
   flex: none;
   align-self: center;
   max-width: 44%;
   height: var(--ctl-sm);
   padding: 0 var(--sp-3);
   overflow: hidden;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-sm);
-  background: var(--surface-2);
-  color: var(--accent);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-  line-height: 1;
+  color: var(--neon-ink);
+  font: var(--fw-bold) 10.5px/1 var(--font-body);
+  letter-spacing: var(--track-label);
   text-overflow: ellipsis;
+  text-transform: uppercase;
   white-space: nowrap;
-  transition:
-    background-color var(--dur-2) var(--ease-out),
-    border-color var(--dur-2) var(--ease-out),
-    transform var(--dur-1) var(--ease-out);
+  transition: transform var(--dur-1) var(--ease-out);
 }
 
 .ui-toast__action:hover:not(:disabled) {
-  border-color: var(--line-accent);
-  background: var(--accent-soft);
+  --k-edge: var(--neon);
+  --k-film: var(--accent-soft);
+}
+
+.ui-toast__action:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .ui-toast__action:active:not(:disabled) {
@@ -178,13 +212,13 @@ body:has(> .ui-modal--dialog:not([data-state='closing'])) > .ui-toaster .ui-toas
 }
 
 .ui-toast--achievement .ui-toast__action {
-  border-color: color-mix(in srgb, var(--gold) 45%, transparent);
+  --k-edge: color-mix(in srgb, var(--gold) 55%, transparent);
+  --k-film: var(--gold-soft);
   color: var(--gold-text);
 }
 
 .ui-toast--achievement .ui-toast__action:hover:not(:disabled) {
-  border-color: var(--gold);
-  background: var(--gold-soft);
+  --k-edge: var(--gold);
 }
 
 .ui-toast__close {
@@ -195,32 +229,27 @@ body:has(> .ui-modal--dialog:not([data-state='closing'])) > .ui-toaster .ui-toas
   width: 24px;
   height: 24px;
   margin: -2px -2px 0 0;
-  border-radius: var(--r-sm);
-  color: var(--text-3);
+  color: var(--dim);
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+}
+
+.ui-toast__close:focus-visible {
+  clip-path: none;
 }
 
 .ui-toast__close:hover {
   background: var(--surface-hover);
-  color: var(--text-1);
+  color: var(--ink);
 }
 
 /* ---------------------------------------------------------------- achievement */
 
 .ui-toast--achievement {
-  --toast-color: var(--gold);
+  --toast-color: transparent;
+  --toast-edge: color-mix(in srgb, var(--gold) 60%, transparent);
+  --toast-film-image: linear-gradient(120deg, var(--gold-soft), transparent 62%);
   align-items: center;
-  padding: var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-3);
-  border-color: color-mix(in srgb, var(--gold) 55%, transparent);
-  background:
-    linear-gradient(120deg, var(--gold-soft), transparent 62%),
-    var(--surface-solid-2);
-  box-shadow:
-    var(--shadow-3),
-    0 0 26px var(--gold-soft);
-}
-
-.ui-toast--achievement::before {
-  display: none;
+  padding: var(--sp-3);
 }
 
 .ui-toast__medal {
@@ -247,11 +276,10 @@ body:has(> .ui-modal--dialog:not([data-state='closing'])) > .ui-toaster .ui-toas
 }
 
 .ui-toast__eyebrow {
-  margin-bottom: 1px;
+  margin-bottom: 2px;
   color: var(--gold-text);
-  font-size: var(--fs-2xs);
-  font-weight: var(--fw-bold);
-  letter-spacing: var(--tracking-caps);
+  font: 400 11px/1.3 var(--font-hud);
+  letter-spacing: var(--track-hud);
   text-transform: uppercase;
 }
 

@@ -50,7 +50,7 @@ export function UpdatesBlock({ state, checking, asked, now, onCheck, onAutoCheck
   if (state.mode === 'off') {
     return (
       <>
-        <div className="settings-update">{statusText}</div>
+        <div className="settings-update" data-cut="">{statusText}</div>
         {releases}
       </>
     )
@@ -70,7 +70,7 @@ export function UpdatesBlock({ state, checking, asked, now, onCheck, onAutoCheck
 
   return (
     <>
-      <div className={cx('settings-update', status.tone === 'news' && 'settings-update--news')}>
+      <div className={cx('settings-update', status.tone === 'news' && 'settings-update--news')} data-cut="">
         {statusText}
         <div className="settings-update__actions">
           {state.offer !== null && (

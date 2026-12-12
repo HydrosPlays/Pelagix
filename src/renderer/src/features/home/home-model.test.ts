@@ -5,7 +5,10 @@ import { computeProgress, type GenerationProgress, type Progress, type TimelineP
 import { computeCollection } from '@renderer/domain/slots'
 import { fixtureDex, ID, makeEntry, makeSave } from '@renderer/lib/test-fixture'
 import {
+  boxFills,
+  boxSummary,
   closestGeneration,
+  homeLead,
   coveredTypes,
   daysText,
   greeting,
@@ -206,5 +209,43 @@ describe('timeline wording', () => {
 
   it('counts days', () => {
     expect([0, 1, 21, 1500].map(daysText)).toEqual(['0 days', '1 day', '21 days', '1,500 days'])
+  })
+})
+
+describe('homeLead', () => {
+  const lead = (byGeneration: GenerationProgress[], streak = 0, caughtToday = false, caught = 10, slots = 100) =>
+    homeLead({ totals: { caught, slots } as Progress['totals'], byGeneration, streaks: { current: streak, caughtToday } as Progress['streaks'] })
+
+  it('says nothing more once the Living Dex is complete', () => {
+    expect(lead([gen(1, 100, 100)], 5, false, 100, 100)).toBeNull()
+  })
+
+  it('nudges a streak that would end today', () => {
+    expect(lead([gen(1, 90, 100)], 3, false)).toBe('You are on a 3-day streak. Log a catch today to keep it going.')
+    expect(lead([gen(1, 90, 100)], 3, true)).toBe('Kanto is closest: 10 more to finish it.')
+  })
+
+  it('points at a region only once at least half of it is caught', () => {
+    expect(lead([gen(1, 40, 100), gen(2, 10, 100)])).toBeNull()
+    expect(lead([gen(1, 50, 100)])).toBe('Kanto is closest: 50 more to finish it.')
+  })
+})
+
+describe('boxFills', () => {
+  const keys = Array.from({ length: 65 }, (_, i) => `s${i}`)
+
+  it('cuts the slots into boxes of thirty, the last one partial', () => {
+    const boxes = boxFills(keys, new Set(['s0', 's1', 's29', 's30', 's64']))
+    expect(boxes.map((b) => [b.no, b.slots, b.caught])).toEqual([
+      [1, 30, 3],
+      [2, 30, 1],
+      [3, 5, 1]
+    ])
+  })
+
+  it('counts full and empty boxes', () => {
+    const boxes = boxFills(keys, new Set(keys.slice(0, 30)))
+    expect(boxSummary(boxes)).toEqual({ full: 1, empty: 2 })
+    expect(boxFills([], new Set())).toEqual([])
   })
 })

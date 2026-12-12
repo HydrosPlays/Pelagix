@@ -63,6 +63,7 @@ function FilterPopover({ label, icon, count, popup, children }: FilterPopoverPro
         ref={buttonRef}
         type="button"
         className={cx('journal-filter', count > 0 && 'is-active', open && 'is-open')}
+        data-cut=""
         aria-haspopup={popup}
         aria-expanded={open}
         aria-controls={open ? id : undefined}
@@ -81,7 +82,7 @@ function FilterPopover({ label, icon, count, popup, children }: FilterPopoverPro
       </button>
       {open && (
         <Portal>
-          <div ref={panelRef} id={id} className="journal-pop" tabIndex={-1} onKeyDown={onPanelKey}>
+          <div ref={panelRef} id={id} className="journal-pop" data-cut="" tabIndex={-1} onKeyDown={onPanelKey}>
             {children(close)}
           </div>
         </Portal>
@@ -261,6 +262,7 @@ export function DateMenu({ from, to, onChange }: DateMenuProps) {
                 key={preset.label}
                 type="button"
                 className={cx('journal-pop__preset', preset.from === from && preset.to === to && 'is-on')}
+                data-cut=""
                 onClick={() => {
                   onChange({ from: preset.from, to: preset.to })
                   close()

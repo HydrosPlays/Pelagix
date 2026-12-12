@@ -137,7 +137,25 @@ const messages: Translation<'home'> = {
   'balls.noBall': { one: '{count} entrée n’a pas de Ball renseignée.', many: '{count} entrées n’ont pas de Ball renseignée.', other: '{count} entrées n’ont pas de Ball renseignée.' },
 
   'achievements.title': 'Succès',
-  'achievements.failed': 'Vos succès n’ont pas pu être affichés ici. Ils sont en sécurité : ouvrez la page Succès pour les voir.'
+  'achievements.failed': 'Vos succès n’ont pas pu être affichés ici. Ils sont en sécurité : ouvrez la page Succès pour les voir.',
+
+  'next.closest': '{region} est la région la plus avancée : plus que {missing} pour la terminer.',
+  'progress.title': 'Progression',
+  'headline': { one: 'Encore {count} emplacement.', many: 'Encore {count} emplacements.', other: 'Encore {count} emplacements.' },
+  'headline.complete': 'Tout est rempli.',
+  'rings.living': 'Living Dex',
+  'rings.species': 'Espèces',
+  'rings.shiny': 'Chromatiques',
+  'rings.label': { one: 'Living Dex {living}, espèces {species}, {count} emplacement chromatique', many: 'Living Dex {living}, espèces {species}, {count} emplacements chromatiques', other: 'Living Dex {living}, espèces {species}, {count} emplacements chromatiques' },
+  'boxes.title': { one: '{count} boîte', many: '{count} boîtes', other: '{count} boîtes' },
+  'boxes.more': 'Living Dex',
+  'boxes.label': {
+    one: '{count} boîte de 30 emplacements, une barre par boîte, aussi haute que la boîte est remplie. {full} pleines, {empty} vides.',
+    many: '{count} boîtes de 30 emplacements, une barre par boîte, aussi haute que la boîte est remplie. {full} pleines, {empty} vides.',
+    other: '{count} boîtes de 30 emplacements, une barre par boîte, aussi haute que la boîte est remplie. {full} pleines, {empty} vides.'
+  },
+  'boxes.box': 'Boîte {number} : {percent}',
+  'status.title': 'État'
 }
 
 export default messages

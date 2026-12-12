@@ -25,13 +25,13 @@ import { buildTiles, DEX_SORTS, filterTiles, hasActiveFilters, parseDexLink, SOR
 import './PokedexPage.css'
 
 
-/** Tile-size glyphs: four large cells, nine small ones. */
+/** Tile-size glyphs: four large cells, nine small ones, cut square like the tiles. */
 function DensityIcon({ cells }: { cells: 2 | 3 }) {
   const size = cells === 2 ? 6.5 : 3.8
   const gap = cells === 2 ? 3 : 2.3
   const rects: ReactElement[] = []
   for (let row = 0; row < cells; row++) {
-    for (let col = 0; col < cells; col++) rects.push(<rect key={`${row}-${col}`} x={col * (size + gap)} y={row * (size + gap)} width={size} height={size} rx={cells === 2 ? 1.6 : 1} />)
+    for (let col = 0; col < cells; col++) rects.push(<rect key={`${row}-${col}`} x={col * (size + gap)} y={row * (size + gap)} width={size} height={size} />)
   }
   return (
     <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false" style={{ flex: 'none' }}>
@@ -192,9 +192,9 @@ function PokedexBrowser({ dex }: { dex: Dex }) {
 
   return (
     <div className="page page--fill dex">
-      <header className="page-header dex-header">
-        <div className="dex-heading">
-          <h1 className="page-title">{t('pokedex.title')}</h1>
+      <header className="dex-head">
+        <div className="dex-head__id">
+          <h1 className="dex-head__title">{t('pokedex.title')}</h1>
           <p className="dex-count" role="status">
             {rich(
               narrowed ? (forms ? 'pokedex.header.narrowed.forms' : 'pokedex.header.narrowed.species') : forms ? 'pokedex.header.count.forms' : 'pokedex.header.count.species',
@@ -241,22 +241,22 @@ export function PokedexSkeleton() {
   const metrics = TILE_METRICS[density]
   return (
     <div className="page page--fill dex" aria-busy="true">
-      <header className="page-header dex-header">
-        <div className="dex-heading">
-          <h1 className="page-title">{t('pokedex.title')}</h1>
+      <header className="dex-head">
+        <div className="dex-head__id">
+          <h1 className="dex-head__title">{t('pokedex.title')}</h1>
           <p className="dex-count">{t('pokedex.loading')}</p>
         </div>
       </header>
       <div className="dex-toolbar">
-        <Skeleton height={36} radius={10} className="dex-search" />
+        <Skeleton height={36} radius={0} className="dex-search" />
         {[112, 84, 92, 136, 104].map((width) => (
-          <Skeleton key={width} width={width} height={36} radius={10} />
+          <Skeleton key={width} width={width} height={36} radius={0} />
         ))}
       </div>
       <div className="dex-grid">
         <div className="dex-skeleton" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${metrics.minWidth}px, 1fr))`, gap: metrics.gap, gridAutoRows: tileHeight(density, 'species') }}>
           {Array.from({ length: density === 'compact' ? 54 : 24 }, (_, i) => (
-            <Skeleton key={i} height="100%" radius={14} />
+            <Skeleton key={i} height="100%" radius={0} />
           ))}
         </div>
       </div>

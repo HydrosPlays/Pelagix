@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type { CatchEntry } from '@shared/save-types'
 import { fixtureDex as dex, ID, makeEntry } from '@renderer/lib/test-fixture'
 import {
-  NO_FILTERS, UNKNOWN_GAME, activeFilterCount, buildListing, computeFacets, countsLine, filterItems, gameGenLabel, idRange, indexEntries, rangeLabel, summarize,
-  type JournalFilters, type JournalItem
+  FLING_PX, NO_FILTERS, UNKNOWN_GAME, activeFilterCount, buildListing, computeFacets, countsLine, drawsLight, filterItems, gameGenLabel, idRange, indexEntries, isFling, rangeLabel, summarize,
+  type JournalFilters, type JournalItem, type LightRowState
 } from './model'
 
 const at = (iso: string): Pick<CatchEntry, 'createdAt' | 'updatedAt'> => ({ createdAt: iso, updatedAt: iso })
@@ -193,5 +193,32 @@ describe('wording helpers', () => {
     expect(idRange(order, 'c', 'c')).toEqual(['c'])
     expect(idRange(order, 'gone', 'd')).toEqual(['d'])
     expect(idRange(order, 'b', 'gone')).toEqual([])
+  })
+})
+
+describe('rows drawn light during a fling', () => {
+  it('counts a long jump between two scroll events as a fling, a wheel step not', () => {
+    expect(isFling(null, 5000)).toBe(false)
+    expect(isFling(0, 120)).toBe(false)
+    expect(isFling(0, FLING_PX - 1)).toBe(false)
+    expect(isFling(0, FLING_PX)).toBe(true)
+    expect(isFling(9000, 1200)).toBe(true)
+  })
+
+  const state = (patch: Partial<LightRowState> = {}): LightRowState => ({ flinging: true, selecting: false, focusRow: -1, highlightId: null, fullBefore: new Set(), ...patch })
+
+  it('draws a row that comes into view during a fling light', () => {
+    expect(drawsLight(state(), 12, 'e:a', 'a')).toBe(true)
+  })
+
+  it('draws every row in full once the list is still', () => {
+    expect(drawsLight(state({ flinging: false }), 12, 'e:a', 'a')).toBe(false)
+  })
+
+  it('keeps full what was full, what holds the focus, the entry just logged, and every row while selecting', () => {
+    expect(drawsLight(state({ fullBefore: new Set(['e:a']) }), 12, 'e:a', 'a')).toBe(false)
+    expect(drawsLight(state({ focusRow: 12 }), 12, 'e:a', 'a')).toBe(false)
+    expect(drawsLight(state({ highlightId: 'a' }), 12, 'e:a', 'a')).toBe(false)
+    expect(drawsLight(state({ selecting: true }), 12, 'e:a', 'a')).toBe(false)
   })
 })

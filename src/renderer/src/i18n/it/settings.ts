@@ -68,10 +68,6 @@ const messages: Translation<'settings'> = {
   'rules.impact.slots': { one: '{count} slot', many: '{count} slot', other: '{count} slot' },
   'rules.footnote': 'Cambiare le regole non elimina mai una voce. Una cattura la cui forma perde lo slot conta semplicemente per lo slot base di quel Pokémon, e riavrà il suo slot quando riattiverai la regola.',
   'appearance.description': "L'aspetto e le animazioni di Pelagix.",
-  'theme.label': 'Tema',
-  'theme.description': 'Lo scuro riposa gli occhi di notte. Il chiaro funziona meglio in una stanza luminosa.',
-  'theme.dark': 'Scuro',
-  'theme.light': 'Chiaro',
   'reduceMotion.label': 'Riduci animazioni',
   'reduceMotion.description': "Disattiva animazioni e transizioni. Pelagix segue anche l'impostazione di riduzione delle animazioni del sistema.",
   'reduceMotion.system': 'Il tuo sistema richiede già meno animazioni, quindi sono disattivate in ogni caso.',
@@ -284,7 +280,21 @@ const messages: Translation<'settings'> = {
   'about.credit.renders.title': 'Render',
   'about.credit.renders.text': 'I render di Pokémon HOME vengono caricati dal repository <link>PokeAPI sprites</link>. Non fanno parte di Pelagix.',
   'about.legal':
-    'Pokémon e tutti i nomi e le immagini correlati sono marchi e copyright di Nintendo, Game Freak, Creatures e The Pokémon Company. Pelagix è uno strumento non ufficiale creato da fan. Non è affiliato, sponsorizzato né approvato da nessuna di queste società.'
+    'Pokémon e tutti i nomi e le immagini correlati sono marchi e copyright di Nintendo, Game Freak, Creatures e The Pokémon Company. Pelagix è uno strumento non ufficiale creato da fan. Non è affiliato, sponsorizzato né approvato da nessuna di queste società.',
+
+  'shell.label': 'Scocca',
+  'shell.description': 'Il colore della cornice intorno allo schermo e dei dettagli in risalto.',
+  'shell.heat': 'Calore',
+  'shell.wash': 'Lavaggio',
+  'shell.frost': 'Gelo',
+  'shell.fan': 'Vortice',
+  'shell.mow': 'Taglio',
+  'screen.label': 'Schermo',
+  'screen.description': 'Holo è lo schermo olografico scuro, riposante per gli occhi di sera. Chiaro va meglio in una stanza luminosa.',
+  'screen.holo': 'Holo',
+  'screen.light': 'Chiaro',
+  'assistant.label': 'Assistente',
+  'assistant.description': 'Una breve frase nella barra in alto su come procede la tua raccolta. Non è mai d’intralcio.'
 }
 
 export default messages

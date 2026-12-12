@@ -193,7 +193,25 @@ const messages: Translation<'home'> = {
   },
 
   'achievements.title': 'Obiettivi',
-  'achievements.failed': 'Impossibile mostrare qui i tuoi obiettivi. Sono al sicuro: apri la pagina Obiettivi per vederli.'
+  'achievements.failed': 'Impossibile mostrare qui i tuoi obiettivi. Sono al sicuro: apri la pagina Obiettivi per vederli.',
+
+  'next.closest': '{region} è la più vicina: ne mancano {missing} per finirla.',
+  'progress.title': 'Progressi',
+  'headline': { one: 'Manca {count} slot.', many: 'Mancano {count} slot.', other: 'Mancano {count} slot.' },
+  'headline.complete': 'Ogni slot è pieno.',
+  'rings.living': 'Living Dex',
+  'rings.species': 'Specie',
+  'rings.shiny': 'Cromatici',
+  'rings.label': { one: 'Living Dex {living}, specie {species}, {count} slot cromatico', many: 'Living Dex {living}, specie {species}, {count} slot cromatici', other: 'Living Dex {living}, specie {species}, {count} slot cromatici' },
+  'boxes.title': { one: '{count} box', many: '{count} box', other: '{count} box' },
+  'boxes.more': 'Living Dex',
+  'boxes.label': {
+    one: '{count} box da 30 slot, una barra per box, alta quanto il box è pieno. {full} pieni, {empty} vuoti.',
+    many: '{count} box da 30 slot, una barra per box, alta quanto il box è pieno. {full} pieni, {empty} vuoti.',
+    other: '{count} box da 30 slot, una barra per box, alta quanto il box è pieno. {full} pieni, {empty} vuoti.'
+  },
+  'boxes.box': 'Box {number}: {percent}',
+  'status.title': 'Stato'
 }
 
 export default messages

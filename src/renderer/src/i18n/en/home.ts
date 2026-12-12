@@ -27,6 +27,30 @@ const messages = {
   // {region} is a region name ("Johto"), {missing} a number of Pokémon.
   'next.leftClosest': '{left} still to catch. {region} is closest: {missing} more to finish it.',
 
+  // Under the headline when a region is within reach. {region} is a region name, {missing} a number of Pokémon.
+  'next.closest': '{region} is closest: {missing} more to finish it.',
+
+  // Home in the Smart Dex frame. Section headers are short: they are shown in small capitals.
+  'progress.title': 'Progress',
+  // The headline: how many Living Dex slots are still empty.
+  'headline': { one: '{count} slot to go.', other: '{count} slots to go.' },
+  'headline.complete': 'Every slot filled.',
+  // The three activity rings and their legend. {living} and {species} are percentages.
+  'rings.living': 'Living Dex',
+  'rings.species': 'Species',
+  'rings.shiny': 'Shiny',
+  'rings.label': { one: 'Living Dex {living}, species {species}, {count} shiny slot', other: 'Living Dex {living}, species {species}, {count} shiny slots' },
+  // The equaliser: one bar per box of 30 slots, as high as the box is full.
+  'boxes.title': { one: '{count} box', other: '{count} boxes' },
+  'boxes.more': 'Living Dex',
+  'boxes.label': {
+    one: '{count} box of 30 slots, one bar per box, as high as the box is full. {full} full, {empty} empty.',
+    other: '{count} boxes of 30 slots, one bar per box, as high as the box is full. {full} full, {empty} empty.'
+  },
+  // {number} is the box number, {percent} how full it is.
+  'boxes.box': 'Box {number}: {percent}',
+  'status.title': 'Status',
+
   // Which Living Dex rules are on, as a short label.
   'rules.species': 'Species rules',
   'rules.forms': 'Forms rules',

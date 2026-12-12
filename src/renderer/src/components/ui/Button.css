@@ -1,4 +1,15 @@
+/*
+ * Button in the Smart Dex style: a chamfered key with a 1 px edge (cut.css), a bold uppercase
+ * label with HUD tracking. primary is the filled neon key (.hud-btn--go on Home), catch the red
+ * Poké Ball key, danger the red one for removing things, subtle the outlined key, ghost bare
+ * until hovered.
+ *
+ * --ui-under is the surface the button sits on (the screen; dialogs and popovers set their own),
+ * so an outlined key is as opaque as the panel around it.
+ */
+
 .ui-btn {
+  --k: var(--cut-sm);
   position: relative;
   display: inline-flex;
   flex: none;
@@ -7,25 +18,28 @@
   gap: var(--sp-2);
   height: var(--ctl-md);
   padding: 0 var(--sp-4);
-  border: 1px solid transparent;
-  border-radius: var(--r-md);
-  color: var(--text-1);
-  font-size: var(--fs-md);
-  font-weight: var(--fw-semibold);
-  line-height: 1;
+  border: 0;
+  border-radius: 0;
+  color: var(--ink);
+  font: var(--fw-bold) 11px/1 var(--font-body);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
   white-space: nowrap;
   transition:
-    background-color var(--dur-2) var(--ease-out),
-    border-color var(--dur-2) var(--ease-out),
-    box-shadow var(--dur-2) var(--ease-out),
+    color var(--dur-2) var(--ease-out),
     filter var(--dur-2) var(--ease-out),
     transform var(--dur-1) var(--ease-out),
     opacity var(--dur-2) var(--ease-out);
   -webkit-app-region: no-drag;
 }
 
+.ui-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 .ui-btn:active:not(:disabled) {
-  transform: translateY(1px) scale(0.985);
+  transform: translateY(1px);
 }
 
 .ui-btn:disabled {
@@ -44,18 +58,28 @@
 }
 
 .ui-btn--sm {
+  --k: 6px;
   gap: 6px;
   height: var(--ctl-sm);
   padding: 0 var(--sp-3);
-  border-radius: var(--r-sm);
-  font-size: var(--fs-sm);
+  font-size: 10.5px;
 }
 
 .ui-btn--lg {
+  --k: 10px;
+  gap: 10px;
   height: var(--ctl-lg);
   padding: 0 var(--sp-5);
-  border-radius: var(--r-lg);
-  font-size: var(--fs-lg);
+  font-size: 12px;
+}
+
+/* The Latin caps are small; kana, hangul and hanzi need a little more size to read at a glance. */
+:root:is(:lang(ja), :lang(ko), :lang(zh-Hans), :lang(zh-Hant)) .ui-btn {
+  font-size: 12.5px;
+}
+
+:root:is(:lang(ja), :lang(ko), :lang(zh-Hans), :lang(zh-Hant)) .ui-btn--sm {
+  font-size: 12px;
 }
 
 .ui-btn--block {
@@ -65,74 +89,82 @@
 
 /* ---- variants ---- */
 
+/* Filled neon: the main action of a screen or a dialog. */
 .ui-btn--primary {
-  background: var(--accent-grad);
-  color: var(--text-on-accent);
-  box-shadow:
-    inset 0 1px 0 var(--bevel-light),
-    var(--shadow-1);
+  --k-edge: var(--neon-fill);
+  --k-base: var(--neon-fill);
+  color: var(--on-neon);
 }
 
 .ui-btn--primary:hover:not(:disabled) {
-  filter: brightness(1.08);
-  box-shadow:
-    inset 0 1px 0 var(--bevel-light),
-    var(--accent-glow);
+  --k-film: rgba(255, 255, 255, 0.16);
+  filter: drop-shadow(0 0 6px var(--glow));
 }
 
+:root[data-theme='light'] .ui-btn--primary:hover:not(:disabled) {
+  --k-film: rgba(0, 0, 0, 0.12);
+  filter: none;
+}
+
+/* The Poké Ball red, for logging a catch. Deepened so white text keeps 4.5:1. */
 .ui-btn--catch {
-  background: var(--catch-grad);
+  --k-edge: color-mix(in srgb, var(--catch) 80%, #000);
+  --k-base: color-mix(in srgb, var(--catch) 80%, #000);
   color: var(--text-on-catch);
-  box-shadow:
-    inset 0 1px 0 var(--bevel-light),
-    inset 0 -2px 0 var(--bevel-dark),
-    var(--shadow-1);
 }
 
 .ui-btn--catch:hover:not(:disabled) {
-  filter: brightness(1.07);
-  box-shadow:
-    inset 0 1px 0 var(--bevel-light),
-    inset 0 -2px 0 var(--bevel-dark),
-    0 0 0 1px var(--catch-soft),
-    0 0 22px var(--catch-soft);
+  --k-film: rgba(255, 255, 255, 0.12);
+  filter: drop-shadow(0 0 7px var(--catch-soft));
 }
 
 .ui-btn--danger {
-  background: var(--danger-grad);
+  --k-edge: color-mix(in srgb, var(--danger) 72%, #000);
+  --k-base: color-mix(in srgb, var(--danger) 72%, #000);
   color: var(--text-on-catch);
-  box-shadow:
-    inset 0 1px 0 var(--bevel-light),
-    var(--shadow-1);
 }
 
 .ui-btn--danger:hover:not(:disabled) {
-  filter: brightness(1.08);
+  --k-film: rgba(255, 255, 255, 0.12);
 }
 
+/* Outlined: the edge lights up neon under the pointer. */
 .ui-btn--subtle {
-  border-color: var(--line);
-  background: var(--surface-2);
-  box-shadow: var(--highlight-inset);
+  --k-edge: var(--edge);
+  --k-base: var(--ui-under, var(--bg));
+  --k-film: var(--panel);
 }
 
 .ui-btn--subtle:hover:not(:disabled) {
-  border-color: var(--line-strong);
-  background: var(--surface-3);
+  --k-edge: var(--neon);
+  --k-film: var(--surface-hover);
 }
 
+.ui-btn--subtle:active:not(:disabled) {
+  --k-film: var(--surface-press);
+}
+
+/* Bare: no face until hovered. */
 .ui-btn--ghost {
-  color: var(--text-2);
+  color: var(--ink-2);
 }
 
 .ui-btn--ghost:hover:not(:disabled) {
-  background: var(--surface-hover);
-  color: var(--text-1);
+  --k-edge: var(--line);
+  --k-film: var(--surface-hover);
+  color: var(--ink);
 }
 
-.ui-btn--ghost:active:not(:disabled),
-.ui-btn--subtle:active:not(:disabled) {
-  background: var(--surface-press);
+.ui-btn--ghost:active:not(:disabled) {
+  --k-film: var(--surface-press);
+}
+
+/* A pressed toggle (aria-pressed) of the outlined and bare kinds. */
+.ui-btn--subtle[aria-pressed='true'],
+.ui-btn--ghost[aria-pressed='true'] {
+  --k-edge: var(--line-accent);
+  --k-film: var(--accent-soft);
+  color: var(--neon-ink);
 }
 
 /* ---- spinner ---- */

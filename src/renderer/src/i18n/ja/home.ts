@@ -141,7 +141,21 @@ const messages: Translation<'home'> = {
   'balls.noBall': { other: '{count}件の記録にはボールが記録されていません。' },
 
   'achievements.title': '実績',
-  'achievements.failed': '実績をここに表示できませんでした。データは無事です。実績ページを開いて確認してください。'
+  'achievements.failed': '実績をここに表示できませんでした。データは無事です。実績ページを開いて確認してください。',
+
+  'next.closest': '完成にいちばん近いのは{region}で、あと{missing}匹です。',
+  'progress.title': '進み具合',
+  'headline': { other: '残り{count}枠' },
+  'headline.complete': 'すべての枠が埋まりました',
+  'rings.living': 'リビング図鑑',
+  'rings.species': '種類',
+  'rings.shiny': '色違い',
+  'rings.label': { other: 'リビング図鑑 {living}、種類 {species}、色違いの枠 {count}' },
+  'boxes.title': { other: '{count}ボックス' },
+  'boxes.more': 'リビング図鑑',
+  'boxes.label': { other: '30枠のボックスが{count}個。ボックスごとの棒の高さは埋まり具合です。満杯{full}個、空{empty}個。' },
+  'boxes.box': 'ボックス{number}：{percent}',
+  'status.title': '状態'
 }
 
 export default messages

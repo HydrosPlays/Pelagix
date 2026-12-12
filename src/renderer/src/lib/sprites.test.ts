@@ -6,11 +6,21 @@ import {
 } from './sprites'
 import { fixtureDex as dex, ID } from './test-fixture'
 
-// The main process' own URL validator, so the URLs built here are checked against the real thing.
-// Pulled in through a Vite glob because src/main belongs to a different TypeScript project.
+// The Rust side's URL check (src-tauri/src/sprite_request.rs, parse_sprite_request), mirrored so
+// that every URL built here is checked against its rules; its own tests check the same URLs from
+// that side. Tauri hands it `sprite://localhost/home/<path>?w=<px>` for the page's
+// `http://sprite.localhost/home/<path>?w=<px>`.
 type ParseSpriteRequest = (url: string) => { path: string; width: number | null; bucket: string } | null
-const mainModules = import.meta.glob<{ parseSpriteRequest: ParseSpriteRequest }>('../../../main/sprite-request.ts', { eager: true })
-const parseSpriteRequest = Object.values(mainModules)[0]!.parseSpriteRequest
+const parseSpriteRequest: ParseSpriteRequest = (pageUrl) => {
+  const url = new URL(pageUrl.replace(/^http:\/\/sprite\./, 'sprite://'))
+  if (url.protocol !== 'sprite:' || url.hostname !== 'localhost') return null
+  if (url.port !== '' || url.username !== '' || url.password !== '' || url.hash !== '') return null
+  const path = /^\/home\/((?:shiny\/)?(?:female\/)?[a-z0-9-]+\.png)$/.exec(url.pathname)?.[1]
+  if (path === undefined) return null
+  if (url.search === '') return { path, width: null, bucket: 'full' }
+  const width = /^\?w=(96|128|160|256|384)$/.exec(url.search)?.[1]
+  return width === undefined ? null : { path, width: Number(width), bucket: `w${width}` }
+}
 
 const species = (id: number) => dex.species(id)!
 const form = (id: number, f = 0) => dex.form(id, f)!
@@ -22,10 +32,10 @@ describe('sprite URLs', () => {
     vi.resetModules()
   })
 
-  it('builds sprite:// URLs the main process accepts, for every size', () => {
-    expect(electronSpriteUrl('25.png')).toBe('sprite://home/25.png')
-    expect(electronSpriteUrl('shiny/female/25.png', 128)).toBe('sprite://home/shiny/female/25.png?w=128')
-    expect(electronSpriteUrl('25.png', 'full')).toBe('sprite://home/25.png')
+  it('builds sprite protocol URLs the Rust side accepts, for every size', () => {
+    expect(electronSpriteUrl('25.png')).toBe('http://sprite.localhost/home/25.png')
+    expect(electronSpriteUrl('shiny/female/25.png', 128)).toBe('http://sprite.localhost/home/shiny/female/25.png?w=128')
+    expect(electronSpriteUrl('25.png', 'full')).toBe('http://sprite.localhost/home/25.png')
     for (const size of [...SPRITE_SIZES, 'full'] as const) {
       const parsed = parseSpriteRequest(electronSpriteUrl('shiny/201-b.png', size))
       expect(parsed).toEqual({ path: 'shiny/201-b.png', width: size === 'full' ? null : size, bucket: size === 'full' ? 'full' : `w${size}` })
@@ -44,12 +54,12 @@ describe('sprite URLs', () => {
     expect(spriteUrl('25.png', 96)).toBe(`${SPRITE_CDN_PRIMARY}25.png`)
   })
 
-  it('uses the sprite:// protocol inside Electron', async () => {
+  it('uses the sprite protocol inside the desktop app', async () => {
     vi.stubGlobal('window', { api: {} })
     vi.resetModules()
     const electron = await import('./sprites')
-    expect(electron.spriteUrl('25.png')).toBe('sprite://home/25.png')
-    expect(electron.spriteUrl('shiny/25.png', 256)).toBe('sprite://home/shiny/25.png?w=256')
+    expect(electron.spriteUrl('25.png')).toBe('http://sprite.localhost/home/25.png')
+    expect(electron.spriteUrl('shiny/25.png', 256)).toBe('http://sprite.localhost/home/shiny/25.png?w=256')
   })
 
   it('picks the smallest thumbnail that stays sharp', () => {
@@ -156,7 +166,7 @@ describe('resolveEntrySprite', () => {
 })
 
 describe('every slot render', () => {
-  it('is a path the sprite:// protocol accepts', () => {
+  it('is a path the sprite protocol accepts', () => {
     const slots = buildSlots(dex, RULE_PRESETS.completionist.rules)
     const paths = new Set<string>()
     for (const slot of slots) for (const shiny of [false, true]) paths.add(slot.spritePath(shiny))

@@ -1,0 +1,1 @@
+Pelagix release fixture: a few bytes signed by the Tauri CLI with a throwaway key.

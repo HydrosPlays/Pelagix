@@ -7,7 +7,6 @@ import type { DexDensity } from '@renderer/store/ui'
 import { dexMemory, rememberScroll } from './dex-store'
 import type { DexDisplay, DexTile } from './dex-query'
 import { DexTileView, TILE_METRICS, tileHeight } from './DexTile'
-import { SectionHeading } from './GamePicker'
 
 /** How long after a result change newly mounted tiles still count as part of that change. */
 const ENTER_WINDOW_MS = 600
@@ -196,7 +195,11 @@ export const DexGrid = memo(function DexGrid({ tiles, sections, viewKey, display
     (index: number) => {
       const section = sections?.[index]
       return section ? (
-        <SectionHeading title={section.title}>{t(display === 'forms' ? 'pokedex.section.count.forms' : 'pokedex.section.count.species', { count: section.count })}</SectionHeading>
+        <div className="dex-section">
+          <h2 className="dex-section__title">{section.title}</h2>
+          <span className="dex-section__count">{t(display === 'forms' ? 'pokedex.section.count.forms' : 'pokedex.section.count.species', { count: section.count })}</span>
+          <span className="dex-section__line" aria-hidden="true" />
+        </div>
       ) : null
     },
     [sections, display, t]
@@ -204,6 +207,7 @@ export const DexGrid = memo(function DexGrid({ tiles, sections, viewKey, display
 
   return (
     <div ref={hostRef} className="dex-grid">
+      {hasTiles && <span className="dex-grid__fade" aria-hidden="true" />}
       {hasTiles ? (
         <VirtualGrid
           ref={gridRef}

@@ -3,6 +3,7 @@ import { t } from '@renderer/i18n'
 import { cx } from './cx'
 import { renderIconSlot, type ControlSize, type IconSlot } from './Button'
 import { Icon } from './Icon'
+import './cut.css'
 import './Field.css'
 
 export interface FieldProps {

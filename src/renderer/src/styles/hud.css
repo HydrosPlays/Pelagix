@@ -1,0 +1,202 @@
+/*
+ * Smart Dex building blocks for the screens drawn in the new style (Home first; the other screens
+ * follow). Prefix: hud-.
+ *
+ *   .hud-hd          section header: a small neon diamond, a mono uppercase title, an aside on the right
+ *   .hud-panel       chamfered panel with a real 1 px edge (two clipped layers behind the content)
+ *   .hud-btn         chamfered button; .hud-btn--go is the filled neon one
+ *   .hud-num         a large figure
+ *   .hud-small       small secondary text
+ */
+
+/* ---------------------------------------------------------------- section header */
+
+.hud-hd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 20px;
+  margin-bottom: 12px;
+  color: var(--dim);
+  font: 400 11px/1.3 var(--font-hud);
+  letter-spacing: var(--track-hud);
+  text-transform: uppercase;
+}
+
+.hud-hd::before {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--neon);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  content: '';
+}
+
+.hud-hd__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.hud-hd__aside {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  color: var(--neon-ink);
+}
+
+.hud-hd__aside a {
+  margin: -3px -6px;
+  padding: 3px 6px;
+  color: var(--neon-ink);
+  text-decoration: none;
+}
+
+.hud-hd__aside a:hover {
+  background: var(--accent-softer);
+  text-decoration: none;
+}
+
+/* ---------------------------------------------------------------- panel */
+
+.hud-panel {
+  position: relative;
+  padding: 14px 16px;
+  isolation: isolate;
+}
+
+.hud-panel::before,
+.hud-panel::after {
+  position: absolute;
+  z-index: -1;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  content: '';
+}
+
+.hud-panel::before {
+  inset: 0;
+  background: var(--edge);
+}
+
+.hud-panel::after {
+  inset: 1px;
+  background: var(--bg);
+  background-image: linear-gradient(var(--panel), var(--panel));
+  /* The inner layer's cut is 1 px further in, so the edge is 1 px wide along the diagonals too. */
+  clip-path: polygon(calc(var(--cut) - 0.59px) 0, 100% 0, 100% calc(100% - var(--cut) + 0.59px), calc(100% - var(--cut) + 0.59px) 100%, 0 100%, 0 calc(var(--cut) - 0.59px));
+}
+
+/* A panel that is a link or a button. */
+a.hud-panel,
+button.hud-panel {
+  color: inherit;
+  text-align: inherit;
+  text-decoration: none;
+  transition: transform var(--dur-2) var(--ease-out);
+}
+
+a.hud-panel:hover,
+button.hud-panel:hover {
+  text-decoration: none;
+  transform: translateY(-2px);
+}
+
+a.hud-panel:hover::before,
+button.hud-panel:hover::before,
+a.hud-panel:focus-visible::before,
+button.hud-panel:focus-visible::before {
+  background: var(--neon);
+}
+
+a.hud-panel:focus-visible,
+button.hud-panel:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------- buttons */
+
+.hud-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 18px;
+  isolation: isolate;
+  color: var(--ink);
+  font: 700 11px/1 var(--font-body);
+  letter-spacing: var(--track-label);
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.hud-btn::before,
+.hud-btn::after {
+  position: absolute;
+  z-index: -1;
+  clip-path: polygon(var(--cut-sm) 0, 100% 0, 100% calc(100% - var(--cut-sm)), calc(100% - var(--cut-sm)) 100%, 0 100%, 0 var(--cut-sm));
+  content: '';
+  transition: background-color var(--dur-2) var(--ease-out);
+}
+
+.hud-btn::before {
+  inset: 0;
+  background: var(--edge);
+}
+
+.hud-btn::after {
+  inset: 1px;
+  background: var(--bg);
+  background-image: linear-gradient(var(--panel), var(--panel));
+  clip-path: polygon(calc(var(--cut-sm) - 0.59px) 0, 100% 0, 100% calc(100% - var(--cut-sm) + 0.59px), calc(100% - var(--cut-sm) + 0.59px) 100%, 0 100%, 0 calc(var(--cut-sm) - 0.59px));
+}
+
+.hud-btn:hover {
+  text-decoration: none;
+}
+
+.hud-btn:hover::before {
+  background: var(--neon);
+}
+
+.hud-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.hud-btn--go {
+  color: var(--on-neon);
+}
+
+.hud-btn--go::before,
+.hud-btn--go::after {
+  background: var(--neon-fill);
+}
+
+.hud-btn--go:hover::after {
+  background: var(--neon-fill);
+  background-image: linear-gradient(rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.14));
+}
+
+:root[data-theme='light'] .hud-btn--go:hover::after {
+  background-image: linear-gradient(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.12));
+}
+
+/* ---------------------------------------------------------------- type */
+
+.hud-num {
+  font: 700 30px/1 var(--font-body);
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-small {
+  color: var(--dim);
+  font-size: 13px;
+}

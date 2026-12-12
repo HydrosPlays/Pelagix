@@ -1,3 +1,5 @@
+/* A key cap: a small mono label on a well, its lower edge a little heavier, like a key. */
+
 .ui-kbd {
   display: inline-flex;
   align-items: center;
@@ -7,13 +9,11 @@
   padding: 0 5px;
   border: 1px solid var(--line-strong);
   border-bottom-width: 2px;
-  border-radius: var(--r-xs);
-  background: var(--surface-2);
-  color: var(--text-2);
-  font-family: var(--font-sans);
-  font-size: var(--fs-2xs);
-  font-weight: var(--fw-semibold);
-  line-height: 1;
+  border-radius: 3px;
+  background: var(--surface-inset);
+  color: var(--ink-2);
+  font: 400 11px/1 var(--font-hud);
+  letter-spacing: 0.02em;
   white-space: nowrap;
 }
 

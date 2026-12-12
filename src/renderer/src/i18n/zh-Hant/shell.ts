@@ -52,7 +52,39 @@ const messages: Translation<'shell'> = {
   'language.title': '選擇語言',
   'language.description': 'Pelagix 以及寶可夢、遊戲和地點的名稱都會以這個語言顯示。之後可以在設定中變更。',
   'language.list': '語言',
-  'language.confirm': '繼續'
+  'language.confirm': '繼續',
+
+  // 視窗按鈕與旋鈕
+  'window.label': '視窗',
+  'window.minimize': '最小化',
+  'window.maximize': '最大化',
+  'window.restore': '還原',
+  'window.close': '關閉',
+  'jog.label': '上一隻或下一隻寶可夢',
+
+  // 頂端列的助手
+  'assistant.greeting.morning': '早安，{name}！',
+  'assistant.greeting.afternoon': '午安，{name}！',
+  'assistant.greeting.evening': '晚安，{name}！',
+  'assistant.home.start': '{greeting}記錄你的第一次捕獲吧，數量交給我來算。',
+  'assistant.home.closest': { other: '{greeting}<b>{region}</b>再 {count} 隻就完成了。' },
+  'assistant.home.left': { other: '{greeting}還有 <b>{count}</b> 格要填。' },
+  'assistant.home.complete': '{greeting}每一格都填滿了，你的 Living Dex 已經完成！',
+  'assistant.dex': '在任何頁面按 <b>Ctrl K</b>，都能用名稱或編號搜尋寶可夢。',
+  'assistant.species.caught': '<b>{name}</b>已經在你的 Living Dex 裡。',
+  'assistant.species.missing': '還沒有捕獲<b>{name}</b>。在哪裡能遇到牠，就寫在這一頁。',
+  'assistant.living': { other: '還有 <b>{count}</b> 格是空的。' },
+  'assistant.living.complete': '每個箱子都滿了。做得好！',
+  'assistant.homedex': { other: '有 <b>{count}</b> 隻已捕獲的寶可夢還不在 HOME 裡。' },
+  'assistant.homedex.done': '你捕獲的寶可夢都已經在 HOME 裡。',
+  'assistant.homedex.empty': '記錄一次捕獲後，這一頁會顯示牠是否在 Pokémon HOME 裡。',
+  'assistant.journal': { other: '目前共 {count} 筆記錄。最新的在最上面。' },
+  'assistant.achievements': '已解鎖 <b>{unlocked}</b> / {total} 項成就。',
+  'assistant.settings': '外殼顏色、螢幕和語言都在「外觀」中設定。',
+  'assistant.catch.new': { other: '<b>{name}</b>填上了一個新格子。還差 {count} 格。' },
+  'assistant.catch.shiny': '異色的<b>{name}</b>！已記錄。',
+  'assistant.catch.again': '已記錄<b>{name}</b>。這一格之前就填滿了。',
+  'assistant.catch.complete': '<b>{name}</b>是最後一隻。你的 Living Dex 已經完成！'
 }
 
 export default messages

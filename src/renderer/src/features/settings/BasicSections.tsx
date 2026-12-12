@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import type { SpriteCacheInfo } from '@shared/api'
-import { Button, Dialog, Icon, SegmentedControl, Select, Skeleton, Switch, TextField } from '@renderer/components/ui'
+import { Button, Dialog, Icon, SegmentedControl, Select, Skeleton, Switch, TextField, cx } from '@renderer/components/ui'
 import { greeting } from '@renderer/features/home/home-model'
 import { rich, useT } from '@renderer/i18n'
 import { errorMessage, formatCount } from '@renderer/lib/format'
 import { useSaveStore, useSettings } from '@renderer/store/save'
 import { toast, useUiStore, type DexDensity } from '@renderer/store/ui'
 import { DEFAULT_LANGUAGE, LANGUAGES, type LanguageId } from '@shared/languages'
-import type { ThemeId } from '@shared/save-types'
+import { SHELL_IDS, type ShellId, type ThemeId } from '@shared/save-types'
 import { ExternalLink, SavedMark, SettingRow, SettingsSection } from './parts'
 import { formatBytes } from './settings-model'
 import { TRAINER_NAME_MAX, useTrainerName } from './useTrainerName'
@@ -66,6 +66,28 @@ function useSystemReducedMotion(): boolean {
   return reduced
 }
 
+/**
+ * The five shell colours as a radio group: each option a small picture of the frame in that
+ * colour, around the screen as it is now. Arrow keys move between them, as in any radio group.
+ */
+function ShellPicker({ value, onChange }: { value: ShellId; onChange: (shell: ShellId) => void }) {
+  const t = useT()
+  return (
+    <div className="settings-shells" role="radiogroup" aria-label={t('settings.shell.label')}>
+      {SHELL_IDS.map((shell) => (
+        <label key={shell} className={cx('settings-shell', shell === value && 'is-checked')}>
+          <input type="radio" name="pelagix-shell" value={shell} checked={shell === value} onChange={() => onChange(shell)} className="u-sr-only" />
+          <span className="settings-shell__preview" data-shell-preview={shell} aria-hidden="true">
+            <span className="settings-shell__screen" />
+            <span className="settings-shell__orb" />
+          </span>
+          <span className="settings-shell__name">{t(`settings.shell.${shell}`)}</span>
+        </label>
+      ))}
+    </div>
+  )
+}
+
 export function AppearanceSection() {
   const settings = useSettings()
   const setSettings = useSaveStore((s) => s.setSettings)
@@ -74,8 +96,8 @@ export function AppearanceSection() {
   const systemReduced = useSystemReducedMotion()
   const t = useT()
   const themeOptions = [
-    { value: 'dark', label: t('settings.theme.dark'), icon: 'moon' },
-    { value: 'light', label: t('settings.theme.light'), icon: 'sun' }
+    { value: 'dark', label: t('settings.screen.holo'), icon: 'moon' },
+    { value: 'light', label: t('settings.screen.light'), icon: 'sun' }
   ] as const
   const densityOptions = [
     { value: 'comfortable', label: t('settings.density.comfortable') },
@@ -85,9 +107,13 @@ export function AppearanceSection() {
   return (
     <SettingsSection id="appearance" description={t('settings.appearance.description')}>
       <div className="settings-list">
-        <SettingRow label={t('settings.theme.label')} description={t('settings.theme.description')}>
-          <SegmentedControl<ThemeId> label={t('settings.theme.label')} options={themeOptions} value={settings.theme} onChange={(theme) => setSettings({ theme })} />
+        <SettingRow label={t('settings.shell.label')} description={t('settings.shell.description')}>
+          <ShellPicker value={settings.shell} onChange={(shell) => setSettings({ shell })} />
         </SettingRow>
+        <SettingRow label={t('settings.screen.label')} description={t('settings.screen.description')}>
+          <SegmentedControl<ThemeId> label={t('settings.screen.label')} options={themeOptions} value={settings.theme} onChange={(theme) => setSettings({ theme })} />
+        </SettingRow>
+        <Switch reverse className="settings-switch-row" checked={settings.assistant} onChange={(assistant) => setSettings({ assistant })} label={t('settings.assistant.label')} description={t('settings.assistant.description')} />
         <SettingRow label={t('settings.language.label')} description={t('settings.language.description')}>
           <Select<LanguageId>
             ariaLabel={t('settings.language.label')}

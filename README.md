@@ -16,22 +16,24 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/01-home.png" alt="The Pelagix home screen: a progress ring at 27.9 percent with 380 of 1,364 caught, 20 shiny, 310 of 1,025 species and 389 entries logged, a row of missing Pokémon to hunt next, generation progress bars and the most recent catches" width="960">
+  <img src="docs/screenshots/01-home.png" alt="The Pelagix home screen in the red Heat shell: the assistant greets Hydro in the top bar, progress rings show 27.9 percent of the Living Dex and 30.2 percent of the species with 20 shiny and 984 slots to go, beside 380 of 1,364 caught, 310 of 1,025 species, 389 entries and a nine-day streak, eight missing Pokémon to hunt next, a bar per box, generation progress and the most recent catches" width="960">
 </p>
 
 <p align="center">
-  <sub>Windows 10 and 11 · version 0.11.0 · GPL-3.0 · an unofficial fan project</sub>
+  <sub>Windows 10 and 11 · version 1.0.0 · GPL-3.0 · an unofficial fan project</sub>
 </p>
 
-> The screenshots on this page come from version 0.1.0 running a generated demo collection
-> (389 entries, trainer "Hydro"), so the numbers in them are that collection's. They can be
-> re-created with `npm run screenshots`.
+> **1.0.0 is a rebuild.** Pelagix now runs on [Tauri](https://tauri.app/) (a Rust core and the
+> WebView2 that comes with Windows) instead of Electron, and has a new look: the Smart Dex frame.
+> The screenshots on this page show 1.0.0 with a generated demo collection (389 entries, trainer
+> "Hydro"). Coming from 0.11.0 or older? See [Moving from 0.x](#moving-from-0x).
 
 ## Contents
 
 - [What it is](#what-it-is)
 - [How it works](#how-it-works)
 - [Features](#features)
+  - [The Smart Dex frame](#the-smart-dex-frame)
   - [Pokédex browser](#pokédex-browser)
   - [Species page and where to find it](#species-page-and-where-to-find-it)
   - [Logging a catch](#logging-a-catch)
@@ -49,6 +51,7 @@
 - [Supported games](#supported-games)
 - [The data](#the-data)
 - [Getting Pelagix](#getting-pelagix)
+  - [Moving from 0.x](#moving-from-0x)
 - [Where your data lives](#where-your-data-lives)
 - [Building from source](#building-from-source)
 - [Project structure](#project-structure)
@@ -64,8 +67,9 @@ location, the ball, the form, the gender, whether it is shiny. Each catch ticks 
 your Living Dex, including alternate forms and shinies. The same Pokémon can be logged again from
 as many other games as you like, and achievements unlock as the collection grows.
 
-Pelagix is a record you keep by hand. It does not read save files and it does not connect to
-Pokémon HOME or to any game. What it brings is the reference data, already filled in: where each
+Pelagix is a record you keep by hand, though it can also import the Pokémon from a game's save
+file. It does not connect to Pokémon HOME or to any game. What it brings is the reference data,
+already filled in: where each
 of the 1,025 Pokémon is found in 46 games and services, which forms exist, and which balls each
 game has.
 
@@ -77,19 +81,20 @@ The Pokédex lists every species. Search by name or number, or narrow the list b
 type, caught status, category, or the game you are playing. Pokémon you have already logged carry
 a Poké Ball mark with the number of entries; a gold sparkle means one of them is shiny.
 
-![The Pokédex grid showing Bulbasaur to Pidgeot as large tiles with type badges, caught marks with entry counts, shiny sparkles on Caterpie and Pidgey, and form counters such as 1/2 on Venusaur](docs/screenshots/02-pokedex.png)
+![The Pokédex grid showing Bulbasaur to Spearow as large tiles with type badges, a caught mark with the number of entries on each logged Pokémon, shiny sparkles on Caterpie and Pidgey, and form counters such as 1/2 on Venusaur and 3/3 on Rattata](docs/screenshots/02-pokedex.png)
 
 ### 2. See every game and place it can be obtained
 
-Open a Pokémon and scroll to **Where to find it**. The list on the left holds every game the
-Pokémon is in, marked where it is event only or transfer only. Pick one, and the pane on the
-right lists every way that game offers the Pokémon, grouped by kind, with the place, the method,
-the level range and any conditions such as weather or time of day.
+Open a Pokémon and scroll to **Where to find it**. Every game the Pokémon is in is a chip, in
+rows by generation, marked where it is event only or transfer only. Pick one, and the list below
+shows every way that game offers the Pokémon, grouped by kind, with the place, the method, the
+level range and any conditions such as weather or time of day.
 
-![Pikachu's where-to-find section with Pokémon Shield selected: six wild sources and four static encounters, each with a location, level range and a Log button; ticks mark Sword, Scarlet and Legends: Z-A as already logged](docs/screenshots/05-where-to-find.png)
+![Pikachu's Where to find it section: the games as chips by generation with Shield selected, and ticks on Yellow, FireRed, HeartGold, Sword, Scarlet and Legends: Z-A; below, Pokémon Shield's sources with a filter box and section chips, and the wild encounters, each with a place, method, level range and a Log button](docs/screenshots/05-where-to-find.png)
 
-Here Pikachu is obtainable in 36 games, event only in 5 and transfer only in 1. The ticks beside
-Sword, Scarlet and Legends: Z-A mean a Pikachu from those games is already logged.
+Here Pikachu is obtainable in 36 games, event only in 5 and transfer only in 1. The ticks on
+Yellow, FireRed, HeartGold, Sword, Scarlet and Legends: Z-A mean a Pikachu from those games is
+already logged.
 
 ### 3. Log the catch
 
@@ -99,15 +104,16 @@ the rest: ball, gender, level, date, shiny, nickname, Original Trainer and notes
 want them, the ability, PID, IVs and EVs. A preview of the
 finished entry card is shown beside the form.
 
-![The Log a catch dialog for a Pikachu from Route 4 in Pokémon Shield: game, method and location are filled in, a Dream Ball is chosen from the balls available in Shield, gender is Female and level is 15, with a preview card on the right](docs/screenshots/06-log-entry.png)
+![The Log a catch dialog for a Pikachu from Route 4 in Pokémon Shield: game, method and location are filled in and recognised as a known source with level 14 to 16, a Dream Ball is chosen from the balls usable in Shield, gender is Female and level is 15, with a preview of the entry card on the right](docs/screenshots/06-log-entry.png)
 
 ### 4. Watch it land in the Living Dex
 
 Saving plays a short capture animation and the Pokémon's slot is filled. The Living Dex lays the
 collection out in boxes of 30, six columns by five rows, in National Pokédex order. Caught
-Pokémon are in colour with a ball icon; everything still missing is a silhouette.
+Pokémon are in colour with a ball icon; everything still missing is a silhouette. The panel on
+the right shows the selected slot.
 
-![The Living Dex in box view: 380 of 1,364 caught, 20 shiny, 984 to go, with boxes 1 to 6 showing caught Pokémon in colour and missing ones as silhouettes](docs/screenshots/08-living-dex.png)
+![The Living Dex in box view: 380 of 1,364 caught, 27.9 percent, 20 shiny and 984 to go; boxes 1 and 2 show caught Pokémon in colour with their ball and missing ones as silhouettes, and the panel on the right shows the selected slot, Bulbasaur, with its game, date and ball and buttons for its entry, Where to find it and Log this Pokémon](docs/screenshots/08-living-dex.png)
 
 ### 5. Log the same Pokémon again from another game
 
@@ -119,6 +125,28 @@ level and date.
 ![Six Pikachu entries shown as cards, from Legends: Z-A, Scarlet (a shiny nicknamed Goldie), Yellow (nicknamed Sparky), FireRed, HeartGold and Sword, each with its location, Original Trainer, ball, level and date](docs/screenshots/07-species-entries.png)
 
 ## Features
+
+### The Smart Dex frame
+
+From 1.0.0 the window is the device. A frame runs along the top and the left: the top bar holds
+the PELAGIX wordmark, a short line from the assistant about where you stand, the search box, the
+shiny switch and the window buttons; the rail on the left holds the pages, a jog wheel and a dial
+with your Living Dex completion. The pages themselves sit on the screen inside it. The jog wheel
+steps to the previous or next Pokémon on a Pokémon's page, and through the boxes on the Living Dex
+and the HOME Dex.
+
+- **Shells**: the frame comes in five colours, Heat, Wash, Frost, Fan and Mow.
+- **Screen**: Holo, the dark holographic screen, or Light for a bright room.
+- **Assistant**: the line in the top bar can be switched off.
+
+All three are in **Settings → Appearance**. The window has no Windows title bar of its own, but it
+still snaps: hover over the maximise button for the snap layouts, or drag the top bar to an edge.
+
+![Settings, Appearance, in the blue Wash shell: the five shells Heat, Wash, Frost, Fan and Mow as small previews, the Holo or Light screen, the assistant switch, the language, reduce motion and Pokédex density](docs/screenshots/20-appearance.png)
+
+The Light screen in the Frost shell:
+
+![Eevee's page on the Light screen in the pale blue Frost shell: the render, Pokédex text, height, weight, gender ratio, regional Pokédex numbers, and the branching evolution family with all eight evolutions and how each is reached](docs/screenshots/15-light-theme.png)
 
 ### Pokédex browser
 
@@ -135,11 +163,11 @@ level and date.
   - *Alternate forms*: only Pokémon with more than one form to collect.
 - **Sort** by Dex number, name, most recently logged or most entries.
 - **Tile size**: large or small.
-- **Shiny view.** The sparkle button in the title bar shows shiny renders in place of the regular
+- **Shiny view.** The sparkle button in the top bar shows shiny renders in place of the regular
   ones.
 - Coming back from a Pokémon's page restores the scroll position, the search and the filters.
 
-![The Pokédex filtered to Pokémon obtainable in Scarlet and not yet caught, showing 461 of 1,025 Pokémon, with the two filters as chips above the grid](docs/screenshots/03-pokedex-filters.png)
+![The Pokédex filtered to Pokémon obtainable in Scarlet and not yet caught: 461 of 1,025 Pokémon, the two filters as chips above the grid, and the list in Scarlet's own order under the Paldea Pokédex heading, starting with Floragato, Crocalor and Quaquaval](docs/screenshots/03-pokedex-filters.png)
 
 "What can I still get in Scarlet?" is one filter: *Obtainable in* Scarlet, with *Only what I
 still need* switched on.
@@ -157,7 +185,7 @@ Every Pokémon has a page with:
 - **your entries** of it;
 - **where to find it**, game by game.
 
-![Pikachu's page: the HOME render with Shiny, Female and Gigantamax toggles, Pokédex text, height, weight, gender ratio, regional Pokédex numbers, the Pichu to Pikachu to Raichu family, and a forms panel listing ten forms](docs/screenshots/04-species.png)
+![Pikachu's page: the HOME render on a holographic stand with Shiny, Female and Gigantamax toggles, the Pokédex text, height, weight, gender ratio, regional Pokédex numbers, the Pichu to Pikachu to Raichu family, and the start of the forms list with ten forms](docs/screenshots/04-species.png)
 
 For each game a Pokémon is **Obtainable**, **Event only** (every source there is time-limited),
 **Transfer only** (it exists in the game but has to be brought in) or not in the game at all.
@@ -197,7 +225,7 @@ and logged straight from there:
 
 | Evolve-only source | Event-only Pokémon |
 | --- | --- |
-| ![Sylveon in Pokémon X: the only source is evolving Eevee, expanded to show where Eevee is found in X, by wild encounter, in-game trade, breeding and events](docs/screenshots/17-evolve-source.png) | ![Manaphy with Pokémon Diamond selected and tagged Event only: nine distributions with their level, ball, shiny lock and Original Trainer, one of them the Manaphy Egg that arrives via Pokémon Ranger](docs/screenshots/18-event-only.png) |
+| ![Sylveon in Pokémon X: the only source is evolving Eevee, expanded to show where Eevee is found in X, by wild encounter, in-game trade and breeding](docs/screenshots/17-evolve-source.png) | ![Manaphy with Pokémon Diamond selected and tagged Event only: nine distributions with their level, ball, shiny lock and Original Trainer, one of them the Manaphy Egg that arrives via Pokémon Ranger](docs/screenshots/18-event-only.png) |
 | Sylveon in Pokémon X: evolve Eevee, with Eevee's own sources in X listed underneath. | Manaphy: obtainable in 1 game, event only in 15, transfer only in 6. |
 
 ### Logging a catch
@@ -242,19 +270,20 @@ An entry records:
   IX (Legends: Z-A) and Original Color Magearna Generation VIII. Box subtitles then name the
   generations a box holds ("Gen VI – VII") instead of its numbers. The HOME Dex follows the same choice. While a game
   is chosen in **Obtainable in**, that game's own Pokédex order applies instead.
-- **Jump** to any generation, **find** a Pokémon by name, or click the box index strip, which
+- **Jump** to any generation, **find** a Pokémon by name, or click a box in the box index, which
   shows how full each box is.
-- Click a slot to open its drawer: every entry in that slot, a link to where to find the
-  Pokémon, and **Log this Pokémon**, already set to the slot's form and gender.
+- Click a slot to select it. The panel beside the boxes shows its render, its types and its first
+  entry, with **Where to find it** and **Log this Pokémon**, already set to the slot's form and
+  gender. Its entries button opens the slot's drawer with every entry in that slot.
 - The whole grid is one keyboard stop: arrow keys move between slots, `Home` and `End` along a
   row, `Ctrl+Home` and `Ctrl+End` to the first and last slot.
 
-![The Living Dex with the slot drawer open on the female Pikachu slot in box 2: marked caught with a shiny owned and three entries, the first of them shown as a card, and buttons for Where to find it and Log this Pokémon](docs/screenshots/16-living-dex-slot.png)
+![The Living Dex with the drawer open on the female Pikachu slot, box 2, row 1, column 2: caught, Female, Shiny owned, and three entries, the first a shiny Pikachu nicknamed Goldie from Scarlet shown as a card, with buttons to step to the previous or next slot, Where to find it and Log this Pokémon](docs/screenshots/16-living-dex-slot.png)
 
 Switch the mode to **Shiny** and the same boxes become a Shiny Living Dex: only a shiny entry
 fills a slot, and the renders are the shiny ones.
 
-![The Shiny Living Dex: 20 of 1,364 shiny caught, with a few shiny Pokémon such as Caterpie, Pidgey, Pikachu and Psyduck in colour and every other slot a silhouette](docs/screenshots/09-living-dex-shiny.png)
+![The Shiny Living Dex in gold: 20 of 1,364 shiny caught and 380 caught in any colour, with a few shiny Pokémon such as Caterpie, Pidgey, Pikachu and Zubat in colour and every other slot a silhouette; the panel says Bulbasaur has a regular entry but no shiny yet](docs/screenshots/09-living-dex-shiny.png)
 
 ### HOME Dex
 
@@ -273,6 +302,8 @@ and boxes of 30 as the Living Dex, and follows the same rules and the same Shiny
   card and in the Journal. Marks made before 0.10.0 carry over as Pokémon HOME.
 
 Pelagix does not connect to Pokémon HOME. The marks are yours to set.
+
+![The HOME Dex: 182 of 1,364 in HOME, 198 caught but not sent yet and 984 not caught, with chips for each state, a Mark box button on every box, slots in HOME carrying a small HOME icon, and the panel on the right with a switch for In Pokémon HOME](docs/screenshots/19-home-dex.png)
 
 ### Viewing one game
 
@@ -297,7 +328,7 @@ and the page shows only the Pokémon you can obtain in it, in that game's own Po
 Forms are first-class. A Pokémon's page lists each form with its own render, its own sources and
 its own tick, and an entry is always logged as a specific form.
 
-![Alcremie's page on the Rainbow Swirl form with the Strawberry Sweet selected: nine cream forms are listed and five of them are ticked as logged](docs/screenshots/10-forms.png)
+![Alcremie's page on the Rainbow Swirl form with the Strawberry Sweet selected: the seven sweets, the nine cream forms with five of them ticked as logged, and the start of the five entries](docs/screenshots/10-forms.png)
 
 How many slots your Living Dex has is up to you. **Settings → Living Dex rules** decides which
 kinds of form get a slot of their own. The base form of every species always has one. An entry of
@@ -332,7 +363,7 @@ Three presets set them together. With the current data they give:
 Any other mix is shown as *Custom*. Changing the rules never deletes an entry; it only changes
 which slots exist and what your entries fill.
 
-![The Living Dex rules in Settings: 1,364 slots with 380 caught, the Species only, Forms, Completionist and Custom presets, and a switch for each rule showing how many slots depend on it](docs/screenshots/13-settings-rules.png)
+![The Living Dex rules in Settings: 1,364 slots with 380 caught, the Species only, Forms, Completionist and Custom presets with Forms chosen, and a switch for each rule showing how many slots depend on it](docs/screenshots/13-settings-rules.png)
 
 The figure beside each switch is what the rule is worth with the others left as they are: the
 slots that depend on it while it is on, or the slots it would add while it is off. A slot that
@@ -353,7 +384,7 @@ Every entry from every game in one list.
 - Each row opens the editor. Its menu has *Open Pokédex page*, *Edit*, *Duplicate* and *Delete*.
 - **Select** switches to selection mode to delete several entries at once, with a single Undo.
 
-![The Journal: 389 entries of 310 Pokémon, 20 shiny, from 45 games on 9 systems, with search and filter controls and October 2026 entries listed with game, location, ball, level and date](docs/screenshots/11-journal.png)
+![The Journal: 389 entries of 310 Pokémon, 20 shiny, from 45 games on 9 systems, with search and filter controls and the October 2026 entries listed with game, location, ball, level, date and Original Trainer](docs/screenshots/11-journal.png)
 
 ### Achievements
 
@@ -390,8 +421,9 @@ the first catch.
 
 - **Trainer**: your name, used in the greeting and as the default Original Trainer.
 - **Living Dex rules**: see [Forms and the Living Dex rules](#forms-and-the-living-dex-rules).
-- **Appearance**: language (see [Languages](#languages)), dark or light theme, reduce motion,
-  and Pokédex tile density. Pelagix also
+- **Appearance**: language (see [Languages](#languages)), the shell colour, the Holo or Light
+  screen, the assistant (see [The Smart Dex frame](#the-smart-dex-frame)), reduce motion, and
+  Pokédex tile density. Pelagix also
   follows your system's reduced-motion setting.
 - **Your data**: where the save is, **Export save**, **Import save**, **Import from a game save**
   and **Reset**. Importing
@@ -411,8 +443,6 @@ the first catch.
 - **Updates**: your version, when it was last checked, **Check for updates**, and the switch for
   the automatic check. See [Updates](#updates).
 - **About**: version, dataset details, keyboard shortcuts and credits.
-
-![Eevee's page in the light theme: the render, Pokédex text, and the branching evolution family with all eight evolutions and how each is reached](docs/screenshots/15-light-theme.png)
 
 ### Languages
 
@@ -446,7 +476,7 @@ the installer.
 Pokémon or form, to a page, or to a quick action: log a catch for the top result, turn shiny view
 on or off, switch theme, or turn reduced motion on or off.
 
-![The search palette over the home screen with the query char: Charmander, Charmeleon, Charizard, Charjabug, Charcadet and both Mega Charizard forms, plus the action Log a catch for Charmander](docs/screenshots/14-command-palette.png)
+![The search palette over the home screen with the query char: Charmander, Charmeleon, Charizard, Charjabug, Charcadet and both Mega Charizard forms, with the entry counts of the ones logged, plus the action Log a catch for Charmander](docs/screenshots/14-command-palette.png)
 
 | Keys | Where | What it does |
 | --- | --- | --- |
@@ -476,7 +506,8 @@ From version 0.2.0, Pelagix looks for new versions on its
   **Restart and update** then closes Pelagix, installs the update into the same folder and reopens
   the app. Your save is written to disk first, and Pelagix will not restart while you are still
   editing an entry. A downloaded update is installed only by that button: closing Pelagix yourself
-  leaves it waiting.
+  leaves it waiting. From 1.0.0 every update is signed, and Pelagix installs a download only if
+  its signature matches the key the app was built with.
 - **Portable version.** It shows the same notes, and its button opens the release page. You
   download the new file and replace the old one yourself.
 - **After an update**, a *What's new* window shows the notes of the new version once.
@@ -554,16 +585,14 @@ The app:
   connect to Pokémon HOME or Pokémon GO. Game Boy saves hold no met data, and for an evolved
   Pokémon the way it was first obtained is a best guess.
 - **Windows only.** The only build that is set up and tested is 64-bit Windows.
-- **English only**, for the interface and for the game data.
 - **No sync.** To move a collection to another computer, export and import the save.
 - **Only the installed version updates itself.** The portable version tells you about a new
   version, and you download it yourself. Version 0.1.0 has no updater at all.
-- **Updates are not code-signed either.** A downloaded update is checked against the checksum
-  published with the release, not against a signature. If Pelagix was installed for all users,
-  Windows may ask for permission while an update installs.
+- **Not code-signed.** Updates carry Pelagix's own signature, which the app checks, but the exe
+  files are not signed with a Windows code-signing certificate, so SmartScreen warns about them.
 - **Renders need the internet once.** A Pokémon whose render has never been downloaded shows a
   placeholder while you are offline. Everything else works offline, except checking for updates.
-- **The shiny toggle is shared.** The sparkle button in the title bar and the Shiny mode of the
+- **The shiny toggle is shared.** The sparkle button in the top bar and the Shiny mode of the
   Living Dex are the same switch, so turning on shiny renders in the Pokédex also opens the Living
   Dex in Shiny mode.
 - **The date field in the editor** follows your system's date format, while the rest of the app
@@ -614,20 +643,21 @@ files:
 
 | File | What it is |
 | --- | --- |
-| `Pelagix-<version>-setup.exe` | The installer. It lets you choose the install folder, and from 0.2.0 on it updates itself from inside the app. About 120 MB. |
-| `Pelagix-<version>-portable.exe` | A single file that runs without installing. It tells you when a new version is out, and you download that yourself. About 120 MB. |
+| `Pelagix-<version>-setup.exe` | The installer. It installs Pelagix for your Windows account (no administrator rights needed), by default in `%LOCALAPPDATA%\Pelagix`, and the installed copy updates itself from inside the app. About 17 MB. |
+| `Pelagix-<version>-portable.exe` | A single file that runs without installing. It tells you when a new version is out, and you download that yourself. About 30 MB. |
 
-A release also carries `latest.yml` and a `.blockmap` file. The updater reads those; you do not
-need them. If you are on 0.1.0, which has no updater, download the newer file and run it: your
-data stays where it is.
+A release also carries `latest.json` and `latest.yml`, which the updaters of 1.x and of 0.x read;
+you do not need them.
 
 To build them yourself instead, see [Building from source](#building-from-source): `npm run dist`
-writes the same files to `dist/`, beside electron-builder's own working files (`win-unpacked/`
-and `builder-debug.yml`), which you can ignore.
+writes the same files to `dist/`.
 
 Things to know before the first run:
 
 - **Windows 10 or 11, 64-bit.**
+- **WebView2.** Pelagix draws its window with Microsoft Edge WebView2, which Windows 11 and up-to-date
+  Windows 10 already have. If it is missing, the installer downloads and installs it. The portable
+  version needs it to be there already.
 - **The build is not code-signed.** Windows SmartScreen will warn the first time you run a copy
   that was downloaded ("Windows protected your PC"). Choose *More info*, then *Run anyway*, if you
   trust where the file came from.
@@ -636,13 +666,37 @@ Things to know before the first run:
 - **The portable build keeps your data in the same place as the installed one**
   (`%APPDATA%\Pelagix`). It is portable in the sense that it needs no installation, not that it
   carries your save with it. It does not replace itself with a new version: see
-  [Updates](#updates).
+  [Updates](#updates). It unpacks its save reader into `%LOCALAPPDATA%\Pelagix\save-reader` the
+  first time you import a game save.
+
+### Moving from 0.x
+
+**Installed copies (0.2.0 or newer)** offer 1.0.0 like any other update: **Download and install**,
+then **Restart and update**. Pelagix closes, 1.0.0 installs in the background and opens by itself.
+You can also download `Pelagix-1.0.0-setup.exe` from the
+[Releases page](https://github.com/HydrosPlays/Pelagix/releases) and run it; that is the way for
+0.1.0, which has no updater. Either way:
+
+- **Your collection comes with you.** 1.0.0 reads the same save in `%APPDATA%\Pelagix`, so every
+  entry, setting and achievement is there on the first start.
+- **The old version is removed for you.** The installer closes a running 0.x copy (asking first
+  when you run the setup yourself), uninstalls it, and deletes its update cache
+  (`%LOCALAPPDATA%\pelagix-updater`; 1.0.0 removes the last of it after its first start). Your save
+  is not touched; the installer even keeps a copy while the old version is removed and puts it
+  back should it go missing.
+- **The install folder changes** from `%LOCALAPPDATA%\Programs\Pelagix` to `%LOCALAPPDATA%\Pelagix`.
+  Shortcuts are recreated.
+- **Portable users** are told about 1.0.0 as before, and replace the old exe with
+  `Pelagix-1.0.0-portable.exe`. The data folder is the same.
+
+The Electron source of 0.11.0 stays on the branch
+[`pelagix-v0.11.0-electron`](https://github.com/HydrosPlays/Pelagix/tree/pelagix-v0.11.0-electron).
 
 ## Where your data lives
 
-Everything Pelagix writes is in its user-data folder, `%APPDATA%\Pelagix`, with one exception:
-the installed version keeps downloaded updates in `%LOCALAPPDATA%\pelagix-updater`, which
-uninstalling removes. Settings → Your data shows the exact path of the save.
+Everything Pelagix writes is in its user-data folder, `%APPDATA%\Pelagix`. The only exception is
+the portable version's save reader, unpacked into `%LOCALAPPDATA%\Pelagix\save-reader`.
+Settings → Your data shows the exact path of the save.
 
 | Path | Contents |
 | --- | --- |
@@ -653,6 +707,7 @@ uninstalling removes. Settings → Your data shows the exact path of the save.
 | `window.json` | Window size, position and theme. |
 | `updates.json` | What the updater remembers on this computer: the automatic-check switch, when it last checked, and release notes it has fetched. |
 | `updates.log` | The updater's log, for when an update goes wrong. Kept small. |
+| `EBWebView\` | WebView2's own storage for the window: its cache and the per-device preferences below. |
 
 - The save is written atomically, to a temporary file that is flushed and then renamed, so an
   interrupted write cannot leave a half-written file.
@@ -660,27 +715,46 @@ uninstalling removes. Settings → Your data shows the exact path of the save.
   `pelagix-save-YYYY-MM-DD.json` by default. **Import save** reads such a file back, and lets you
   merge it or replace your collection with it.
 - A few per-device preferences, such as tile size, sort orders and the shiny toggle, are kept
-  with the app's browser storage in the same folder. They are not part of the save or of an export.
+  in WebView2's storage in `EBWebView\`. They are not part of the save or of an export.
+- 0.x versions also left Electron's own folders here (such as `Cache` and `Local Storage`). 1.0.0
+  does not use them; they can be deleted.
 
 ## Building from source
 
 **You need**
 
-- Windows 10 or 11, 64-bit
+- Windows 10 or 11, 64-bit, with WebView2
 - [Node.js](https://nodejs.org/) 24 and npm 11 (developed with Node 24.18 and npm 11.16)
+- [Rust](https://rustup.rs/) 1.85 or newer with the MSVC toolchain, and the Visual Studio C++
+  Build Tools it asks for (developed with Rust 1.96)
+- The [.NET SDK 10](https://dotnet.microsoft.com/download) and the `PKHeX/` tree (see below), to
+  build the save reader once
 - Git
 
 ```
 git clone https://github.com/HydrosPlays/Pelagix.git
 cd Pelagix
 npm install
+git clone --depth 1 --branch 26.08.26 https://github.com/kwsch/PKHeX PKHeX
+npm run reader:build
 ```
+
+The save reader is a small .NET program the app ships with. It is not in the repository:
+`npm run reader:build` builds it and puts it in `src-tauri/binaries/`, where the Rust build
+expects it. Only `npm test` works without it.
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Starts the app in Electron with hot reload. The first run downloads the Electron binary. |
-| `npm test` | Runs the unit tests (1,936 tests in 62 files). |
-| `npm run dist` | Builds the save reader, type-checks, builds, and packages the installer, the portable executable and the updater's files into `dist/`. Needs the .NET 10 SDK and the `PKHeX/` tree. Nothing is uploaded. |
+| `npm run dev` | Starts the app with hot reload, on a data folder of its own (`.dev-data/`), never your real save. The first run compiles the Rust side, which takes a few minutes. |
+| `npm test` | Runs the TypeScript unit tests (1,701 tests in 66 files). |
+| `npm run test:rust` | Runs the Rust tests (214). |
+| `npm run test:all` | Type-checks the app and the data tools, then runs both test suites. |
+| `npm run dist` | Builds the save reader, then the installer, the portable executable and `latest.json` into `dist/`, signed for the updater. Nothing is uploaded. |
+
+`npm run dist` signs the installer with the updater's private key, which it passes to Tauri by
+path only: `%USERPROFILE%\.pelagix-keys\pelagix-updater.key`, or the file named in
+`TAURI_SIGNING_PRIVATE_KEY`. Without that key you can still build and run the app with
+`npm run build`, but not make a release that installed copies will accept as an update.
 
 The datasets and the game icons are part of the repository, so nothing else has to be generated
 before the app runs. [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) lists every script and explains
@@ -714,59 +788,48 @@ On the committed datasets the validator reports: *Checked 1025 species, 1491 for
 
 </details>
 
-<details>
-<summary><b>Regenerating the screenshots</b></summary>
-
-<br>
-
-```
-npm run screenshots
-```
-
-This builds the app, starts it on a generated demo save in a scratch profile
-(`%TEMP%\pelagix-screenshots`) and writes the 18 pictures to `docs/screenshots/`. It takes about a
-minute, needs a network connection for the renders, and a display of at least 1440 × 900. Your
-own save is never opened. Options go after `--`, for example
-`npm run screenshots -- --only 04,05`. See [tools/screenshots/README.md](tools/screenshots/README.md).
-
-</details>
-
 ## Project structure
 
 ```
+src-tauri/            The Rust core (Tauri 2): window and frame, save file, sprite cache,
+                      updates, the save reader, the commands the interface calls
+  nsis/                 Installer hooks: removing a 0.x install, keeping the save
+  icons/                App icons
+  binaries/             The save reader, built by npm run reader:build (git-ignored)
 src/
-  main/              Electron main process: window, save file, sprite cache, updates, IPC
-  preload/           The bridge that exposes window.api to the interface
-  shared/            Types and static data used by the app and by the data tools
-                     (games, balls, sprites, dataset and save formats)
-  renderer/          The interface (React)
-    public/data/       The built datasets: dex.json and species/<id>.json
-    public/games/      Game icons as shipped
-    src/components/    Shared components
-    src/features/      One folder per page: home, pokedex, species, entry, living,
-                       homedex, journal, achievements, settings, search, updates
-    src/domain/        Living Dex slots, progress, encounters, achievements
-    src/lib/           Data loading, sprites, storage, search, animation helpers
-    src/store/         The save and the interface state
-    src/shell/         The app frame: navigation rail, title bar, routing
+  shared/             Types and static data used by the app and by the data tools
+                      (games, balls, sprites, dataset and save formats, the API contract)
+  renderer/           The interface (React)
+    public/data/        The built datasets: dex.json and species/<id>.json
+    public/games/       Game icons as shipped
+    src/bridge/         The calls into the Rust core
+    src/styles/         The Smart Dex look: shells, Holo and Light, the HUD pieces
+    src/components/     Shared components
+    src/features/       One folder per page: home, pokedex, species, entry, living,
+                        homedex, journal, achievements, settings, search, updates
+    src/domain/         Living Dex slots, progress, encounters, achievements
+    src/lib/            Data loading, sprites, storage, search, animation helpers
+    src/store/          The save and the interface state
+    src/shell/          The Smart Dex frame: top bar, rail, routing
+scripts/              npm run dev and npm run dist, and the release manifest
 tools/
-  extractor/         .NET program that reads PKHeX
-  save-reader/       .NET program, shipped with the app, that reads a game save file
-  build-data/        Builds and validates the datasets
-  screenshots/       Takes the pictures on this page
-data/sources/        Pinned PokeAPI tables and the list of HOME renders
-games/               Game icons (originals)
-build/               App icon, and the script that draws it
-docs/                Screenshots and further documentation
-dist/                Packaged executables (git-ignored)
+  extractor/          .NET program that reads PKHeX
+  save-reader/        .NET program, shipped with the app, that reads a game save file
+  build-data/         Builds and validates the datasets
+  bulbapedia/         Fetches the Bulbapedia page titles behind the place links
+  screenshots/        Takes the README screenshots from the built app on a demo collection
+data/sources/         Pinned PokeAPI tables and the list of HOME renders
+games/                Game icons (originals)
+docs/                 Screenshots and further documentation
+dist/                 Packaged executables (git-ignored)
 ```
 
 ## Tech stack
 
 | Layer | Built with |
 | --- | --- |
-| Shell | [Electron](https://www.electronjs.org/) 44, packaged with electron-builder, updated with electron-updater |
-| Build | [electron-vite](https://electron-vite.org/) and [Vite](https://vite.dev/) 7 |
+| Shell | [Tauri](https://tauri.app/) 2 with a Rust core and Microsoft Edge WebView2, packaged with Tauri's NSIS installer, updated with tauri-plugin-updater (signed updates) |
+| Build | [Vite](https://vite.dev/) 7 and Cargo |
 | Interface | [React](https://react.dev/) 19 and TypeScript, plain CSS |
 | State | [zustand](https://github.com/pmndrs/zustand) |
 | Animation | [anime.js](https://animejs.com/) 4 |

@@ -1,4 +1,8 @@
-/* Achievements page. Prefix: ach-. Medal metals come from Medal.css (.ach-tier--*). */
+/*
+ * Achievements in the Smart Dex style. Prefix: ach-. Medal metals come from Medal.css (.ach-tier--*).
+ * The hero is the gold key panel of the page; categories a HUD tab list; each achievement a
+ * chamfered card whose edge takes its tier's metal once it is unlocked.
+ */
 
 .ach-page {
   container: ach / inline-size;
@@ -53,11 +57,16 @@
   max-width: 520px;
 }
 
+.ach-rank__text > .u-eyebrow {
+  color: var(--gold-text);
+  font: 400 11px/1.3 var(--font-hud);
+  letter-spacing: var(--track-hud);
+}
+
 .ach-rank__name {
-  margin-top: 2px;
-  font-size: var(--fs-2xl);
-  font-weight: var(--fw-bold);
-  line-height: var(--lh-tight);
+  margin-top: 4px;
+  font: 400 26px/1.2 var(--font-head);
+  letter-spacing: 0.02em;
   overflow-wrap: anywhere;
 }
 
@@ -72,19 +81,17 @@
   flex: 1;
   height: 8px;
   overflow: hidden;
-  border-radius: var(--r-full);
-  background: var(--surface-inset);
-  box-shadow: inset 0 0 0 1px var(--line);
+  background: var(--line);
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
 }
 
 .ach-ladder__step.is-current {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tier-mid) 55%, transparent);
+  background: color-mix(in srgb, var(--tier-mid) 22%, var(--line));
 }
 
 .ach-ladder__fill {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
   background: linear-gradient(90deg, var(--tier-mid), var(--tier-hi));
   transform-origin: left center;
   transition: transform var(--dur-4) var(--ease-out);
@@ -92,7 +99,7 @@
 
 .ach-rank__next {
   margin-top: var(--sp-2);
-  color: var(--text-2);
+  color: var(--ink-2);
   font-size: var(--fs-sm);
 }
 
@@ -106,15 +113,22 @@
 }
 
 .ach-stat {
+  --k: var(--cut);
+  --k-edge: color-mix(in srgb, var(--gold) 30%, var(--line));
+  --k-base: var(--ui-under, var(--bg));
+  --k-film: var(--surface-inset);
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: var(--sp-1);
   min-width: 148px;
   padding: var(--sp-4) var(--sp-5);
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  background: var(--surface-inset);
+}
+
+.ach-stat .u-eyebrow {
+  font: 400 11px/1.3 var(--font-hud);
+  letter-spacing: var(--track-hud);
 }
 
 .ach-stat--ring {
@@ -132,15 +146,13 @@
 
 .ach-stat__number {
   color: var(--gold-text);
-  font-size: var(--fs-3xl);
-  font-weight: var(--fw-bold);
-  line-height: var(--lh-tight);
-  letter-spacing: var(--tracking-display);
+  font: var(--fw-bold) 32px/1 var(--font-body);
+  letter-spacing: 0.01em;
 }
 
 .ach-stat__of {
-  color: var(--text-3);
-  font-size: var(--fs-sm);
+  color: var(--dim);
+  font: 400 var(--fs-sm) / 1 var(--font-hud);
 }
 
 .ach-stat__percent {
@@ -151,15 +163,31 @@
 
 .ach-near {
   padding-top: var(--sp-5);
-  border-top: 1px solid var(--line);
+  border-top: 1px dashed var(--line);
 }
 
+/* A HUD header: diamond and mono title. */
 .ach-near__heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin-bottom: var(--sp-3);
+  color: var(--dim);
+  font: 400 11px/1.3 var(--font-hud);
+  letter-spacing: var(--track-hud);
+}
+
+.ach-near__heading::before {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--gold);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  content: '';
 }
 
 .ach-near__done {
-  color: var(--text-2);
+  color: var(--ink-2);
 }
 
 .ach-near__list {
@@ -173,24 +201,23 @@
 }
 
 .ach-near__item {
+  --k: 8px;
+  --k-edge: var(--line-strong);
+  --k-base: var(--ui-under, var(--bg));
+  --k-film: var(--panel);
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--sp-3);
   width: 100%;
   padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-2);
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--surface-1);
   text-align: left;
-  transition:
-    border-color var(--dur-2) var(--ease-out),
-    background-color var(--dur-2) var(--ease-out),
-    transform var(--dur-2) var(--ease-out);
+  transition: transform var(--dur-2) var(--ease-out);
 }
 
 .ach-near__item:hover {
-  border-color: var(--line-strong);
-  background: var(--surface-hover);
+  --k-edge: var(--gold);
+  --k-film: var(--gold-soft);
   transform: translateY(-1px);
 }
 
@@ -208,7 +235,7 @@
 
 .ach-near__title {
   overflow: hidden;
-  color: var(--text-1);
+  color: var(--ink);
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
   line-height: var(--lh-snug);
@@ -222,26 +249,23 @@
   display: block;
   height: 4px;
   overflow: hidden;
-  border-radius: var(--r-full);
-  background: var(--surface-inset);
-  box-shadow: inset 0 0 0 1px var(--line);
+  background: var(--line);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 3px) 100%, 0 100%);
 }
 
 .ach-near__fill,
 .ach-cat__fill {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-  background: var(--gold-grad);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 70%, var(--bg)), var(--gold));
   transform-origin: left center;
   transition: transform var(--dur-4) var(--ease-out);
 }
 
 .ach-near__count {
   flex: none;
-  color: var(--text-2);
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-medium);
+  color: var(--gold-text);
+  font: 400 var(--fs-xs) / 1 var(--font-hud);
 }
 
 /* ================================================================ layout */
@@ -266,38 +290,47 @@
 }
 
 .ach-cat {
+  --k: 7px;
+  --k-base: transparent;
+  position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 6px var(--sp-2);
   padding: var(--sp-2) var(--sp-3);
-  border: 1px solid transparent;
-  border-radius: var(--r-md);
-  color: var(--text-2);
+  color: var(--ink-2);
   text-align: left;
-  transition:
-    background-color var(--dur-2) var(--ease-out),
-    border-color var(--dur-2) var(--ease-out),
-    color var(--dur-2) var(--ease-out);
+  transition: color var(--dur-2) var(--ease-out);
+}
+
+.ach-cat:hover,
+.ach-cat.is-selected {
+  --k-base: var(--ui-under, var(--bg));
 }
 
 .ach-cat:hover {
-  background: var(--surface-hover);
-  color: var(--text-1);
+  --k-edge: var(--line);
+  --k-film: var(--surface-hover);
+  color: var(--ink);
 }
 
+/* The open category: neon edge and film, and a neon bar along its left side. */
 .ach-cat.is-selected {
-  border-color: color-mix(in srgb, var(--gold) 40%, transparent);
-  background: var(--gold-soft);
-  color: var(--text-1);
+  --k-edge: var(--line-accent);
+  --k-film: var(--accent-soft);
+  --k-image: linear-gradient(90deg, var(--neon) 0 2px, transparent 2px);
+  color: var(--ink);
 }
 
 .ach-cat__icon {
   display: flex;
-  color: var(--text-3);
+  color: var(--dim);
 }
 
-.ach-cat.is-selected .ach-cat__icon,
+.ach-cat.is-selected .ach-cat__icon {
+  color: var(--neon-ink);
+}
+
 .ach-cat.is-complete .ach-cat__icon {
   color: var(--gold-text);
 }
@@ -318,9 +351,9 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  color: var(--text-3);
-  font-size: var(--fs-2xs);
-  font-weight: var(--fw-semibold);
+  color: var(--dim);
+  font: 400 var(--fs-2xs) / 1 var(--font-hud);
+  letter-spacing: 0.04em;
 }
 
 .ach-cat.is-complete .ach-cat__count {
@@ -347,9 +380,14 @@
   min-width: 0;
 }
 
+.ach-toolbar__heading .section-title {
+  font: 400 18px/1.3 var(--font-head);
+  letter-spacing: 0.02em;
+}
+
 .ach-toolbar__desc {
-  margin-top: 2px;
-  color: var(--text-2);
+  margin-top: 4px;
+  color: var(--ink-2);
   font-size: var(--fs-sm);
 }
 
@@ -378,6 +416,10 @@
 }
 
 .ach-card {
+  --k: var(--cut);
+  --k-edge: var(--line-strong);
+  --k-base: var(--ui-under, var(--bg));
+  --k-film: var(--panel);
   position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -386,45 +428,37 @@
   grid-auto-rows: auto;
   gap: var(--sp-3) var(--sp-4);
   padding: var(--sp-4);
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  background: var(--surface-1);
-  box-shadow: var(--panel-shadow);
-  transition: border-color var(--dur-2) var(--ease-out);
 }
 
 .ach-card:hover {
-  border-color: var(--line-strong);
+  --k-edge: var(--edge);
 }
 
 .ach-card:focus-visible {
   outline-offset: 3px;
 }
 
+/* Unlocked: the edge in the tier's metal, a wash of it from the top-left cut. */
 .ach-card.is-unlocked {
-  border-color: color-mix(in srgb, var(--tier-mid) 34%, var(--line));
-  background:
-    linear-gradient(150deg, var(--tier-soft), transparent 58%),
-    var(--surface-1);
+  --k-edge: color-mix(in srgb, var(--tier-mid) 45%, var(--line));
+  --k-image: linear-gradient(150deg, var(--tier-soft), transparent 58%);
 }
 
 .ach-card.is-unlocked:hover {
-  border-color: color-mix(in srgb, var(--tier-mid) 60%, var(--line));
+  --k-edge: color-mix(in srgb, var(--tier-mid) 75%, var(--line));
 }
 
 .ach-card.is-fresh {
-  border-color: color-mix(in srgb, var(--gold) 62%, transparent);
-  box-shadow:
-    var(--panel-shadow),
-    0 0 0 3px var(--gold-soft);
+  --k-edge: var(--gold);
+  filter: drop-shadow(0 0 8px var(--gold-soft));
 }
 
 .ach-card__fx {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border-radius: inherit;
   pointer-events: none;
+  clip-path: polygon(var(--k) 0, 100% 0, 100% calc(100% - var(--k)), calc(100% - var(--k)) 100%, 0 100%, 0 var(--k));
 }
 
 .ach-card__sheen {
@@ -465,7 +499,7 @@
 }
 
 .ach-card.is-locked .ach-card__title {
-  color: var(--text-2);
+  color: var(--ink-2);
 }
 
 .ach-card__desc {
@@ -490,10 +524,9 @@
   row-gap: 2px;
   margin-top: var(--sp-2);
   overflow: hidden;
-  color: var(--text-3);
-  font-size: var(--fs-2xs);
-  font-weight: var(--fw-semibold);
-  letter-spacing: var(--tracking-caps);
+  color: var(--dim);
+  font: 400 var(--fs-2xs) / 1.4 var(--font-hud);
+  letter-spacing: var(--track-label);
   text-transform: uppercase;
 }
 
@@ -538,8 +571,8 @@
 
 .ach-card__count {
   flex: none;
-  color: var(--text-2);
-  font-weight: var(--fw-medium);
+  color: var(--ink-2);
+  font-family: var(--font-hud);
 }
 
 .ach-card__toggle {
@@ -552,7 +585,12 @@
 .ach-missing {
   grid-column: 1 / -1;
   padding-top: var(--sp-3);
-  border-top: 1px solid var(--line);
+  border-top: 1px dashed var(--line);
+}
+
+.ach-missing__head {
+  font: 400 11px/1.3 var(--font-hud);
+  letter-spacing: var(--track-hud);
 }
 
 .ach-missing__list {
@@ -564,23 +602,21 @@
 }
 
 .ach-missing__item {
+  --k: 7px;
+  --k-edge: var(--line);
+  --k-film: var(--surface-inset);
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 46px;
   height: 46px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--surface-inset);
-  transition:
-    border-color var(--dur-2) var(--ease-out),
-    background-color var(--dur-2) var(--ease-out),
-    transform var(--dur-2) var(--ease-out);
+  transition: transform var(--dur-2) var(--ease-out);
 }
 
 .ach-missing__item:hover {
-  border-color: var(--line-accent);
-  background: var(--accent-soft);
+  --k-edge: var(--neon);
+  --k-film: var(--accent-soft);
   transform: translateY(-2px);
 }
 
@@ -599,9 +635,8 @@
 
 .ach-missing__more {
   padding: 0 var(--sp-2);
-  color: var(--text-3);
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-medium);
+  color: var(--dim);
+  font: 400 var(--fs-xs) / 1 var(--font-hud);
 }
 
 /* ================================================================ narrow layouts */
@@ -625,11 +660,15 @@
   }
 
   .ach-cat {
+    --k-edge: var(--line-strong);
+    --k-base: var(--ui-under, var(--bg));
+    --k-film: var(--panel);
     grid-template-columns: auto auto auto;
     padding: 6px var(--sp-3);
-    border-color: var(--line);
-    border-radius: var(--r-full);
-    background: var(--surface-1);
+  }
+
+  .ach-cat.is-selected {
+    --k-image: none;
   }
 
   .ach-cat__meter {

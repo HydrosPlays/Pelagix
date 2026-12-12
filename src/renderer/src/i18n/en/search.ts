@@ -11,6 +11,10 @@ const messages = {
   'footer.move': '<keys/> Move',
   'footer.open': '<keys/> Open',
   'footer.close': '<keys/> Close',
+  // Right end of the footer: the shortcut that opens the palette from any page.
+  'footer.anywhere': '<keys/> from any page',
+  // The Control key as the keyboards of this language print it on the key cap ("Strg" on a German keyboard).
+  'key.ctrl': 'Ctrl',
   // Announced while typing.
   'status.none': 'No results',
   'status.count': { one: '{count} result', other: '{count} results' },
@@ -27,14 +31,15 @@ const messages = {
   'action.log': 'Log a catch for {name}',
   'action.shiny.on': 'Turn shiny view on',
   'action.shiny.off': 'Turn shiny view off',
-  'action.theme.light': 'Switch to the light theme',
-  'action.theme.dark': 'Switch to the dark theme',
+  // The screen inside the frame: Holo (the dark holographic one) or Light, named as in Settings > Appearance.
+  'action.theme.light': 'Switch to the Light screen',
+  'action.theme.dark': 'Switch to the Holo screen',
   'action.motion.on': 'Turn reduced motion on',
   'action.motion.off': 'Turn reduced motion off',
   // The current state, printed at the end of the row.
   'hint.on': 'On',
   'hint.off': 'Off',
-  'hint.dark': 'Dark',
+  'hint.dark': 'Holo',
   'hint.light': 'Light',
 
   'toast.shiny.on': 'Shiny view is on',
@@ -54,7 +59,7 @@ const messages = {
   'keywords.page.settings': 'preferences options rules theme import export backup',
   'keywords.action.log': 'log catch add new entry caught',
   'keywords.action.shiny': 'toggle shiny view sprites renders',
-  'keywords.action.theme': 'toggle switch theme dark light appearance mode',
+  'keywords.action.theme': 'toggle switch screen holo theme dark light appearance mode',
   'keywords.action.motion': 'toggle reduce reduced motion animation animations',
   // What "Log a catch" is found by when no Pokémon is named.
   'keywords.logPhrase': 'log a catch'

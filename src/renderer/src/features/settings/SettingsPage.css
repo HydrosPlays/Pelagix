@@ -1,4 +1,8 @@
-/* Settings page. Prefix: settings-. Sized from the page's own width (container "settings"). */
+/*
+ * Settings in the Smart Dex style. Prefix: settings-. Sized from the page's own width (container
+ * "settings"). A HUD index on the left, each section a chamfered holo panel under its own header;
+ * boxes inside (facts, lists, the rules readout) are chamfered wells (data-cut, components/ui/cut.css).
+ */
 
 .settings {
   container: settings / inline-size;
@@ -28,6 +32,8 @@
 }
 
 .settings-index__link {
+  --k: 7px;
+  --k-base: var(--ui-under, var(--bg));
   position: relative;
   display: flex;
   align-items: center;
@@ -35,47 +41,51 @@
   width: 100%;
   height: 38px;
   padding: 0 var(--sp-3);
-  border-radius: var(--r-md);
-  color: var(--text-2);
+  color: var(--ink-2);
   font-size: var(--fs-md);
   font-weight: var(--fw-medium);
   text-align: left;
   white-space: nowrap;
-  transition:
-    background-color var(--dur-2) var(--ease-out),
-    color var(--dur-2) var(--ease-out);
+  transition: color var(--dur-2) var(--ease-out);
+}
+
+.settings-index__link:not(:hover, .is-current) {
+  --k-base: transparent;
 }
 
 .settings-index__link:hover {
-  background: var(--surface-hover);
-  color: var(--text-1);
+  --k-edge: var(--line);
+  --k-film: var(--surface-hover);
+  color: var(--ink);
 }
 
+.settings-index__link svg {
+  color: var(--dim);
+}
+
+/* The section being read: neon edge and film, a neon bar along its left side. */
 .settings-index__link.is-current {
-  background: linear-gradient(90deg, var(--accent-soft), var(--accent-softer));
-  color: var(--accent-strong);
+  --k-edge: var(--line-accent);
+  --k-film: var(--accent-soft);
+  --k-image: linear-gradient(90deg, var(--neon) 0 2px, transparent 2px);
+  color: var(--neon-ink);
   font-weight: var(--fw-semibold);
 }
 
-.settings-index__link.is-current::before {
-  position: absolute;
-  top: 9px;
-  bottom: 9px;
-  left: 0;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--accent);
-  content: '';
+.settings-index__link.is-current svg {
+  color: var(--neon-ink);
 }
 
 .settings-status {
+  --k: 8px;
+  --k-edge: var(--line-strong);
+  --k-base: var(--ui-under, var(--bg));
+  --k-film: var(--panel);
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: var(--sp-3);
   padding: var(--sp-3);
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--surface-1);
 }
 
 .settings-status__icon {
@@ -85,18 +95,18 @@
   justify-content: center;
   width: 24px;
   height: 24px;
-  border-radius: 50%;
   background: var(--success-soft);
   color: var(--success-text);
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
 }
 
 .settings-status--saving .settings-status__icon {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--neon-ink);
 }
 
 .settings-status--failing {
-  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  --k-edge: color-mix(in srgb, var(--danger) 55%, transparent);
 }
 
 .settings-status--failing .settings-status__icon {
@@ -112,13 +122,14 @@
 }
 
 .settings-status__title {
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-  line-height: 24px;
+  padding-top: 4px;
+  font: 400 11.5px/1.4 var(--font-hud);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
 }
 
 .settings-status__note {
-  color: var(--text-3);
+  color: var(--dim);
   font-size: var(--fs-xs);
   line-height: var(--lh-snug);
 }
@@ -139,10 +150,9 @@
     gap: var(--sp-3);
     margin: 0 calc(var(--sp-2) * -1);
     padding: var(--sp-2);
-    border: 1px solid var(--line);
-    border-radius: var(--r-lg);
-    background: var(--surface-solid);
-    box-shadow: var(--shadow-2);
+    border-bottom: 1px solid var(--edge);
+    background: var(--bg);
+    box-shadow: 0 8px 14px -10px rgba(0, 0, 0, 0.5);
   }
 
   .settings-index {
@@ -162,17 +172,21 @@
     font-size: var(--fs-sm);
   }
 
-  .settings-index__link svg,
-  .settings-index__link.is-current::before {
+  .settings-index__link svg {
     display: none;
   }
 
+  .settings-index__link.is-current {
+    --k-image: none;
+  }
+
   .settings-status {
+    --k-edge: transparent;
+    --k-film: transparent;
+    --k-base: transparent;
     flex: none;
     align-items: center;
     padding: 0 var(--sp-2) 0 0;
-    border: 0;
-    background: none;
   }
 
   .settings-status__note {
@@ -187,16 +201,16 @@
 /* ================================================================ save failure */
 
 .settings-alert {
+  --k: var(--cut);
+  --k-edge: color-mix(in srgb, var(--danger) 60%, transparent);
+  --k-base: var(--ui-under, var(--bg));
+  --k-image: linear-gradient(160deg, var(--danger-soft), transparent 70%);
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: var(--sp-4);
   margin-bottom: var(--sp-6);
   padding: var(--sp-4) var(--sp-5);
-  border: 1px solid color-mix(in srgb, var(--danger) 55%, transparent);
-  border-radius: var(--r-lg);
-  background:
-    linear-gradient(160deg, var(--danger-soft), transparent 70%),
-    var(--surface-1);
 }
 
 .settings-alert__icon {
@@ -206,9 +220,9 @@
   justify-content: center;
   width: 40px;
   height: 40px;
-  border-radius: 50%;
   background: var(--danger-soft);
   color: var(--danger-text);
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
 }
 
 .settings-alert__text {
@@ -250,10 +264,12 @@
   display: flex;
   align-items: flex-start;
   gap: var(--sp-4);
+  margin: 0 1px;
   padding: var(--sp-5) var(--sp-6);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px dashed var(--line);
 }
 
+/* The section's glyph on a small chamfered key, lit neon. */
 .settings-section__icon {
   display: flex;
   flex: none;
@@ -261,9 +277,9 @@
   justify-content: center;
   width: 40px;
   height: 40px;
-  border-radius: var(--r-md);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--neon-ink);
+  clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
 }
 
 .settings-section__heading {
@@ -272,15 +288,15 @@
 }
 
 .settings-section__title {
-  font-size: var(--fs-xl);
-  font-weight: var(--fw-semibold);
-  line-height: var(--lh-snug);
+  padding-top: 2px;
+  font: 400 18px/1.3 var(--font-head);
+  letter-spacing: 0.02em;
   outline: none;
 }
 
 .settings-section__desc {
-  margin-top: 1px;
-  color: var(--text-2);
+  margin-top: 4px;
+  color: var(--ink-2);
 }
 
 .settings-section__aside {
@@ -295,11 +311,25 @@
 }
 
 .settings-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin-top: var(--sp-2);
   padding-top: var(--sp-5);
-  border-top: 1px solid var(--line);
-  font-size: var(--fs-lg);
-  font-weight: var(--fw-semibold);
+  border-top: 1px dashed var(--line);
+  color: var(--dim);
+  font: 400 11px/1.3 var(--font-hud);
+  letter-spacing: var(--track-hud);
+  text-transform: uppercase;
+}
+
+.settings-subtitle::before {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--neon);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  content: '';
 }
 
 .settings-text,
@@ -340,7 +370,7 @@
 }
 
 .settings-inline-button {
-  color: var(--accent);
+  color: var(--neon-ink);
   font-weight: var(--fw-medium);
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -362,7 +392,7 @@
 }
 
 .settings-list > * + * {
-  border-top: 1px solid var(--line);
+  border-top: 1px dashed var(--line);
 }
 
 .settings-list > :first-child {
@@ -412,6 +442,91 @@
   width: 250px;
 }
 
+/* ---- shell picker: five small pictures of the frame ---- */
+
+.settings-shells {
+  display: flex;
+  gap: 6px;
+}
+
+.settings-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 66px;
+  padding: 5px 4px 4px;
+  color: var(--ink-2);
+  cursor: pointer;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+
+.settings-shell:has(:focus-visible) {
+  clip-path: none;
+}
+
+.settings-shell:hover {
+  background: var(--surface-hover);
+  color: var(--text-1);
+}
+
+.settings-shell:has(:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.settings-shell.is-checked {
+  color: var(--text-1);
+}
+
+/* The frame in that shell's colours (data-shell-preview), with the screen as it is now. */
+.settings-shell__preview {
+  position: relative;
+  width: 52px;
+  height: 38px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: radial-gradient(150% 120% at 0 0, var(--shell-hi) 0%, var(--shell) 38%, var(--shell-lo) 100%);
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+
+.settings-shell.is-checked .settings-shell__preview {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 4px var(--neon);
+}
+
+.settings-shell__screen {
+  position: absolute;
+  inset: 11px 0 0 12px;
+  border-top-left-radius: 5px;
+  background: var(--bg);
+}
+
+.settings-shell__orb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #0b1830;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.8),
+    0 0 4px #3fe3ff;
+}
+
+.settings-shell__name {
+  font: 400 10.5px/1.2 var(--font-hud);
+  letter-spacing: var(--track-label);
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.settings-shell.is-checked .settings-shell__name {
+  color: var(--neon-ink);
+}
+
 /* A Switch laid out as a row: keep its text column from running under the control. */
 .settings-switch-row.ui-check-row {
   align-items: center;
@@ -437,20 +552,24 @@
 }
 
 .settings-fact {
+  --k: 9px;
+  --k-edge: var(--line-strong);
+  --k-base: var(--ui-under, var(--bg));
+  --k-film: var(--surface-inset);
+  position: relative;
   display: flex;
   flex-direction: column-reverse;
   justify-content: flex-end;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
   padding: var(--sp-3) var(--sp-4);
-  border-radius: var(--r-md);
-  background: var(--surface-inset);
 }
 
 .settings-fact dt {
-  color: var(--text-3);
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-medium);
+  color: var(--dim);
+  font: 400 10.5px/1.3 var(--font-hud);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
 }
 
 .settings-fact dd {
@@ -471,7 +590,7 @@
 }
 
 .settings-fact__extra {
-  color: var(--gold-text);
+  color: var(--shiny-ink);
   font-size: var(--fs-sm);
   font-weight: var(--fw-medium);
 }
@@ -491,15 +610,7 @@
     gap: var(--sp-4);
   }
 
-  .settings-trainer .settings-saved--saving {
-  color: var(--text-3);
-}
-
-.settings-saved--failing {
-  color: var(--danger-text);
-}
-
-.settings-trainer__uses {
+  .settings-trainer__uses {
     padding-top: 0;
   }
 }
@@ -509,8 +620,17 @@
   align-items: center;
   gap: 4px;
   color: var(--success-text);
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-medium);
+  font: 400 11px/1 var(--font-hud);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+}
+
+.settings-saved--saving {
+  color: var(--dim);
+}
+
+.settings-saved--failing {
+  color: var(--danger-text);
 }
 
 .settings-trainer__uses {
@@ -531,7 +651,7 @@
 
 .settings-trainer__uses svg {
   margin-top: 1px;
-  color: var(--text-3);
+  color: var(--neon-ink);
 }
 
 .settings-trainer__uses b {
@@ -543,16 +663,17 @@
 /* ================================================================ rules */
 
 .settings-impact {
+  --k: var(--cut);
+  --k-edge: var(--line-accent);
+  --k-base: var(--ui-under, var(--bg));
+  --k-film: var(--surface-inset);
+  --k-image: linear-gradient(160deg, var(--accent-soft), transparent 60%);
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--sp-1) var(--sp-4);
   padding: var(--sp-4) var(--sp-5);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-lg);
-  background:
-    linear-gradient(160deg, var(--accent-soft), transparent 60%),
-    var(--surface-inset);
 }
 
 .settings-impact__total {
@@ -563,14 +684,13 @@
 }
 
 .settings-impact__number {
-  font-size: var(--fs-4xl);
-  font-weight: var(--fw-black);
-  line-height: 1;
-  letter-spacing: var(--tracking-display);
+  color: var(--neon-ink);
+  font: var(--fw-bold) 42px/1 var(--font-body);
+  letter-spacing: 0.01em;
 }
 
 .settings-impact__unit {
-  color: var(--text-2);
+  color: var(--ink-2);
   font-size: var(--fs-lg);
 }
 
@@ -589,8 +709,9 @@
   flex-wrap: wrap;
   grid-column: 1;
   gap: 0 var(--sp-4);
-  color: var(--text-3);
-  font-size: var(--fs-sm);
+  color: var(--dim);
+  font: 400 var(--fs-sm) / 1.4 var(--font-hud);
+  letter-spacing: 0.02em;
 }
 
 .settings-impact__detail span + span::before {
@@ -633,11 +754,22 @@
 }
 
 .settings-rules__title {
-  color: var(--text-3);
-  font-size: var(--fs-2xs);
-  font-weight: var(--fw-semibold);
-  letter-spacing: var(--tracking-caps);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--dim);
+  font: 400 11px/1.3 var(--font-hud);
+  letter-spacing: var(--track-hud);
   text-transform: uppercase;
+}
+
+.settings-rules__title::before {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--neon);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  content: '';
 }
 
 .settings-rules__desc {
@@ -646,11 +778,13 @@
 }
 
 .settings-rules__list {
+  --k: var(--cut);
+  --k-edge: var(--line-strong);
+  --k-base: var(--ui-under, var(--bg));
+  --k-film: var(--surface-inset);
+  position: relative;
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  background: var(--surface-inset);
 }
 
 .settings-rule {
@@ -662,7 +796,8 @@
 }
 
 .settings-rule + .settings-rule {
-  border-top: 1px solid var(--line);
+  margin: 0 1px;
+  border-top: 1px dashed var(--line);
 }
 
 .settings-rule__switch {
@@ -672,16 +807,14 @@
 .settings-rule__impact {
   flex: none;
   min-width: 76px;
-  color: var(--text-3);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-medium);
+  color: var(--dim);
+  font: 400 var(--fs-sm) / 1.3 var(--font-hud);
   text-align: right;
   white-space: nowrap;
 }
 
 .settings-rule.is-on .settings-rule__impact {
-  color: var(--accent);
-  font-weight: var(--fw-semibold);
+  color: var(--neon-ink);
 }
 
 /* ================================================================ data */
@@ -708,20 +841,20 @@
   align-self: flex-start;
   max-width: 100%;
   padding: 4px var(--sp-2);
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
+  border-left: 2px solid var(--neon);
   background: var(--surface-inset);
-  color: var(--text-1);
-  font-family: var(--font-mono);
-  font-size: var(--fs-sm);
+  color: var(--ink);
+  font: 400 var(--fs-sm) / 1.4 var(--font-hud);
   overflow-wrap: anywhere;
 }
 
 .settings-actions {
+  --k: var(--cut);
+  --k-edge: var(--line-strong);
+  --k-base: transparent;
+  position: relative;
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
 }
 
 .settings-action {
@@ -729,18 +862,20 @@
 }
 
 .settings-action + .settings-action {
-  border-top: 1px solid var(--line);
+  margin: 0 1px;
+  border-top: 1px dashed var(--line);
 }
 
 .settings-danger {
+  --k: var(--cut);
+  --k-edge: color-mix(in srgb, var(--danger) 50%, transparent);
+  --k-image: linear-gradient(160deg, var(--danger-soft), transparent 70%);
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--sp-5);
   padding: var(--sp-4);
-  border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
-  border-radius: var(--r-lg);
-  background: linear-gradient(160deg, var(--danger-soft), transparent 70%);
 }
 
 .settings-danger__title {
@@ -760,9 +895,9 @@
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: var(--r-md);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--neon-ink);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
 }
 
 .settings-dialog-icon--danger {
@@ -783,14 +918,15 @@
 }
 
 .settings-import__warnings {
+  --k: 8px;
+  --k-edge: color-mix(in srgb, var(--warning) 45%, transparent);
+  --k-film: var(--warning-soft);
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
   padding: var(--sp-3) var(--sp-4);
-  border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent);
-  border-radius: var(--r-md);
-  background: var(--warning-soft);
-  color: var(--text-1);
+  color: var(--ink);
   font-size: var(--fs-sm);
   line-height: var(--lh-snug);
 }
@@ -813,17 +949,19 @@
 }
 
 .settings-choice {
+  --k: var(--cut);
+  --k-edge: var(--line-strong);
+  --k-base: var(--ui-under, var(--bg));
+  --k-film: var(--panel);
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
   padding: var(--sp-4);
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  background: var(--surface-1);
 }
 
 .settings-choice--danger {
-  border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+  --k-edge: color-mix(in srgb, var(--danger) 45%, transparent);
 }
 
 .settings-choice__title {
@@ -831,6 +969,7 @@
   align-items: center;
   gap: var(--sp-2);
   font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
 }
 
 .settings-choice__text {
@@ -874,9 +1013,13 @@
 }
 
 .settings-cache__value {
-  font-size: var(--fs-2xl);
-  font-weight: var(--fw-bold);
-  line-height: 1.15;
+  color: var(--ink);
+  font: var(--fw-bold) 28px/1.15 var(--font-body);
+}
+
+.settings-cache__figure .u-eyebrow {
+  font: 400 11px/1.3 var(--font-hud);
+  letter-spacing: var(--track-hud);
 }
 
 .settings-cache__actions {
@@ -888,20 +1031,21 @@
 /* ================================================================ updates */
 
 .settings-update {
+  --k: var(--cut);
+  --k-edge: var(--line-strong);
+  --k-base: var(--ui-under, var(--bg));
+  --k-film: var(--surface-inset);
+  position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--sp-3) var(--sp-4);
   padding: var(--sp-4) var(--sp-5);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-lg);
-  background: var(--surface-inset);
 }
 
 .settings-update--news {
-  background:
-    linear-gradient(160deg, var(--accent-soft), transparent 60%),
-    var(--surface-inset);
+  --k-edge: var(--line-accent);
+  --k-image: linear-gradient(160deg, var(--accent-soft), transparent 60%);
 }
 
 .settings-update__icon {
@@ -910,9 +1054,9 @@
   justify-content: center;
   width: 40px;
   height: 40px;
-  border-radius: 50%;
   background: var(--surface-2);
-  color: var(--text-3);
+  color: var(--dim);
+  clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
 }
 
 .settings-update__icon--ok {
@@ -923,7 +1067,7 @@
 .settings-update__icon--news,
 .settings-update__icon--busy {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--neon-ink);
 }
 
 .settings-update__icon--warn {
@@ -1044,21 +1188,21 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-3);
-  font-size: var(--fs-2xl);
-  font-weight: var(--fw-bold);
-  line-height: var(--lh-snug);
+  font: 400 26px/1.3 var(--font-head);
+  letter-spacing: 0.08em;
 }
 
 .settings-about__runtime {
-  color: var(--text-3);
-  font-size: var(--fs-sm);
+  color: var(--dim);
+  font: 400 var(--fs-sm) / 1.4 var(--font-hud);
 }
 
 .settings-shortcuts {
+  --k: var(--cut);
+  --k-edge: var(--line-strong);
+  position: relative;
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
 }
 
 .settings-shortcut {
@@ -1071,7 +1215,8 @@
 }
 
 .settings-shortcut + .settings-shortcut {
-  border-top: 1px solid var(--line);
+  margin: 0 1px;
+  border-top: 1px dashed var(--line);
 }
 
 .settings-shortcut__keys {
@@ -1126,7 +1271,7 @@
 .settings-legal {
   max-width: 78ch;
   padding: var(--sp-3) var(--sp-4);
-  border-left: 2px solid var(--line-strong);
+  border-left: 2px solid var(--line-accent);
   color: var(--text-3);
   font-size: var(--fs-sm);
   line-height: var(--lh-normal);

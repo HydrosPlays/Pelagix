@@ -70,7 +70,7 @@ export const ReleaseNotes = memo(function ReleaseNotes({ notes }: { notes: reado
 export function NoNotes({ url }: { url: string }) {
   useT()
   return (
-    <div className="upd-nonotes">
+    <div className="upd-nonotes" data-cut="">
       <span className="upd-nonotes__icon" aria-hidden="true">
         <Icon name="note" size={20} />
       </span>

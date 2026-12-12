@@ -1,14 +1,16 @@
 // Publishes the game-save reader:  node tools/save-reader/run.mjs  [--untrimmed]
 //
-// The result is one self-contained executable, tools/save-reader/.artifacts/publish/pelagix-save-reader.exe,
-// which electron-builder copies into the installed app (electron-builder.yml, extraResources).
+// The result is one self-contained executable, tools/save-reader/.artifacts/publish/pelagix-save-reader.exe.
+// The script copies it to src-tauri/binaries/pelagix-save-reader-x86_64-pc-windows-msvc.exe, the name Tauri's
+// externalBin expects: the installer puts it beside Pelagix.exe and the portable exe carries it inside
+// (src-tauri/build.rs, src-tauri/src/portable_reader.rs). An --untrimmed build is not copied.
 // --untrimmed publishes a second copy without framework trimming into .artifacts/publish-untrimmed, to compare
 // the two builds' output with.
 //
 // The PKHeX tree is a read-only reference. Building through --artifacts-path keeps every bin/obj folder
 // (PKHeX.Core's included) under tools/save-reader/.artifacts; this script fails if that ever stops being true.
 import { spawnSync } from 'node:child_process'
-import { existsSync, statSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -76,6 +78,14 @@ if (statSync(exe).mtimeMs < started) fail(`publish reported success but left ${r
 const probe = spawnSync(exe, [project], { encoding: 'utf8', windowsHide: true })
 if (probe.status !== 2 || probe.stdout !== '{"ok":false,"error":"not-a-save"}') {
   fail(`the published reader does not answer as expected (exit ${probe.status}, output ${JSON.stringify(probe.stdout)})`)
+}
+
+// Tauri bundles the reader from here (tauri.conf.json, bundle > externalBin).
+const bundled = join(root, 'src-tauri', 'binaries', 'pelagix-save-reader-x86_64-pc-windows-msvc.exe')
+if (!untrimmed) {
+  mkdirSync(dirname(bundled), { recursive: true })
+  copyFileSync(exe, bundled)
+  console.log(`[reader] copied to ${relative(root, bundled)}`)
 }
 
 console.log(

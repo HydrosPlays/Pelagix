@@ -11,6 +11,8 @@ const messages: Translation<'species'> = {
   'unknown.open': '打开宝可梦图鉴',
   'retry': '重试',
   'showFewer': '收起',
+  'id.line': '{number} · {generation}',
+  'id.notCaught': '尚未捕获',
 
   'hero.alt.shiny': '异色{name}',
   'hero.alt.variant': '{name}（{variant}）',
@@ -24,6 +26,7 @@ const messages: Translation<'species'> = {
   'hero.noShiny.sweet': '此糖饰没有异色渲染图。',
   'hero.sweet': '糖饰',
   'hero.variant': '变种',
+  'about.title': '图鉴数据',
 
   'about.flavorError': '无法加载图鉴说明。',
   'about.height': '身高',
@@ -87,6 +90,7 @@ const messages: Translation<'species'> = {
   'where.logManually': '手动记录',
   'where.noGames': '此形态尚未在任何游戏中登场。',
   'where.showUnavailable': '显示无法获得的',
+  'where.legend.logged': '已记录',
   'where.otherGames': '其他',
   'where.summary.obtainable': { other: '可在 {count} 款游戏中获得' },
   'where.summary.event.first': { other: '{count} 款仅限活动' },

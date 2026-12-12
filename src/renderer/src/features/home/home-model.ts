@@ -56,8 +56,8 @@ export function roman(n: number): string {
  * The generation that is nearest to done: started, not finished, fewest slots left. Ties go to
  * the earlier generation. Null when nothing is in progress.
  */
-export function closestGeneration(generations: readonly GenerationProgress[]): GenerationProgress | null {
-  let best: GenerationProgress | null = null
+export function closestGeneration<G extends Pick<GenerationProgress, 'caught' | 'slots'>>(generations: readonly G[]): G | null {
+  let best: G | null = null
   for (const g of generations) {
     if (g.caught <= 0 || g.caught >= g.slots) continue
     if (!best || g.slots - g.caught < best.slots - best.caught) best = g
@@ -89,6 +89,47 @@ export function nextStep(progress: Pick<Progress, 'totals' | 'byGeneration' | 's
   if (!close || close.caught * 2 < close.slots) return t('home.next.left', { left })
   const missing = close.slots - close.caught
   return t('home.next.leftClosest', { left, region: regionOfGeneration(close.gen), missing })
+}
+
+/**
+ * The line under Home's headline (which already says how many slots are left): a streak to keep
+ * going, or the region within reach. Null when there is nothing to add.
+ */
+export function homeLead(progress: Pick<Progress, 'totals' | 'byGeneration' | 'streaks'>): string | null {
+  const { caught, slots } = progress.totals
+  if (slots > 0 && caught >= slots) return null
+  const { current, caughtToday } = progress.streaks
+  if (current >= 2 && !caughtToday) return t('home.next.streak', { count: current })
+  const close = closestGeneration(progress.byGeneration)
+  if (!close || close.caught * 2 < close.slots) return null
+  return t('home.next.closest', { region: regionOfGeneration(close.gen), missing: close.slots - close.caught })
+}
+
+// ---------------------------------------------------------------- boxes
+
+export interface BoxFill {
+  /** 1-based box number. */
+  no: number
+  slots: number
+  caught: number
+}
+
+/**
+ * The Living Dex cut into boxes of `size` slots in its own order, with how many of each box are
+ * filled: the dashboard's equaliser.
+ */
+export function boxFills(slotKeys: readonly string[], caught: ReadonlySet<string>, size = 30): BoxFill[] {
+  const out: BoxFill[] = []
+  for (let start = 0; start < slotKeys.length; start += size) {
+    const keys = slotKeys.slice(start, start + size)
+    out.push({ no: out.length + 1, slots: keys.length, caught: keys.filter((key) => caught.has(key)).length })
+  }
+  return out
+}
+
+/** How the boxes stand, for the equaliser's accessible summary. */
+export function boxSummary(boxes: readonly BoxFill[]): { full: number; empty: number } {
+  return { full: boxes.filter((b) => b.slots > 0 && b.caught >= b.slots).length, empty: boxes.filter((b) => b.caught === 0).length }
 }
 
 /**

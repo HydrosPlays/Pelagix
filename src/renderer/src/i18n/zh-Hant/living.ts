@@ -124,7 +124,7 @@ const messages: Translation<'living'> = {
   'grid.labelShiny': '異色 Living Dex 的格子',
   'grid.labelHome': 'HOME Dex 的格子',
   'grid.labelHomeShiny': '異色 HOME Dex 的格子',
-  'grid.hint': '使用方向鍵在格子之間移動，按 Enter 開啟。',
+  'grid.hint': '使用方向鍵在格子之間移動；選取的格子會顯示在盒子旁邊，按 Enter 前往它的操作。',
   'grid.hintHome': '使用方向鍵在格子之間移動。按 Enter 可將已捕獲的寶可夢標記為已在 Pokémon HOME；格子裡有多筆記錄或沒有記錄時則會開啟格子。',
   'grid.otherPokemon': '其他寶可夢',
   'grid.missing': { other: '缺少 {count} 隻' },
@@ -150,7 +150,21 @@ const messages: Translation<'living'> = {
   'toolbar.missingOnly.unavailable': '依「存放位置」篩選時會關閉：缺少的格子裡沒有存放的寶可夢。',
   'find.bodyStored': '{name}不在該位置，因此已將「存放位置」恢復為「全部」。',
   'empty.stored.title': '該位置沒有寶可夢',
-  'empty.stored.description': '此檢視中沒有已捕獲的寶可夢存放在該位置。存放位置可在記錄的詳細資料中設定。'
+  'empty.stored.description': '此檢視中沒有已捕獲的寶可夢存放在該位置。存放位置可在記錄的詳細資料中設定。',
+  'toolbar.label': '版面與篩選',
+  'picker.complete': '{complete}/{count} 已完成',
+  'panel.title': '選取的格子',
+  'panel.place': '{box} · {cell}',
+  'panel.game': '遊戲',
+  'panel.date': '捕獲日期',
+  'panel.ball': '球',
+  'panel.entries': '記錄',
+  'panel.allEntries': { other: '{count} 筆記錄' },
+  'jog.label': '盒子 {number}/{count}',
+  'jog.labelNone': '盒子',
+  'jog.previous': '上一個盒子：{box}',
+  'jog.next': '下一個盒子：{box}',
+  'side.label': '選取的格子與導覽'
 }
 
 export default messages

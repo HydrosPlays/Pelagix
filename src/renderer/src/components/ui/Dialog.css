@@ -1,3 +1,10 @@
+/*
+ * Dialog and Drawer in the Smart Dex style: a chamfered holo panel on a dark scrim. The edge is
+ * a real 1 px line that follows the cut (two clipped layers behind the content, as .hud-panel),
+ * lit neon around the top-left cut. Everything inside sits on --bg-raised, which the controls
+ * read as --ui-under.
+ */
+
 .ui-modal {
   position: fixed;
   inset: 0;
@@ -30,6 +37,42 @@
   }
 }
 
+/* ---------------------------------------------------------------- the panel (dialog and drawer) */
+
+.ui-dialog,
+.ui-drawer {
+  --ui-under: var(--bg-raised);
+  --k: 18px;
+  --modal-edge: var(--edge);
+  --modal-lit: var(--neon);
+  isolation: isolate;
+}
+
+.ui-dialog::before,
+.ui-dialog::after,
+.ui-drawer::before,
+.ui-drawer::after {
+  position: absolute;
+  z-index: -1;
+  content: '';
+  pointer-events: none;
+}
+
+/* The edge: neon around the top-left cut, the plain edge colour beyond. */
+.ui-dialog::before,
+.ui-drawer::before {
+  inset: 0;
+  background: linear-gradient(135deg, var(--modal-lit) 0, var(--modal-lit) calc(var(--k) + 18px), var(--modal-edge) calc(var(--k) + 90px));
+  clip-path: polygon(var(--k) 0, 100% 0, 100% calc(100% - var(--k)), calc(100% - var(--k)) 100%, 0 100%, 0 var(--k));
+}
+
+.ui-dialog::after,
+.ui-drawer::after {
+  inset: 1px;
+  background: var(--bg-raised);
+  clip-path: polygon(calc(var(--k) - 0.59px) 0, 100% 0, 100% calc(100% - var(--k) + 0.59px), calc(100% - var(--k) + 0.59px) 100%, 0 100%, 0 calc(var(--k) - 0.59px));
+}
+
 /* ---------------------------------------------------------------- dialog */
 
 .ui-dialog {
@@ -39,12 +82,6 @@
   width: 100%;
   max-width: 520px;
   max-height: 100%;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-xl);
-  background: var(--surface-solid);
-  box-shadow:
-    var(--shadow-3),
-    var(--highlight-inset);
   animation: ui-dialog-in var(--dur-3) var(--ease-out);
 }
 
@@ -60,19 +97,10 @@
   max-width: 980px;
 }
 
+/* The big moments: a larger cut, the whole edge lit. */
 .ui-dialog--chamfer {
-  border-radius: var(--r-md) 0 var(--r-md) 0;
-  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
-}
-
-.ui-dialog--chamfer::after {
-  position: absolute;
-  inset: -1px;
-  background:
-    linear-gradient(to top right, transparent calc(50% - 1px), var(--line-accent) calc(50% - 1px), var(--line-accent) calc(50% + 1px), transparent calc(50% + 1px)) top right / 18px 18px no-repeat,
-    linear-gradient(to top right, transparent calc(50% - 1px), var(--line-accent) calc(50% - 1px), var(--line-accent) calc(50% + 1px), transparent calc(50% + 1px)) bottom left / 18px 18px no-repeat;
-  content: '';
-  pointer-events: none;
+  --k: 28px;
+  --modal-edge: var(--line-accent);
 }
 
 .ui-modal[data-state='closing'] .ui-dialog {
@@ -96,19 +124,35 @@
   display: flex;
   flex-direction: column;
   max-width: calc(100vw - var(--sp-12));
-  background: var(--surface-solid);
-  box-shadow: var(--shadow-3);
+}
+
+/* A drawer is cut on its free top corner only; its other edges meet the window. */
+.ui-drawer--right::before {
+  clip-path: polygon(var(--k) 0, 100% 0, 100% 100%, 0 100%, 0 var(--k));
+}
+
+.ui-drawer--right::after {
+  inset: 0 0 0 1px;
+  clip-path: polygon(calc(var(--k) - 0.59px) 0, 100% 0, 100% 100%, 0 100%, 0 calc(var(--k) - 0.59px));
+}
+
+.ui-drawer--left::before {
+  background: linear-gradient(225deg, var(--modal-lit) 0, var(--modal-lit) calc(var(--k) + 18px), var(--modal-edge) calc(var(--k) + 90px));
+  clip-path: polygon(0 0, calc(100% - var(--k)) 0, 100% var(--k), 100% 100%, 0 100%);
+}
+
+.ui-drawer--left::after {
+  inset: 0 1px 0 0;
+  clip-path: polygon(0 0, calc(100% - var(--k) + 0.59px) 0, 100% calc(var(--k) - 0.59px), 100% 100%, 0 100%);
 }
 
 .ui-drawer--right {
   right: 0;
-  border-left: 1px solid var(--line-strong);
   animation: ui-drawer-in-right var(--dur-3) var(--ease-out);
 }
 
 .ui-drawer--left {
   left: 0;
-  border-right: 1px solid var(--line-strong);
   animation: ui-drawer-in-left var(--dur-3) var(--ease-out);
 }
 
@@ -158,19 +202,20 @@
 .ui-modal__heading {
   flex: 1;
   min-width: 0;
-  padding-top: 2px;
+  padding-top: 3px;
 }
 
 .ui-modal__title {
-  font-size: var(--fs-xl);
-  font-weight: var(--fw-semibold);
-  line-height: var(--lh-snug);
+  font: 400 18px/1.3 var(--font-head);
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
 }
 
 .ui-modal__desc {
-  margin-top: var(--sp-1);
-  color: var(--text-2);
+  margin-top: 6px;
+  color: var(--ink-2);
   font-size: var(--fs-md);
+  line-height: var(--lh-snug);
 }
 
 .ui-modal__close {
@@ -189,17 +234,28 @@
   padding: 0;
 }
 
+/* No fill of its own: a fill would square off the cut corner it runs into. */
 .ui-modal__footer {
   display: flex;
   flex: none;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--sp-2);
-  padding: var(--sp-4) var(--sp-6);
+  margin: 0 1px;
+  padding: var(--sp-4) calc(var(--sp-6) + 4px) var(--sp-4) var(--sp-6);
   border-top: 1px solid var(--line);
-  background: var(--surface-1);
 }
 
-.ui-dialog:not(.ui-dialog--chamfer) .ui-modal__footer {
-  border-radius: 0 0 var(--r-xl) var(--r-xl);
+/* The panel itself holding the focus (a window opened from a notice): its whole edge lights up,
+   following the cut, instead of a square outline around it. */
+.ui-dialog:focus-visible,
+.ui-drawer:focus-visible {
+  --modal-edge: var(--focus-ring);
+  outline: none;
+}
+
+.ui-dialog:focus-visible::after {
+  inset: 2px;
+  clip-path: polygon(calc(var(--k) - 1.17px) 0, 100% 0, 100% calc(100% - var(--k) + 1.17px), calc(100% - var(--k) + 1.17px) 100%, 0 100%, 0 calc(var(--k) - 1.17px));
 }

@@ -10,16 +10,24 @@
 
 .ui-menu__item:focus {
   background: var(--surface-hover);
+  box-shadow: inset 2px 0 0 var(--neon);
 }
 
 .ui-menu__item:focus-visible {
   outline: none;
-  box-shadow: inset 0 0 0 1px var(--line-accent);
+  background: var(--accent-soft);
+  box-shadow:
+    inset 2px 0 0 var(--neon),
+    inset 0 0 0 1px var(--line-accent);
 }
 
 .ui-menu__icon {
   width: 16px;
-  color: var(--text-2);
+  color: var(--ink-2);
+}
+
+.ui-menu__item:focus .ui-menu__icon {
+  color: var(--neon-ink);
 }
 
 .ui-menu__item.is-danger,
@@ -29,10 +37,11 @@
 
 .ui-menu__item.is-danger:focus {
   background: var(--danger-soft);
+  box-shadow: inset 2px 0 0 var(--danger);
 }
 
 .ui-menu__separator {
   height: 1px;
-  margin: 4px 6px;
+  margin: 5px 8px;
   background: var(--line);
 }

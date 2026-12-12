@@ -19,6 +19,7 @@ import {
   gameOverview,
   gameState,
   genderSplit,
+  heightParts,
   initialBlockCount,
   isBattleOnly,
   manualPreset,
@@ -26,6 +27,7 @@ import {
   regionalNumbers,
   rowPreset,
   SECTION_ORDER,
+  weightParts,
   type SourceBlock
 } from './sources'
 
@@ -56,6 +58,11 @@ describe('gameState / gameOverview', () => {
     expect(flat).toEqual(GAMES.map((g) => g.id))
     expect(overview.groups[0]!.label).toBe('Generation I')
     expect(overview.groups[overview.groups.length - 1]!.label).toBe('Other')
+    // Each group knows its generation (the game chips print it as a numeral); GO and HOME are 0.
+    expect(overview.groups.map((g) => g.generation)).toEqual([...new Set(GAMES.map((g) => Math.max(0, g.generation)))])
+    expect(overview.groups[0]!.generation).toBe(1)
+    expect(overview.groups[overview.groups.length - 1]!.generation).toBe(0)
+    for (const group of overview.groups) for (const { game } of group.games) expect(Math.max(0, game.generation)).toBe(group.generation)
     const total = Object.values(overview.counts).reduce((a, b) => a + b, 0)
     expect(total).toBe(GAMES.length)
   })
@@ -365,6 +372,11 @@ describe('about helpers', () => {
     expect(formatHeight(0.9)).toBe('0.9 m · 2′11″')
     expect(formatHeight(1.8)).toBe('1.8 m · 5′11″')
     expect(formatWeight(10)).toBe('10.0 kg · 22.0 lb')
+    // The data tiles show the metric figure large and the imperial one under it.
+    expect(heightParts(0.4)).toEqual({ metric: '0.4 m', imperial: '1′04″' })
+    expect(heightParts(14.5)).toEqual({ metric: '14.5 m', imperial: '47′07″' })
+    expect(weightParts(6)).toEqual({ metric: '6.0 kg', imperial: '13.2 lb' })
+    expect(weightParts(999.9)).toEqual({ metric: '999.9 kg', imperial: '2204.4 lb' })
     expect(genderSplit(-1)).toBeNull()
     expect(genderSplit(4)).toEqual({ male: 50, female: 50 })
     expect(genderSplit(1)).toEqual({ male: 87.5, female: 12.5 })

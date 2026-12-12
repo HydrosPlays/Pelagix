@@ -46,6 +46,7 @@ function NearItem({ near, onPick }: { near: NearAchievement; onPick: (id: string
       <button
         type="button"
         className={cx('ach-near__item', `ach-tier--${def.tier}`)}
+        data-cut=""
         aria-label={t('achievements.near.item', { title: def.title, current: state.current, target: state.target })}
         onClick={() => onPick(def.id)}
       >
@@ -97,14 +98,14 @@ export function AchievementsHero({ summary, onPick }: AchievementsHeroProps) {
         </div>
 
         <div className="ach-stats">
-          <div className="ach-stat" data-enter>
+          <div className="ach-stat" data-cut="" data-enter>
             <div className="u-eyebrow">{t('achievements.hero.points')}</div>
             <div className="ach-stat__value">
               <NumberTicker value={points} className="ach-stat__number" />
               <span className="ach-stat__of">{t('achievements.hero.pointsOf', { total: maxPoints })}</span>
             </div>
           </div>
-          <div className="ach-stat ach-stat--ring" data-enter>
+          <div className="ach-stat ach-stat--ring" data-cut="" data-enter>
             <ProgressRing value={total > 0 ? unlocked / total : 0} size={72} tone="gold" label={t('achievements.unlocked.label')} valueText={t('achievements.unlocked.value', { unlocked, total })}>
               <span className="ach-stat__percent">{percent(unlocked, total, 0)}</span>
             </ProgressRing>

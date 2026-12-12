@@ -278,20 +278,20 @@ function NoticePreviews() {
           })}
         </div>
         {/* The card of the start-up error (shell/BootScreen), with the notice where `BootError` puts it. */}
-        <div className="boot__error kit-upd-boot">
-          <span className="boot__error-icon">
+        <div className="boot-error kit-upd-boot">
+          <span className="boot-error__icon">
             <Icon name="warning" size={28} />
           </span>
-          <h3 className="boot__error-title">Your save could not be loaded</h3>
-          <p className="boot__error-hint">Nothing has been overwritten. Make sure the save file is readable, then try again.</p>
-          <div className="boot__error-actions">
+          <h3 className="boot-error__title">Your save could not be loaded</h3>
+          <p className="boot-error__hint">Nothing has been overwritten. Make sure the save file is readable, then try again.</p>
+          <div className="boot-error__actions">
             <Button variant="primary" icon="refresh">
               Try again
             </Button>
             <Button variant="ghost">Reload app</Button>
           </div>
           {first && (
-            <div className="boot__error-notice">
+            <div className="boot-error__notice">
               <UpdateNoticeView info={first} onOpen={opened} />
             </div>
           )}

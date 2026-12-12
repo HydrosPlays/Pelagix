@@ -163,7 +163,7 @@ const messages = {
   'grid.labelShiny': 'Shiny Living Dex slots',
   'grid.labelHome': 'HOME Dex slots',
   'grid.labelHomeShiny': 'Shiny HOME Dex slots',
-  'grid.hint': 'Use the arrow keys to move between slots and Enter to open one.',
+  'grid.hint': 'Use the arrow keys to move between slots; the selected slot is shown beside the boxes. Enter goes to its actions.',
   'grid.hintHome': 'Use the arrow keys to move between slots. Enter marks a caught Pokémon as in Pokémon HOME, or opens the slot when it holds several entries or none.',
   // Heading of the slots that belong to no generation.
   'grid.otherPokemon': 'Other Pokémon',
@@ -194,7 +194,23 @@ const messages = {
   'toolbar.missingOnly.unavailable': 'Off while “Stored in” is filtering: a missing slot holds no Pokémon to be stored.',
   'find.bodyStored': '{name} is not stored there, so “Stored in” was set back to Anywhere.',
   'empty.stored.title': 'Nothing stored there',
-  'empty.stored.description': 'No caught Pokémon in this view has that storage location. You set it in the details of an entry.'
+  'empty.stored.description': 'No caught Pokémon in this view has that storage location. You set it in the details of an entry.',
+
+  // ---- The side column: the selected slot (projector), the box picker, the rail's jog wheel. {cell} is the slot's place in its box ("B3").
+  'toolbar.label': 'Layout and filters',
+  'picker.complete': '{complete}/{count} complete',
+  'panel.title': 'Selected slot',
+  'panel.place': '{box} · {cell}',
+  'panel.game': 'Game',
+  'panel.date': 'Caught',
+  'panel.ball': 'Ball',
+  'panel.entries': 'Entries',
+  'panel.allEntries': { one: '{count} entry', other: '{count} entries' },
+  'jog.label': 'Boxes, {number} of {count}',
+  'jog.labelNone': 'Boxes',
+  'jog.previous': 'Previous box: {box}',
+  'jog.next': 'Next box: {box}',
+  'side.label': 'Selected slot and navigation'
 } satisfies Messages
 
 export default messages

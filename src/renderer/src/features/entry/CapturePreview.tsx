@@ -97,7 +97,9 @@ export function CapturePreview({ entry, spritePath, types, noGame, ref }: Captur
 
   return (
     <div className="ee-preview">
-      <div className="u-eyebrow">{t('entry.preview.eyebrow')}</div>
+      <div className="hud-hd ee-preview__head">
+        <span className="hud-hd__title">{t('entry.preview.eyebrow')}</span>
+      </div>
       <div ref={stageRef} className="ee-cap">
         <SpriteStage glow={types[0] ? typeColor(types[0]) : undefined} glow2={types[1] ? typeColor(types[1]) : undefined} brackets={false} className={cx('ee-cap__stage', entry.shiny && 'is-shiny')}>
           <div ref={spriteRef} className="ee-cap__sprite">

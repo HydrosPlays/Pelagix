@@ -87,7 +87,7 @@ export function SettingRow({ label, description, children, className }: { label:
 /** A label and a value in a facts list. Render inside `<dl className="settings-facts">`. */
 export function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="settings-fact">
+    <div className="settings-fact" data-cut="">
       <dt>{label}</dt>
       <dd>{children}</dd>
     </div>

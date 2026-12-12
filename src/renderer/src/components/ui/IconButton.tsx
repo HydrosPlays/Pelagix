@@ -2,6 +2,7 @@ import type { ComponentPropsWithRef } from 'react'
 import { cx } from './cx'
 import { renderIconSlot, Spinner, type ControlSize, type IconSlot } from './Button'
 import { Tooltip, type TooltipPlacement } from './Tooltip'
+import './cut.css'
 import './IconButton.css'
 
 export type IconButtonVariant = 'ghost' | 'subtle' | 'primary' | 'catch' | 'danger'

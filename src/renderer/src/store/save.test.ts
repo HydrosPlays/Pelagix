@@ -505,6 +505,19 @@ describe('settings, rules and achievements', () => {
     expect(get().dirty).toBe(false)
   })
 
+  it('setSettings changes the shell and the assistant switch, and leaves them alone for invalid values', async () => {
+    const { get } = await ready()
+    get().setSettings({ shell: 'frost', assistant: false })
+    expect(get().save.settings).toEqual({ ...DEFAULT_SETTINGS, shell: 'frost', assistant: false })
+    await get().flush()
+    get().setSettings({ shell: 'rotom', assistant: 'off' } as never)
+    expect(get().save.settings.shell).toBe('frost')
+    expect(get().save.settings.assistant).toBe(false)
+    expect(get().dirty).toBe(false)
+    get().setSettings({ shell: 'frost' })
+    expect(get().dirty).toBe(false)
+  })
+
   it('unlockAchievements records new ids once and returns them', async () => {
     const { get } = await ready()
     expect(get().unlockAchievements(['first', 'second', 'first'], '2026-02-02T00:00:00.000Z')).toEqual(['first', 'second'])

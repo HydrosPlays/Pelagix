@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { DEFAULT_RULES, DEFAULT_SETTINGS, SAVE_VERSION, type CatchEntry, type SaveFile } from '@shared/save-types'
+import { DEFAULT_RULES, DEFAULT_SETTINGS, SAVE_VERSION, SHELL_IDS, type CatchEntry, type SaveFile } from '@shared/save-types'
 import {
   checkEntry, createApiBackend, createMemoryBackend, createStorageBackend, exportFileName, parseSave, parseSaveReport, sanitizeEntry, sanitizeRules,
   sanitizeSettings, SAVE_STORAGE_KEY, toStoredSave
@@ -37,7 +37,7 @@ const minimalEntry: CatchEntry = { id: 'b2', species: 1, form: 0, shiny: false, 
 const validSave: SaveFile = {
   version: SAVE_VERSION,
   entries: [fullEntry, minimalEntry],
-  settings: { rules: { ...DEFAULT_RULES, mega: true, regional: false }, theme: 'light', reduceMotion: true, trainerName: 'Ash' },
+  settings: { rules: { ...DEFAULT_RULES, mega: true, regional: false }, theme: 'light', shell: 'fan', reduceMotion: true, assistant: false, trainerName: 'Ash' },
   achievements: { 'first-catch': T1 },
   createdAt: T1,
   updatedAt: T2
@@ -49,7 +49,9 @@ function expectValidSave(save: SaveFile): void {
   expect(Object.keys(save.settings.rules).sort()).toEqual(Object.keys(DEFAULT_RULES).sort())
   expect(Object.values(save.settings.rules).every((v) => typeof v === 'boolean')).toBe(true)
   expect(['dark', 'light']).toContain(save.settings.theme)
+  expect(SHELL_IDS).toContain(save.settings.shell)
   expect(typeof save.settings.reduceMotion).toBe('boolean')
+  expect(typeof save.settings.assistant).toBe('boolean')
   expect(typeof save.settings.trainerName).toBe('string')
   expect(typeof save.achievements).toBe('object')
   expect(Number.isNaN(Date.parse(save.createdAt))).toBe(false)
@@ -130,6 +132,23 @@ describe('parseSave: valid and partial saves', () => {
     expect(report.recognized).toBe(true)
     expect(report.save.entries).toEqual([])
     expect(report.save.settings).toEqual({ ...DEFAULT_SETTINGS, theme: 'light' })
+  })
+
+  it('reads a save from before the Smart Dex frame (no shell, no assistant) as Heat with the assistant on', () => {
+    const save = parseSave({ version: 1, entries: [], settings: { theme: 'light', reduceMotion: false, trainerName: 'Ash' } }, NOW)
+    expect(save.settings.shell).toBe('heat')
+    expect(save.settings.assistant).toBe(true)
+    expect(save.settings.theme).toBe('light')
+  })
+
+  it('keeps every valid shell and falls back to Heat for anything else', () => {
+    for (const shell of SHELL_IDS) expect(parseSave({ version: 1, entries: [], settings: { shell } }, NOW).settings.shell).toBe(shell)
+    for (const shell of ['rotom', 'HEAT', '', 3, null, ['wash'], { id: 'wash' }]) expect(parseSave({ version: 1, entries: [], settings: { shell } }, NOW).settings.shell).toBe('heat')
+  })
+
+  it('keeps the assistant switch only when it is a boolean', () => {
+    expect(parseSave({ version: 1, entries: [], settings: { assistant: false } }, NOW).settings.assistant).toBe(false)
+    for (const assistant of ['no', 0, null, {}]) expect(parseSave({ version: 1, entries: [], settings: { assistant } }, NOW).settings.assistant).toBe(true)
   })
 
   it('fills missing rules and settings with defaults and ignores unknown or mistyped ones', () => {

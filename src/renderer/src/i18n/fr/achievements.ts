@@ -586,7 +586,7 @@ const messages: Translation<'achievements'> = {
   'secret-safari-rarity.description': 'Enregistrez un Leveinard, un Kangourex, un Insécateur, un Scarabrute, un Tauros ou un Minidraco dans une Safari Ball.',
   'secret-safari-rarity.hint': 'Les raretés du Parc Safari demandent de la patience.',
   'secret-under-the-truck.name': 'Sous le camion',
-  'secret-under-the-truck.description': 'Enregistrez un Mew de Rouge, Vert, Bleue ou Jaune.',
+  'secret-under-the-truck.description': 'Enregistrez un Mew de Rouge, Vert, Bleu ou Jaune.',
   'secret-under-the-truck.hint': 'On racontait qu’il se cachait près de l’Océane.',
   'secret-pokemon-day.name': 'Journée Pokémon',
   'secret-pokemon-day.description': 'Enregistrez une capture datée du 27 février.',

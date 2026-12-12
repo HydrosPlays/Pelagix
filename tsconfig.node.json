@@ -15,16 +15,8 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "types": ["node", "electron-vite/node"],
+    "types": ["node"],
     "paths": { "@shared/*": ["./src/shared/*"] }
   },
-  "include": [
-    "electron.vite.config.ts",
-    "vite.web.config.ts",
-    "vite.shared.ts",
-    "vitest.config.ts",
-    "src/main/**/*",
-    "src/preload/**/*",
-    "src/shared/**/*"
-  ]
+  "include": ["vite.config.ts", "vitest.config.ts", "src/shared/**/*", "scripts/**/*.ts"]
 }

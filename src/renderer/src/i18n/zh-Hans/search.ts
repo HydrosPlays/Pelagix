@@ -9,6 +9,8 @@ const messages: Translation<'search'> = {
   'footer.move': '<keys/> 移动',
   'footer.open': '<keys/> 打开',
   'footer.close': '<keys/> 关闭',
+  'footer.anywhere': '<keys/> 在任何页面',
+  'key.ctrl': 'Ctrl',
   'status.none': '没有结果',
   'status.count': { other: '{count} 个结果' },
 
@@ -23,13 +25,13 @@ const messages: Translation<'search'> = {
   'action.log': '为{name}记录捕获',
   'action.shiny.on': '开启异色视图',
   'action.shiny.off': '关闭异色视图',
-  'action.theme.light': '切换到浅色主题',
-  'action.theme.dark': '切换到深色主题',
+  'action.theme.light': '切换到浅色屏幕',
+  'action.theme.dark': '切换到全息屏幕',
   'action.motion.on': '开启减弱动态效果',
   'action.motion.off': '关闭减弱动态效果',
   'hint.on': '开',
   'hint.off': '关',
-  'hint.dark': '深色',
+  'hint.dark': '全息',
   'hint.light': '浅色',
 
   'toast.shiny.on': '异色视图已开启',
@@ -47,7 +49,7 @@ const messages: Translation<'search'> = {
   'keywords.page.settings': '设置 偏好 选项 规则 主题 导入 导出 备份 语言',
   'keywords.action.log': '记录 捕获 添加 新建 新增 抓到',
   'keywords.action.shiny': '切换 异色 闪光 视图 图片 渲染图',
-  'keywords.action.theme': '切换 主题 深色 浅色 暗色 亮色 外观 模式 夜间',
+  'keywords.action.theme': '屏幕 全息 切换 主题 深色 浅色 暗色 亮色 外观 模式 夜间',
   'keywords.action.motion': '切换 减弱 减少 动态 动画 动效',
   'keywords.logPhrase': '记录捕获'
 }

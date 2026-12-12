@@ -9,6 +9,8 @@ const messages: Translation<'search'> = {
   'footer.move': '<keys/> Bewegen',
   'footer.open': '<keys/> Öffnen',
   'footer.close': '<keys/> Schließen',
+  'footer.anywhere': '<keys/> auf jeder Seite',
+  'key.ctrl': 'Strg',
   'status.none': 'Keine Ergebnisse',
   'status.count': { one: '{count} Ergebnis', other: '{count} Ergebnisse' },
 
@@ -23,13 +25,13 @@ const messages: Translation<'search'> = {
   'action.log': 'Fang für {name} eintragen',
   'action.shiny.on': 'Schillernd-Ansicht einschalten',
   'action.shiny.off': 'Schillernd-Ansicht ausschalten',
-  'action.theme.light': 'Zum hellen Design wechseln',
-  'action.theme.dark': 'Zum dunklen Design wechseln',
+  'action.theme.light': 'Zum hellen Bildschirm wechseln',
+  'action.theme.dark': 'Zum Holo-Bildschirm wechseln',
   'action.motion.on': 'Reduzierte Bewegung einschalten',
   'action.motion.off': 'Reduzierte Bewegung ausschalten',
   'hint.on': 'An',
   'hint.off': 'Aus',
-  'hint.dark': 'Dunkel',
+  'hint.dark': 'Holo',
   'hint.light': 'Hell',
 
   'toast.shiny.on': 'Schillernd-Ansicht ist an',
@@ -47,7 +49,7 @@ const messages: Translation<'search'> = {
   'keywords.page.settings': 'einstellungen optionen regeln design sprache import export backup sicherung',
   'keywords.action.log': 'eintragen fang fangen hinzufügen neu neuer eintrag gefangen',
   'keywords.action.shiny': 'umschalten schillernd shiny ansicht sprites bilder',
-  'keywords.action.theme': 'umschalten wechseln design thema dunkel hell aussehen modus',
+  'keywords.action.theme': 'umschalten wechseln bildschirm holo design thema dunkel hell aussehen modus',
   'keywords.action.motion': 'umschalten reduzieren reduzierte bewegung animation animationen',
   'keywords.logPhrase': 'fang eintragen'
 }

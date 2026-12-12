@@ -9,6 +9,8 @@ const messages: Translation<'search'> = {
   'footer.move': '<keys/> 移動',
   'footer.open': '<keys/> 開啟',
   'footer.close': '<keys/> 關閉',
+  'footer.anywhere': '<keys/> 在任何頁面',
+  'key.ctrl': 'Ctrl',
   'status.none': '沒有結果',
   'status.count': { other: '{count} 個結果' },
 
@@ -23,13 +25,13 @@ const messages: Translation<'search'> = {
   'action.log': '記錄{name}的捕獲',
   'action.shiny.on': '開啟異色檢視',
   'action.shiny.off': '關閉異色檢視',
-  'action.theme.light': '切換為淺色主題',
-  'action.theme.dark': '切換為深色主題',
+  'action.theme.light': '切換為淺色螢幕',
+  'action.theme.dark': '切換為全像螢幕',
   'action.motion.on': '開啟減少動態效果',
   'action.motion.off': '關閉減少動態效果',
   'hint.on': '開啟',
   'hint.off': '關閉',
-  'hint.dark': '深色',
+  'hint.dark': '全像',
   'hint.light': '淺色',
 
   'toast.shiny.on': '異色檢視已開啟',
@@ -47,7 +49,7 @@ const messages: Translation<'search'> = {
   'keywords.page.settings': '設定 偏好 選項 規則 主題 語言 匯入 匯出 備份',
   'keywords.action.log': '記錄 紀錄 捕獲 捕捉 抓到 新增 加入',
   'keywords.action.shiny': '切換 異色 色違 閃光 檢視 圖片 圖像',
-  'keywords.action.theme': '切換 主題 深色 淺色 暗色 亮色 外觀 模式',
+  'keywords.action.theme': '螢幕 全像 切換 主題 深色 淺色 暗色 亮色 外觀 模式',
   'keywords.action.motion': '切換 減少 動態 動畫 效果',
   'keywords.logPhrase': '記錄捕獲'
 }

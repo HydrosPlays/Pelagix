@@ -52,7 +52,39 @@ const messages: Translation<'shell'> = {
   'language.title': 'Wähle deine Sprache',
   'language.description': 'Pelagix und die Namen von Pokémon, Spielen und Orten werden in dieser Sprache angezeigt. Du kannst sie später in den Einstellungen ändern.',
   'language.list': 'Sprache',
-  'language.confirm': 'Weiter'
+  'language.confirm': 'Weiter',
+
+  // Fenster-Schaltflächen und Drehrad
+  'window.label': 'Fenster',
+  'window.minimize': 'Minimieren',
+  'window.maximize': 'Maximieren',
+  'window.restore': 'Verkleinern',
+  'window.close': 'Schließen',
+  'jog.label': 'Vorheriges oder nächstes Pokémon',
+
+  // Assistent in der oberen Leiste
+  'assistant.greeting.morning': 'Guten Morgen, {name}!',
+  'assistant.greeting.afternoon': 'Guten Tag, {name}!',
+  'assistant.greeting.evening': 'Guten Abend, {name}!',
+  'assistant.home.start': '{greeting} Trag deinen ersten Fang ein, ich zähle mit.',
+  'assistant.home.closest': { one: '{greeting} <b>{region}</b> fehlt nur noch {count} Pokémon.', other: '{greeting} <b>{region}</b> fehlen nur noch {count} Pokémon.' },
+  'assistant.home.left': { one: '{greeting} Noch <b>{count}</b> Platz ist frei.', other: '{greeting} Noch <b>{count}</b> Plätze sind frei.' },
+  'assistant.home.complete': '{greeting} Jeder Platz ist gefüllt. Dein Living Dex ist vollständig!',
+  'assistant.dex': 'Mit <b>Strg + K</b> findest du jedes Pokémon nach Name oder Nummer, auf jeder Seite.',
+  'assistant.species.caught': '<b>{name}</b> ist in deinem Living Dex.',
+  'assistant.species.missing': '<b>{name}</b> fehlt dir noch. Wo du es findest, steht auf dieser Seite.',
+  'assistant.living': { one: 'Noch <b>{count}</b> Platz ist leer.', other: 'Noch <b>{count}</b> Plätze sind leer.' },
+  'assistant.living.complete': 'Jede Box ist voll. Stark!',
+  'assistant.homedex': { one: '<b>{count}</b> Pokémon ist gefangen, aber noch nicht in HOME.', other: '<b>{count}</b> Pokémon sind gefangen, aber noch nicht in HOME.' },
+  'assistant.homedex.done': 'Alles, was du gefangen hast, ist in HOME.',
+  'assistant.homedex.empty': 'Trag einen Fang ein, dann zeigt diese Seite, ob er in Pokémon HOME ist.',
+  'assistant.journal': { one: 'Bisher {count} Eintrag. Der neueste steht oben.', other: 'Bisher {count} Einträge. Die neuesten stehen oben.' },
+  'assistant.achievements': '<b>{unlocked}</b> von {total} Erfolgen freigeschaltet.',
+  'assistant.settings': 'Gehäusefarbe, Bildschirm und Sprache findest du unter Darstellung.',
+  'assistant.catch.new': { one: '<b>{name}</b> füllt einen neuen Platz. Noch {count}.', other: '<b>{name}</b> füllt einen neuen Platz. Noch {count}.' },
+  'assistant.catch.shiny': 'Ein schillerndes <b>{name}</b>! Eingetragen.',
+  'assistant.catch.again': '<b>{name}</b> eingetragen. Der Platz war schon gefüllt.',
+  'assistant.catch.complete': '<b>{name}</b> war das letzte. Dein Living Dex ist vollständig!'
 }
 
 export default messages

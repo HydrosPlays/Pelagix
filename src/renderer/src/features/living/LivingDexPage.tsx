@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'wouter'
 import { Sprite } from '@renderer/components/pokemon'
-import { Button, EmptyState, Icon, IconButton, useScrollParent, type SelectOption } from '@renderer/components/ui'
+import { Button, EmptyState, IconButton, useScrollParent, type SelectOption } from '@renderer/components/ui'
 import { orderedCollection, type DexOrder } from '@renderer/domain/debut'
 import { sectionsOf, useGameView } from '@renderer/domain/gamedex'
 import { slotTarget, type LivingSlot } from '@renderer/domain/slots'
-import { GameDexBar } from '@renderer/features/pokedex/GamePicker'
 import { rich, t, useT } from '@renderer/i18n'
 import { gameShortName, speciesName } from '@renderer/i18n/terms'
 import { burst, flipIn, pulse } from '@renderer/lib/anim'
@@ -15,22 +14,26 @@ import { navigate, paths } from '@renderer/shell/router'
 import { useEntries } from '@renderer/store/save'
 import { toast, useUiStore } from '@renderer/store/ui'
 import { focusIsLost, whenPageReleased } from './focus'
+import { boxJogView, useBoxJog } from './jog'
 import { LivingGrid, type LivingGridHandle } from './LivingGrid'
 import { LivingHero } from './LivingHero'
 import { LivingToolbar } from './LivingToolbar'
 import {
-  BOX_SIZE, boxIndexAt, boxMetrics, boxName, buildBoxes, computeStats, filledIn, generationSpans, layoutBoxes, layoutList, listMetrics, neighbour, rulesKey, slotGenerations, slotIndexByKey, slotInfo,
+  BOX_SIZE, boxIndexAt, boxMetrics, boxName, buildBoxes, computeStats, filledIn, generationSpans, layoutBoxes, layoutList, listMetrics, neighbour, pageBox, rulesKey, slotGenerations, slotIndexByKey, slotInBox, slotInfo,
   type BoxModel, type LivingLayout, type LivingMode, type LivingView
 } from './model'
+import { BoxPicker, FindField, JumpStrip } from './Navigator'
+import { Banner, GameRow } from './parts'
 import { orderOf, useLivingPrefs } from './prefs'
 import { SlotDrawer } from './SlotDrawer'
+import { SlotPanel } from './SlotPanel'
 import { storedChoices, storedSlots, type StoredFilter } from './stored'
 import { useElementHeight, useElementWidth, useStuckFlag } from './windowing'
 import './LivingDexPage.css'
 
 const NO_LAYOUT: LivingLayout = layoutList([], [], listMetrics(0))
 
-const BURST_REGULAR = ['var(--accent-2)', 'var(--accent-3)', 'var(--ball-white)', 'var(--catch)'] as const
+const BURST_REGULAR = ['var(--acc)', 'var(--neon)', 'var(--ball-white)', 'var(--catch)'] as const
 const BURST_GOLD = ['var(--gold)', 'var(--gold-text)', 'var(--ball-white)'] as const
 
 interface SizeNotice {
@@ -39,9 +42,18 @@ interface SizeNotice {
   rulesChanged: boolean
 }
 
+/** The slot selected when the page was last left, so coming back shows the same one (this session only). */
+let lastSelected: string | null = null
+
+/** Brings keyboard focus to the side panel's main action (Enter on a slot). */
+function focusPanel(): void {
+  requestAnimationFrame(() => document.querySelector<HTMLElement>('.ld-panel [data-panel-primary]')?.focus())
+}
+
 /**
  * The Living Dex: every slot the user's rules ask for, thirty to a box like Pokémon HOME, in a
- * regular and a shiny edition. Slots open a drawer to log a catch into exactly that slot.
+ * regular and a shiny edition. The boxes scroll on the left; the selected slot is projected in the
+ * side column, with the way to log a catch into exactly that slot, and the navigator under it.
  */
 export default function LivingDexPage() {
   useT()
@@ -74,18 +86,18 @@ export default function LivingDexPage() {
   const width = useElementWidth(frameRef, hasSlots)
   const toolbarHeight = useElementHeight(toolbarRef, hasSlots)
 
-  const [focusIndex, setFocusIndex] = useState(0)
+  const { slots } = collection
+  const indexOf = slotIndexByKey(slots)
+  const [focusIndex, setFocusIndex] = useState(() => (lastSelected !== null ? (indexOf.get(lastSelected) ?? 0) : 0))
   const [foundKey, setFoundKey] = useState<string | null>(null)
   const [flashIndex, setFlashIndex] = useState(-1)
   const [drawerKey, setDrawerKey] = useState<string | null>(null)
   const [visible, setVisible] = useState<readonly [number, number]>([-1, -1])
   const [notice, setNotice] = useState<SizeNotice | null>(null)
 
-  const { slots } = collection
   const filled = filledIn(collection, mode)
   const boxes = buildBoxes(slots)
   const sections = sectionsOf(slots)
-  const indexOf = slotIndexByKey(slots)
   const gens = slotGenerations(dex, slots)
   const stats = useMemo(() => computeStats(dex, slots, filled), [dex, slots, filled])
   const complete = stats.slots > 0 && stats.filled === stats.slots
@@ -106,14 +118,20 @@ export default function LivingDexPage() {
   const columns = 'perRow' in metrics ? metrics.perRow : metrics.cols
 
   const shown = useCallback((index: number): boolean => (layout.rowOf[index] ?? -1) >= 0, [layout])
-  const focus = shown(focusIndex) ? focusIndex : (layout.order[0] ?? -1)
+  // The selected slot: the grid's tab stop. Before the layout is measured it is the remembered one.
+  const focus = shown(focusIndex) ? focusIndex : layout.order.length > 0 ? (layout.order[0] ?? -1) : width <= 0 && focusIndex < slots.length ? focusIndex : -1
+  const selectedSlot = focus >= 0 ? (slots[focus] ?? null) : null
   const foundIndex = foundKey !== null ? (indexOf.get(foundKey) ?? -1) : -1
   const drawerIndex = drawerKey !== null ? (indexOf.get(drawerKey) ?? -1) : -1
   const drawerSlot = drawerIndex >= 0 ? (slots[drawerIndex] ?? null) : null
 
+  useEffect(() => {
+    if (selectedSlot) lastSelected = selectedSlot.key
+  }, [selectedSlot])
+
   // Everything the delayed callbacks below need, as it is now.
-  const live = useRef({ layout, mode, stats, boxes, slots })
-  live.current = { layout, mode, stats, boxes, slots }
+  const live = useRef({ layout, mode, stats, boxes, slots, focus })
+  live.current = { layout, mode, stats, boxes, slots, focus }
   const alive = useRef(true)
   useEffect(() => {
     alive.current = true
@@ -204,7 +222,7 @@ export default function LivingDexPage() {
         for (const b of doneBoxes) {
           later(620, () => {
             const panel = gridRef.current?.boxElement(b)
-            const badge = panel?.querySelector('.living-box__status')
+            const badge = panel?.querySelector('.ld-box__status')
             if (!panel || !badge) return
             panel.setAttribute('data-celebrate', '')
             later(1500, () => panel.removeAttribute('data-celebrate'))
@@ -278,18 +296,30 @@ export default function LivingDexPage() {
 
   // ---------------------------------------------------------------- navigation inside the page
 
-  const jumpTo = useCallback(
-    (index: number) => {
-      if (index < 0) return
-      setFocusIndex(index)
-      gridRef.current?.scrollToSlot(index, { align: 'start', smooth: true })
-    },
-    [setFocusIndex]
-  )
+  /** Selects a slot and scrolls to it (a generation chip, a section, a box from the picker). */
+  const jumpTo = useCallback((index: number, align: 'start' | 'nearest' = 'start') => {
+    if (index < 0) return
+    setFocusIndex(index)
+    gridRef.current?.scrollToSlot(index, { align, smooth: true })
+  }, [])
 
   const onJumpGen = (gen: number): void => jumpTo(layout.order.find((index) => gens[index] === gen) ?? -1)
-  const onJumpBox = (boxIndex: number): void => jumpTo(layout.order.find((index) => index >= (boxes[boxIndex]?.start ?? 0)) ?? layout.order[layout.order.length - 1] ?? -1)
   const onJumpSection = (section: number): void => jumpTo(layout.order.find((index) => index >= (sections[section]?.start ?? 0)) ?? -1)
+  const onPickBox = (boxIndex: number): void => {
+    const target = slotInBox(layout, boxes, boxIndex, focus)
+    // A box the filter hides: the next slot that is shown, as the old box index did.
+    jumpTo(target >= 0 ? target : (layout.order.find((index) => index >= (boxes[boxIndex]?.start ?? 0)) ?? layout.order[layout.order.length - 1] ?? -1))
+  }
+
+  // The jog wheel in the rail pages through the boxes, keeping the selection's place in the box.
+  useBoxJog(
+    hasSlots ? boxJogView(layout, boxes, focus) : null,
+    (step) => {
+      const now = live.current
+      const target = pageBox(now.layout, now.boxes, now.focus, step)
+      if (target >= 0) jumpTo(target, 'nearest')
+    }
+  )
 
   // Switching the view or the filter re-flows everything: once scrolled into the boxes, stay with the slot that led the screen.
   // The slot is remembered by key: a change of order moves it to another index.
@@ -341,23 +371,27 @@ export default function LivingDexPage() {
     }
   }
 
-  // ---------------------------------------------------------------- the drawer
+  // ---------------------------------------------------------------- the panel and the drawer
 
-  const openSlot = useCallback(
-    (index: number) => {
-      const slot = live.current.slots[index]
-      if (!slot) return
-      setFocusIndex(index)
-      setDrawerKey(slot.key)
-    },
-    [setFocusIndex]
-  )
+  /** Enter on a slot takes the keyboard to its actions in the side panel; a click only selects it. */
+  const onOpen = useCallback((index: number, keyboard: boolean) => {
+    setFocusIndex(index)
+    if (keyboard) focusPanel()
+  }, [])
+
+  const openEntries = (slot: LivingSlot): void => {
+    const index = indexOf.get(slot.key)
+    if (index !== undefined) setFocusIndex(index)
+    setDrawerKey(slot.key)
+  }
 
   const stepDrawer = (step: 1 | -1): (() => void) | undefined => {
     const next = drawerIndex >= 0 ? neighbour(layout.order, drawerIndex, step) : -1
-    if (next < 0) return undefined
+    const slot = slots[next]
+    if (next < 0 || !slot) return undefined
     return () => {
-      openSlot(next)
+      setFocusIndex(next)
+      setDrawerKey(slot.key)
       gridRef.current?.scrollToSlot(next, { align: 'nearest' })
     }
   }
@@ -391,6 +425,8 @@ export default function LivingDexPage() {
     useUiStore.getState().openCreate({ ...slotTarget(slot), ...(mode === 'shiny' && { shiny: true }), ...(game !== null && { game }) })
   }
 
+  const onPokedex = (slot: LivingSlot): void => navigate(paths.species(slot.species, slot.form))
+
   // The entry editor closed: its own focus restore points at the drawer that is gone, so take focus back.
   const wasEditing = useRef(editorOpen)
   useEffect(() => {
@@ -398,7 +434,7 @@ export default function LivingDexPage() {
     wasEditing.current = editorOpen
   }, [editorOpen, drawerKey, refocus])
 
-  // ---------------------------------------------------------------- toolbar wiring
+  // ---------------------------------------------------------------- side column wiring
 
   const searchOptions = useMemo<SelectOption<string>[]>(
     () =>
@@ -415,10 +451,10 @@ export default function LivingDexPage() {
 
   const onVisible = useCallback((first: number, last: number) => setVisible((old) => (old[0] === first && old[1] === last ? old : [first, last])), [])
 
-  // The toolbar grows a shadow once it has stuck to the top of the scroller.
+  // The toolbar is marked once it has stuck to the top of the scroller.
   useStuckFlag(scroller, toolbarRef, hasSlots)
 
-  // The generation tabs follow what is in the middle of the screen, not the row just leaving at the top.
+  // The generation chips follow what is in the middle of the screen, not the row just leaving at the top.
   const currentGen = visible[0] >= 0 ? (gens[Math.floor((visible[0] + Math.max(visible[0], visible[1])) / 2)] ?? 0) : (stats.gens[0]?.gen ?? 0)
   const nothingMissing = missingOnly && layout.order.length === 0 && ready
   const nothingStored = matching !== null && layout.order.length === 0 && ready
@@ -433,151 +469,170 @@ export default function LivingDexPage() {
   }
 
   return (
-    <div className={`page living${mode === 'shiny' ? ' is-shiny' : ''}`}>
-      <LivingHero mode={mode} onMode={(next) => setDexView({ shinyView: next === 'shiny' })} stats={stats} totals={collection.totals} shinySpecies={collection.speciesShiny.size} rules={collection.rules} boxes={boxes.length} game={gameName} />
+    <div className={`page ld${mode === 'shiny' ? ' is-shiny' : ''}`}>
+      <div className="ld-main">
+        <LivingHero mode={mode} onMode={(next) => setDexView({ shinyView: next === 'shiny' })} stats={stats} totals={collection.totals} shinySpecies={collection.speciesShiny.size} rules={collection.rules} boxes={boxes.length} game={gameName}>
+          <GameRow dex={dex} game={game} onGame={gameView.setGame} />
+        </LivingHero>
 
-      <GameDexBar dex={dex} game={game} onGame={gameView.setGame} />
+        {notice && (
+          <Banner
+            tone="info"
+            icon="info"
+            status
+            action={
+              <>
+                <Link href={paths.settings()} className="ld-banner__link">
+                  {t('living.notice.review')}
+                </Link>
+                <IconButton icon="close" size="sm" label={t('living.notice.dismiss')} onClick={() => setNotice(null)} />
+              </>
+            }
+          >
+            {rich(notice.rulesChanged ? 'living.notice.rules' : 'living.notice.data', bold, { count: notice.now, before: notice.was })}
+          </Banner>
+        )}
 
-      {notice && (
-        <div className="living-banner living-banner--info" role="status">
-          <Icon name="info" size={18} />
-          <p>{rich(notice.rulesChanged ? 'living.notice.rules' : 'living.notice.data', bold, { count: notice.now, before: notice.was })}</p>
-          <Link href={paths.settings()} className="living-banner__link">
-            {t('living.notice.review')}
-          </Link>
-          <IconButton icon="close" size="sm" label={t('living.notice.dismiss')} onClick={() => setNotice(null)} />
-        </div>
-      )}
-
-      {complete ? (
-        <div className="living-banner living-banner--gold" role="status">
-          <Icon name="trophy" size={20} />
-          <p>
+        {complete ? (
+          <Banner tone="gold" icon="trophy" status>
             {gameName === undefined
               ? rich(mode === 'shiny' ? 'living.complete.shinyAll' : 'living.complete.all', bold, { count: stats.slots })
               : rich(mode === 'shiny' ? 'living.complete.shinyGame' : 'living.complete.game', bold, { count: stats.slots, game: gameName })}
-          </p>
-        </div>
-      ) : entryCount === 0 ? (
-        <div className="living-banner living-banner--accent">
-          <Icon name="pokeball" size={20} />
-          <p>{rich('living.waiting', bold)}</p>
-          <Button variant="primary" icon="dex" onClick={() => navigate(paths.dex())}>
-            {t('living.openPokedex')}
-          </Button>
-        </div>
-      ) : gameName !== undefined && stats.slots > 0 && stats.filled === 0 ? (
-        <div className={`living-banner ${mode === 'shiny' ? 'living-banner--gold' : 'living-banner--accent'}`}>
-          <Icon name={mode === 'shiny' ? 'sparkle' : 'pokeball'} size={20} />
-          <p>{rich(mode === 'shiny' ? 'living.gameEmptyShiny' : 'living.gameEmpty', bold, { game: gameName })}</p>
-          <Button variant="subtle" icon="close" onClick={() => gameView.setGame(null)}>
-            {t('pokedex.game.showAll')}
-          </Button>
-        </div>
-      ) : mode === 'shiny' && stats.filled === 0 ? (
-        <div className="living-banner living-banner--gold">
-          <Icon name="sparkle" size={20} />
-          <p>{rich('living.noShiny', bold, { count: collection.totals.caught })}</p>
-          {firstMissing >= 0 && (
-            <Button variant="subtle" icon="plus" onClick={() => openSlot(firstMissing)}>
-              {t('living.logShiny')}
-            </Button>
-          )}
-        </div>
-      ) : null}
-
-      {collection.unplaced.length > 0 && (
-        <p className="living-aside">
-          <Icon name="help" size={15} />
-          <span>{rich('living.unplaced', { link: (text) => <Link href={paths.journal()}>{text}</Link> }, { count: collection.unplaced.length })}</span>
-        </p>
-      )}
-
-      <LivingToolbar
-        ref={toolbarRef}
-        mode={mode}
-        view={view}
-        onView={(next) => relayout({ view: next })}
-        order={order}
-        onOrder={(next) => relayout({ order: next })}
-        orderUnavailable={game !== null}
-        missingOnly={missingOnly}
-        onMissingOnly={(on) => relayout({ missingOnly: on })}
-        stored={stored}
-        storedChoices={choices}
-        onStored={(filter) => relayout(filter === null ? { stored: undefined } : { stored: filter, missingOnly: false })}
-        stats={stats}
-        boxes={boxes}
-        visible={visible}
-        currentGen={currentGen}
-        searchOptions={searchOptions}
-        found={foundKey}
-        onFind={onFind}
-        onJumpGen={onJumpGen}
-        onJumpBox={onJumpBox}
-        sections={sections}
-        onJumpSection={onJumpSection}
-      />
-
-      <div ref={frameRef} className="living-frame">
-        {slots.length === 0 ? (
-          <EmptyState
-            icon="gamepad"
-            tone="neutral"
-            title={gameName === undefined ? t('living.empty.game.titleUnknown') : t('living.empty.game.title', { game: gameName })}
-            description={t('living.empty.game.description')}
+          </Banner>
+        ) : entryCount === 0 ? (
+          <Banner
+            tone="accent"
+            icon="pokeball"
+            action={
+              <Button variant="primary" icon="dex" onClick={() => navigate(paths.dex())}>
+                {t('living.openPokedex')}
+              </Button>
+            }
+          >
+            {rich('living.waiting', bold)}
+          </Banner>
+        ) : gameName !== undefined && stats.slots > 0 && stats.filled === 0 ? (
+          <Banner
+            tone={mode === 'shiny' ? 'gold' : 'accent'}
+            icon={mode === 'shiny' ? 'sparkle' : 'pokeball'}
             action={
               <Button variant="subtle" icon="close" onClick={() => gameView.setGame(null)}>
                 {t('pokedex.game.showAll')}
               </Button>
             }
-          />
-        ) : nothingStored ? (
-          <EmptyState
-            icon="box"
-            tone="neutral"
-            title={t('living.empty.stored.title')}
-            description={t('living.empty.stored.description')}
-            action={
-              <Button variant="subtle" icon="eye" onClick={() => setPrefs({ stored: undefined })}>
-                {t('living.empty.showEverySlot')}
-              </Button>
-            }
-          />
-        ) : nothingMissing ? (
-          <EmptyState
+          >
+            {rich(mode === 'shiny' ? 'living.gameEmptyShiny' : 'living.gameEmpty', bold, { game: gameName })}
+          </Banner>
+        ) : mode === 'shiny' && stats.filled === 0 ? (
+          <Banner
             tone="gold"
-            icon="trophy"
-            title={t('living.empty.nothingMissing.title')}
-            description={mode === 'shiny' ? t('living.empty.nothingMissing.descriptionShiny') : t('living.empty.nothingMissing.description')}
+            icon="sparkle"
             action={
-              <Button variant="subtle" icon="eye" onClick={() => setPrefs({ missingOnly: false })}>
-                {t('living.empty.showEverySlot')}
-              </Button>
+              firstMissing >= 0 ? (
+                <Button
+                  variant="subtle"
+                  icon="plus"
+                  onClick={() => {
+                    jumpTo(firstMissing, 'nearest')
+                    focusPanel()
+                  }}
+                >
+                  {t('living.logShiny')}
+                </Button>
+              ) : undefined
             }
-          />
-        ) : (
-          <LivingGrid
-            ref={gridRef}
-            collection={collection}
-            mode={mode}
-            layout={layout}
-            cell={metrics.cell}
-            columns={columns}
-            stats={stats}
-            quietFilled={missingOnly && view === 'boxes'}
-            matching={view === 'boxes' ? matching : null}
-            countMissing={missingOnly}
-            scroller={scroller}
-            inset={toolbarHeight}
-            focusIndex={focus}
-            foundIndex={flashIndex >= 0 ? flashIndex : foundIndex}
-            onFocusIndex={setFocusIndex}
-            onOpen={openSlot}
-            onVisible={onVisible}
-          />
+          >
+            {rich('living.noShiny', bold, { count: collection.totals.caught })}
+          </Banner>
+        ) : null}
+
+        {collection.unplaced.length > 0 && (
+          <p className="ld-aside">{rich('living.unplaced', { link: (text) => <Link href={paths.journal()}>{text}</Link> }, { count: collection.unplaced.length })}</p>
         )}
+
+        <LivingToolbar
+          ref={toolbarRef}
+          mode={mode}
+          view={view}
+          onView={(next) => relayout({ view: next })}
+          order={order}
+          onOrder={(next) => relayout({ order: next })}
+          orderUnavailable={game !== null}
+          missingOnly={missingOnly}
+          onMissingOnly={(on) => relayout({ missingOnly: on })}
+          missing={stats.slots - stats.filled}
+          stored={stored}
+          storedChoices={choices}
+          onStored={(filter) => relayout(filter === null ? { stored: undefined } : { stored: filter, missingOnly: false })}
+        />
+
+        <div ref={frameRef} className="ld-frame">
+          {slots.length === 0 ? (
+            <EmptyState
+              icon="gamepad"
+              tone="neutral"
+              title={gameName === undefined ? t('living.empty.game.titleUnknown') : t('living.empty.game.title', { game: gameName })}
+              description={t('living.empty.game.description')}
+              action={
+                <Button variant="subtle" icon="close" onClick={() => gameView.setGame(null)}>
+                  {t('pokedex.game.showAll')}
+                </Button>
+              }
+            />
+          ) : nothingStored ? (
+            <EmptyState
+              icon="box"
+              tone="neutral"
+              title={t('living.empty.stored.title')}
+              description={t('living.empty.stored.description')}
+              action={
+                <Button variant="subtle" icon="eye" onClick={() => setPrefs({ stored: undefined })}>
+                  {t('living.empty.showEverySlot')}
+                </Button>
+              }
+            />
+          ) : nothingMissing ? (
+            <EmptyState
+              tone="gold"
+              icon="trophy"
+              title={t('living.empty.nothingMissing.title')}
+              description={mode === 'shiny' ? t('living.empty.nothingMissing.descriptionShiny') : t('living.empty.nothingMissing.description')}
+              action={
+                <Button variant="subtle" icon="eye" onClick={() => setPrefs({ missingOnly: false })}>
+                  {t('living.empty.showEverySlot')}
+                </Button>
+              }
+            />
+          ) : (
+            <LivingGrid
+              ref={gridRef}
+              collection={collection}
+              mode={mode}
+              layout={layout}
+              cell={metrics.cell}
+              columns={columns}
+              stats={stats}
+              quietFilled={missingOnly && view === 'boxes'}
+              matching={view === 'boxes' ? matching : null}
+              countMissing={missingOnly}
+              scroller={scroller}
+              inset={toolbarHeight}
+              focusIndex={focus}
+              foundIndex={flashIndex >= 0 ? flashIndex : foundIndex}
+              onFocusIndex={setFocusIndex}
+              onOpen={onOpen}
+              onVisible={onVisible}
+            />
+          )}
+        </div>
       </div>
+
+      <aside className="ld-side" aria-label={t('living.side.label')}>
+        <FindField options={searchOptions} found={foundKey} onFind={onFind} />
+        <SlotPanel slot={selectedSlot} index={focus} collection={collection} mode={mode} onEntries={openEntries} onLog={onLog} onFind={onPokedex} onBack={() => gridRef.current?.focusSlot(focus)} />
+        <JumpStrip stats={stats} currentGen={currentGen} onJumpGen={onJumpGen} sections={sections} onJumpSection={onJumpSection} />
+        <BoxPicker mode={mode} boxes={boxes} stats={stats} layout={layout} selected={focus} visible={visible} onPick={onPickBox} />
+      </aside>
 
       <SlotDrawer
         slot={drawerSlot}
@@ -588,7 +643,7 @@ export default function LivingDexPage() {
         onPrevious={stepDrawer(-1)}
         onNext={stepDrawer(1)}
         onLog={onLog}
-        onFind={(slot) => navigate(paths.species(slot.species, slot.form))}
+        onFind={onPokedex}
       />
     </div>
   )

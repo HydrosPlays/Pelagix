@@ -1,297 +1,460 @@
 /*
- * Home dashboard. Prefix: home-. Everything is sized from the page's own width (container "home"),
- * not the window, because the navigation rail changes width on its own breakpoint.
+ * Home in the Smart Dex style: two columns on the holo screen, HUD headers, chamfered panels.
+ * Prefix: dh- for the new parts; home- for the panels carried over from the earlier dashboard
+ * (games, activity, types, balls), restyled here. Sizes follow each column's own width
+ * (container "dhcol").
  */
 
-.home {
-  container: home / inline-size;
-}
-
-/* ================================================================ hero */
-
-.home-hero__panel,
-.home-welcome__panel {
-  overflow: hidden;
-}
-
-/* Two soft pools of light: one behind the emblem, one behind the ring. */
-.home-hero__wash {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(46% 120% at 10% 38%, var(--backdrop-glow-1), transparent 72%),
-    radial-gradient(34% 100% at 86% 34%, var(--accent-soft), transparent 74%);
-  pointer-events: none;
-}
-
-/* Scan grid, fading in towards the readout on the right. */
-.home-hero__scan {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(var(--scan-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--scan-grid) 1px, transparent 1px);
-  background-position: right top;
-  background-size: 28px 28px;
-  mask-image: linear-gradient(100deg, transparent 38%, black 100%);
-  pointer-events: none;
-}
-
-.home-hero__main {
-  position: relative;
+.dh {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--sp-8);
-  padding: var(--sp-6) var(--sp-8);
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: 8px 48px;
+  align-items: start;
+  max-width: 1560px;
+  padding-top: 26px;
 }
 
-/* A fixed box: the artwork is fitted into it whatever its proportions, so nothing moves when it loads. */
-.home-hero__logo {
-  width: 236px;
-  height: 178px;
+/* At the smallest window the two columns stay: each tightens itself (container "dhcol"). */
+@media (max-width: 1180px) {
+  .dh {
+    column-gap: 28px;
+  }
 }
 
-.home-hero__logo-img,
-.home-welcome__logo-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 12px 22px var(--backdrop-glow-1));
+.dh-col {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  min-width: 0;
+  container: dhcol / inline-size;
 }
 
-.home-hero__copy {
+.dh-sec {
   min-width: 0;
 }
 
-.home-hero__title {
-  margin-top: var(--sp-1);
-  font-size: var(--fs-3xl);
-  font-weight: var(--fw-bold);
-  line-height: var(--lh-tight);
+.dh-aside-dim {
+  color: var(--dim);
+}
+
+.dh .home-more {
+  margin: -3px -6px;
+  padding: 3px 6px;
+  border-radius: 0;
+  color: var(--neon-ink);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+}
+
+.dh .home-more:hover {
+  background: var(--accent-softer);
+}
+
+/* ================================================================ progress: rings */
+
+.dh-rings {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 26px;
+  align-items: center;
+}
+
+@container dhcol (max-width: 520px) {
+  .dh-rings {
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: 18px;
+  }
+}
+
+.dh-rings__svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  transform: rotate(-90deg);
+}
+
+.dh-ring circle {
+  fill: none;
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+
+.dh-ring__bg {
+  stroke: var(--line);
+}
+
+.dh-ring__fg {
+  transition: stroke-dasharray 1.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.dh-ring--neon .dh-ring__fg {
+  stroke: var(--neon);
+  filter: drop-shadow(0 0 4px var(--glow));
+}
+
+.dh-ring--acc .dh-ring__fg {
+  stroke: var(--acc);
+}
+
+.dh-ring--shiny .dh-ring__fg {
+  stroke: var(--shiny);
+}
+
+.dh-greet {
+  color: var(--dim);
+  font-size: 13px;
+}
+
+.dh-h1 {
+  margin-top: 2px;
+  font: 400 28px/1.2 var(--font-head);
+  letter-spacing: 0.02em;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
-.home-hero__lead {
-  max-width: 46ch;
-  text-wrap: pretty;
-  margin-top: var(--sp-3);
-  color: var(--text-2);
-  font-size: var(--fs-lg);
-  line-height: var(--lh-snug);
+@container dhcol (max-width: 620px) {
+  .dh-h1 {
+    font-size: 24px;
+  }
 }
 
-.home-hero__progress {
+.dh-lead {
+  margin-top: 8px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.dh-legend {
+  margin-top: 12px;
+}
+
+.dh-legend li {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+
+.dh-legend b {
+  font: 700 17px/1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.dh-legend__dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+
+.dh-legend__dot--neon {
+  background: var(--neon);
+  box-shadow: 0 0 7px var(--glow);
+}
+
+.dh-legend__dot--acc {
+  background: var(--acc);
+}
+
+.dh-legend__dot--shiny {
+  background: var(--shiny);
+}
+
+.dh-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.dh-hint {
   display: flex;
   align-items: center;
-  gap: var(--sp-6);
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--dim);
+  font-size: 13px;
 }
 
-.home-hero__ring .ui-ring__arc {
-  filter: drop-shadow(0 0 6px var(--accent-soft));
-}
+/* ================================================================ box equaliser */
 
-.home-hero__figure {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.dh-eq {
+  display: grid;
+  grid-template-columns: repeat(var(--boxes, 46), minmax(0, 1fr));
   gap: 3px;
+  align-items: end;
+  height: 72px;
 }
 
-.home-hero__pct {
-  font-size: var(--fs-3xl);
-  font-weight: var(--fw-black);
-  line-height: 1;
-  letter-spacing: var(--tracking-display);
+.dh-eq__bar {
+  height: var(--f);
+  min-height: 3px;
+  background: linear-gradient(to top, var(--acc), var(--neon));
+  opacity: 0.85;
+  transform-origin: bottom;
 }
 
-.home-hero__count {
-  color: var(--text-2);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-regular);
-  line-height: var(--lh-snug);
-  white-space: nowrap;
+.dh-eq__bar.is-full {
+  opacity: 1;
+  box-shadow: 0 0 6px var(--glow);
 }
 
-.home-hero__caught {
-  color: var(--text-1);
-  font-weight: var(--fw-semibold);
-}
+/* ================================================================ generations */
 
-.home-hero__stats {
+.dh-gens__list {
   display: flex;
   flex-direction: column;
-  min-width: 132px;
 }
 
-.home-hero__stat {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  padding: 10px 0;
-}
-
-.home-hero__stat + .home-hero__stat {
-  border-top: 1px solid var(--line);
-}
-
-.home-hero__stat-value {
-  display: inline-flex;
+.dh-gen {
+  display: grid;
+  grid-template-columns: 34px minmax(64px, 84px) minmax(60px, 1fr) 84px 38px;
+  gap: 10px;
   align-items: center;
-  gap: 6px;
-  font-size: var(--fs-xl);
-  font-weight: var(--fw-bold);
-  line-height: 1.2;
+  height: 28px;
+  padding: 0 6px;
+  margin: 0 -6px;
+  color: var(--ink);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.dh-gen:hover {
+  background: var(--accent-softer);
+  text-decoration: none;
+}
+
+.dh-gen__numeral {
+  color: var(--dim);
+  font: 400 11px var(--font-hud);
+  letter-spacing: 0.06em;
+}
+
+.dh-gen__region {
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.home-hero__stat-of {
-  color: var(--text-3);
-  font-size: var(--fs-md);
-  font-weight: var(--fw-regular);
-}
-
-.home-hero__stat--gold .home-hero__stat-value {
-  color: var(--gold-text);
-}
-
-/* The strip of controls along the bottom edge, like the button row of a Pokédex. */
-.home-hero__bar {
+.dh-bar {
   position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3) var(--sp-5);
-  padding: var(--sp-4) var(--sp-8);
-  border-top: 1px solid var(--line);
-  background: var(--surface-inset);
+  height: 6px;
+  overflow: hidden;
+  background: var(--line);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
 }
 
-.home-hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-3);
+.dh-bar__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, var(--acc), var(--neon));
 }
 
-.home-hero__aside {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-5);
-  color: var(--text-3);
-  font-size: var(--fs-sm);
+.dh-gen.is-complete .dh-bar__fill {
+  background: linear-gradient(90deg, var(--shiny), #ffe89a);
 }
 
-.home-hero__hint {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
+.dh-gen__count {
+  font: 400 12px var(--font-hud);
+  text-align: right;
   white-space: nowrap;
 }
 
-.home-hero__rules {
-  display: inline-flex;
+.dh-gen__pct {
+  display: flex;
+  justify-content: flex-end;
+  color: var(--dim);
+  font: 400 11px var(--font-hud);
+}
+
+.dh-gen.is-complete .dh-gen__pct {
+  color: var(--shiny-ink);
+}
+
+/* ================================================================ status tiles */
+
+.dh-save--saved {
+  color: var(--neon-ink);
+}
+
+.dh-save--saving {
+  color: var(--dim);
+}
+
+.dh-save--failing {
+  color: var(--danger-text);
+}
+
+.dh-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@container dhcol (max-width: 520px) {
+  .dh-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.dh-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.dh-tile__num {
+  font-size: 26px;
+  white-space: nowrap;
+}
+
+.dh-tile__of {
+  color: var(--dim);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* ================================================================ continue the hunt */
+
+.dh-hunt__list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dh-hunt__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 6px 10px;
+  text-align: center;
+}
+
+.dh-hunt__art {
+  display: block;
+  width: 64px;
+  height: 64px;
+}
+
+/* The silhouette gives way to the render under the pointer or focus. */
+.dh-hunt__tile:hover .pk-sprite--silhouette.is-loaded .pk-sprite__img,
+.dh-hunt__tile:focus-visible .pk-sprite--silhouette.is-loaded .pk-sprite__img {
+  filter: none;
+  opacity: 1;
+}
+
+.dh-hunt__no {
+  color: var(--dim);
+  font: 400 10px var(--font-hud);
+  letter-spacing: 0.06em;
+}
+
+.dh-hunt__name {
+  max-width: 100%;
+  overflow: hidden;
+  font: 600 13px/1.3 var(--font-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dh-hunt__done {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--ink-2);
+}
+
+.dh-hunt__done svg {
+  flex: none;
+  color: var(--shiny-ink);
+}
+
+/* ================================================================ recent catches */
+
+.dh-feed__item {
+  position: relative;
+  border-bottom: 1px solid var(--line);
+}
+
+.dh-feed__row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto 14px;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 6px 4px;
+  color: var(--ink);
+  text-align: left;
+  transition: background-color var(--dur-2) var(--ease-out);
+}
+
+.dh-feed__row:hover {
+  background: linear-gradient(90deg, var(--accent-softer), transparent);
+}
+
+.dh-feed__row:focus-visible {
+  outline-offset: -2px;
+}
+
+.dh-feed__row.is-new {
+  background: linear-gradient(90deg, var(--gold-soft), transparent);
+  box-shadow: inset 2px 0 0 var(--shiny);
+}
+
+.dh-feed__art {
+  width: 44px;
+  height: 44px;
+}
+
+.dh-feed__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dh-feed__name {
+  display: flex;
   align-items: center;
   gap: 6px;
-  margin: -4px -8px;
-  padding: 4px 8px;
-  border-radius: var(--r-sm);
-  color: var(--text-2);
-  font-weight: var(--fw-medium);
-  text-decoration: none;
+  overflow: hidden;
+  font: 600 15px/1.3 var(--font-body);
+  text-overflow: ellipsis;
   white-space: nowrap;
-  transition:
-    background-color var(--dur-2) var(--ease-out),
-    color var(--dur-2) var(--ease-out);
 }
 
-.home-hero__rules:hover {
-  background: var(--surface-hover);
-  color: var(--text-1);
-  text-decoration: none;
+.dh-feed__row.is-shiny .dh-feed__name {
+  color: var(--shiny-ink);
 }
 
-@container home (min-width: 1240px) {
-  .home-hero__main {
-    gap: var(--sp-10);
-    padding: var(--sp-7) var(--sp-10);
-  }
-
-  .home-hero__logo {
-    width: 272px;
-    height: 204px;
-  }
-
-  .home-hero__title {
-    font-size: var(--fs-4xl);
-  }
-
-  .home-hero__bar {
-    padding: var(--sp-4) var(--sp-10);
-  }
+.dh-feed__meta {
+  overflow: hidden;
+  color: var(--dim);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-@container home (max-width: 1040px) {
-  .home-hero__main {
-    gap: var(--sp-6);
-    padding: var(--sp-5) var(--sp-6);
-  }
-
-  .home-hero__logo {
-    width: 168px;
-    height: 128px;
-  }
-
-  .home-hero__title {
-    font-size: var(--fs-2xl);
-  }
-
-  .home-hero__lead {
-    font-size: var(--fs-md);
-  }
-
-  .home-hero__progress {
-    gap: var(--sp-5);
-  }
-
-  .home-hero__pct {
-    font-size: var(--fs-2xl);
-  }
-
-  .home-hero__stats {
-    min-width: 116px;
-  }
-
-  .home-hero__bar {
-    padding: var(--sp-4) var(--sp-6);
-  }
-
-  .home-hero__hint {
-    display: none;
-  }
+.dh-feed__go {
+  color: var(--dim);
 }
 
-@container home (max-width: 820px) {
-  .home-hero__main {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
+.dh-feed__all {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--neon-ink);
+  font-size: 13px;
+}
 
-  .home-hero__progress {
-    grid-column: 1 / -1;
-    justify-content: center;
-  }
+/* ================================================================ achievements (the card's contents in a HUD section) */
 
-  .home-hero__stats {
-    flex-direction: row;
-    gap: var(--sp-5);
-  }
-
-  .home-hero__stat + .home-hero__stat {
-    padding-left: var(--sp-5);
-    border-top: 0;
-    border-left: 1px solid var(--line);
-  }
+.dh-achievements .ach-sum--bare {
+  padding: 2px 0 0;
 }
 
 /* ================================================================ shared bits */
@@ -364,291 +527,6 @@
   color: var(--text-3);
   font-size: var(--fs-sm);
   line-height: var(--lh-snug);
-}
-
-/* ================================================================ continue the hunt */
-
-.home-hunt.section {
-  margin-top: var(--sp-6);
-}
-
-.home-hunt__list {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: var(--sp-3);
-}
-
-.home-hunt__item {
-  min-width: 0;
-}
-
-.home-hunt__item:nth-child(n + 9) {
-  display: none;
-}
-
-@container home (min-width: 1240px) {
-  .home-hunt__list {
-    grid-template-columns: repeat(10, minmax(0, 1fr));
-  }
-
-  .home-hunt__item:nth-child(n + 9) {
-    display: block;
-  }
-}
-
-@container home (max-width: 980px) {
-  .home-hunt__list {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-
-  .home-hunt__item:nth-child(n + 7) {
-    display: none;
-  }
-}
-
-@container home (max-width: 640px) {
-  .home-hunt__list {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .home-hunt__item:nth-child(n + 5) {
-    display: none;
-  }
-}
-
-.home-hunt__tile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-  padding: var(--sp-2) var(--sp-2) var(--sp-3);
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  background: var(--surface-1);
-  box-shadow: var(--panel-shadow);
-  color: var(--text-1);
-  text-align: center;
-  text-decoration: none;
-  transition:
-    border-color var(--dur-2) var(--ease-out),
-    background-color var(--dur-2) var(--ease-out),
-    transform var(--dur-2) var(--ease-out);
-}
-
-.home-hunt__tile:hover,
-.home-hunt__tile:focus-visible {
-  border-color: var(--line-accent);
-  background: var(--surface-2);
-  text-decoration: none;
-  transform: translateY(-3px);
-}
-
-.home-hunt__tile:active {
-  transform: translateY(0);
-}
-
-.home-hunt__art {
-  display: block;
-  width: min(100%, 92px);
-  margin-bottom: var(--sp-1);
-}
-
-/* "Who's that Pokémon?": the silhouette gives way to the render under the pointer or focus. */
-.home-hunt__tile:hover .pk-sprite--silhouette.is-loaded .pk-sprite__img,
-.home-hunt__tile:focus-visible .pk-sprite--silhouette.is-loaded .pk-sprite__img {
-  filter: none;
-  opacity: 1;
-}
-
-.home-hunt__no {
-  color: var(--text-3);
-  font-size: var(--fs-2xs);
-  font-weight: var(--fw-medium);
-  letter-spacing: 0.04em;
-}
-
-.home-hunt__name {
-  max-width: 100%;
-  overflow: hidden;
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-  line-height: var(--lh-snug);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.home-hunt__done {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-4);
-  padding: var(--sp-4) var(--sp-5);
-  border: 1px solid color-mix(in srgb, var(--gold) 38%, transparent);
-  border-radius: var(--r-lg);
-  background:
-    linear-gradient(160deg, var(--gold-soft), transparent 60%),
-    var(--surface-1);
-}
-
-.home-hunt__done-icon {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--gold-soft);
-  color: var(--gold-text);
-}
-
-/* ================================================================ panel grid */
-
-.home-grid {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--sp-4);
-  margin-top: var(--sp-8);
-}
-
-.home-grid > * {
-  display: flex;
-  flex-direction: column;
-}
-
-.home-grid__wide {
-  grid-column: span 7;
-}
-
-.home-grid__narrow {
-  grid-column: span 5;
-}
-
-.home-grid__full {
-  grid-column: 1 / -1;
-}
-
-@container home (max-width: 780px) {
-  .home-grid__wide,
-  .home-grid__narrow {
-    grid-column: 1 / -1;
-  }
-}
-
-/* ================================================================ generations */
-
-.home-gens__list {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 2px;
-  margin: calc(var(--sp-1) * -1) calc(var(--sp-2) * -1);
-}
-
-.home-gen {
-  display: grid;
-  grid-template-columns: 34px minmax(86px, 0.8fr) minmax(72px, 2fr) 92px 40px;
-  align-items: center;
-  gap: var(--sp-3);
-  min-height: 46px;
-  padding: 0 var(--sp-2);
-  border-radius: var(--r-md);
-  color: var(--text-1);
-  text-decoration: none;
-  transition: background-color var(--dur-2) var(--ease-out);
-}
-
-.home-gen:hover {
-  background: var(--surface-hover);
-  text-decoration: none;
-}
-
-.home-gen__numeral {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 30px;
-  border-radius: var(--r-sm);
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-bold);
-  letter-spacing: 0.04em;
-}
-
-.home-gen__name {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  line-height: var(--lh-snug);
-}
-
-.home-gen__region {
-  overflow: hidden;
-  font-weight: var(--fw-semibold);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.home-gen__sub {
-  overflow: hidden;
-  color: var(--text-3);
-  font-size: var(--fs-xs);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.home-gen__count {
-  color: var(--text-3);
-  font-size: var(--fs-sm);
-  text-align: right;
-  white-space: nowrap;
-}
-
-.home-gen__count b,
-.home-type__count b {
-  color: var(--text-1);
-  font-weight: var(--fw-semibold);
-}
-
-.home-gen__pct {
-  display: flex;
-  justify-content: flex-end;
-  color: var(--text-2);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-}
-
-.home-gen.is-complete .home-gen__numeral {
-  background: var(--gold-soft);
-  color: var(--gold-text);
-}
-
-.home-gen.is-complete .home-gen__pct {
-  color: var(--gold-text);
-}
-
-/* ================================================================ recent catches */
-
-.home-recent__list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: calc(var(--sp-1) * -1) calc(var(--sp-2) * -1);
-}
-
-/* Positioned so the sparkle burst of a new catch has an origin. */
-.home-recent__item {
-  position: relative;
-  min-width: 0;
-}
-
-.home-recent__all {
-  align-self: flex-start;
-  margin-top: auto;
-  padding-top: var(--sp-3);
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-medium);
 }
 
 /* ================================================================ games and systems */
@@ -1015,7 +893,8 @@
   font-weight: var(--fw-semibold);
 }
 
-@container home (max-width: 700px) {
+/* In a column of the dashboard: the favourite above, every ball under it. */
+@container dhcol (max-width: 820px) {
   .home-balls__body {
     flex-direction: column;
     align-items: flex-start;
@@ -1028,183 +907,147 @@
   }
 }
 
+
+/* ================================================================ panels carried over: HUD details */
+
+.home-games,
+.home-activity,
+.home-types,
+.home-balls {
+  container: dhpanel / inline-size;
+}
+
+.home-meter {
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--line);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+}
+
+.home-meter__grow,
+.home-meter__fill {
+  border-radius: 0;
+}
+
+.home-meter {
+  --meter-fill: linear-gradient(90deg, var(--acc), var(--neon));
+}
+
+.home-stat {
+  border-radius: 0;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.home-ball {
+  border-radius: 0;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+
 /* ================================================================ first run */
 
-.home-welcome__main {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--sp-10);
-  padding: var(--sp-8) var(--sp-10);
+.dh-welcome {
+  max-width: 1180px;
+  padding-top: 34px;
 }
 
-.home-welcome__logo {
-  width: 340px;
-  height: 256px;
+.dh-welcome__intro {
+  max-width: 760px;
 }
 
-.home-welcome__copy {
-  min-width: 0;
-  max-width: 600px;
+.dh-welcome__title {
+  margin-top: 4px;
+  font-size: 32px;
 }
 
-.home-welcome__title {
-  margin-top: var(--sp-1);
-  font-size: var(--fs-4xl);
-  font-weight: var(--fw-bold);
-  line-height: var(--lh-tight);
+.dh-welcome__lead {
+  margin-top: 14px;
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.55;
 }
 
-.home-welcome__lead {
-  margin-top: var(--sp-3);
-  color: var(--text-2);
-  font-size: var(--fs-lg);
-  line-height: var(--lh-normal);
+.dh-welcome__name {
+  max-width: 420px;
+  margin-top: 22px;
 }
 
-.home-welcome__name {
-  max-width: 380px;
-  margin-top: var(--sp-5);
+.dh-welcome__kbd {
+  margin-left: 4px;
 }
 
-.home-welcome__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-3);
-  margin-top: var(--sp-5);
+.dh-welcome .dh-sec {
+  margin-top: 40px;
 }
 
-.home-welcome__kbd {
-  margin-left: var(--sp-3);
-  vertical-align: middle;
-}
-
-@container home (max-width: 1040px) {
-  .home-welcome__main {
-    gap: var(--sp-7);
-    padding: var(--sp-7);
-  }
-
-  .home-welcome__logo {
-    width: 236px;
-    height: 178px;
-  }
-
-  .home-welcome__title {
-    font-size: var(--fs-3xl);
-  }
-
-  .home-welcome__lead {
-    font-size: var(--fs-md);
-  }
-}
-
-@container home (max-width: 700px) {
-  .home-welcome__main {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: start;
-  }
-}
-
-.home-steps {
+.dh-steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-4);
+  gap: 14px;
 }
 
-@container home (max-width: 700px) {
-  .home-steps {
+@media (max-width: 1180px) {
+  .dh-steps {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.home-step {
+.dh-step {
   display: flex;
   flex-direction: column;
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  background: var(--surface-1);
-  box-shadow: var(--panel-shadow);
+  gap: 6px;
+  padding: 18px 20px 20px;
 }
 
-.home-step__art {
+.dh-step__art {
   display: flex;
   align-items: center;
-  justify-content: center;
-  height: 104px;
-  border-bottom: 1px solid var(--line);
-  background:
-    radial-gradient(60% 120% at 50% 100%, var(--accent-soft), transparent 70%),
-    var(--surface-inset);
+  height: 72px;
+  margin-bottom: 6px;
 }
 
-.home-step__sprites,
-.home-step__games,
-.home-step__balls {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-}
-
-.home-step__games,
-.home-step__balls {
-  gap: var(--sp-3);
-}
-
-.home-step__check {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  margin-left: var(--sp-2);
-  border-radius: 50%;
-  background: var(--success-soft);
-  color: var(--success-text);
-}
-
-.home-step__text {
-  position: relative;
-  padding: var(--sp-4) var(--sp-5) var(--sp-5) calc(var(--sp-5) + 44px);
-}
-
-.home-step__number {
-  position: absolute;
-  top: var(--sp-4);
-  left: var(--sp-5);
+.dh-step__sprites,
+.dh-step__games,
+.dh-step__balls {
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--r-md);
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-  font-size: var(--fs-lg);
-  font-weight: var(--fw-bold);
+  gap: 8px;
 }
 
-.home-step__title {
-  font-size: var(--fs-lg);
-  font-weight: var(--fw-semibold);
-  line-height: 32px;
+.dh-step__check {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-left: 4px;
+  background: var(--neon-fill);
+  color: var(--on-neon);
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
 }
 
-.home-step__body {
-  margin-top: var(--sp-1);
-  color: var(--text-2);
-  line-height: var(--lh-normal);
+.dh-step__number {
+  color: var(--neon-ink);
+  font: 400 11px var(--font-hud);
+  letter-spacing: var(--track-hud);
 }
 
-.home-welcome__foot {
-  margin-top: var(--sp-5);
-  color: var(--text-2);
+.dh-step__title {
+  font: 600 17px/1.3 var(--font-body);
+  letter-spacing: 0;
 }
 
-.home-welcome__foot b {
-  color: var(--text-1);
-  font-weight: var(--fw-semibold);
+.dh-step__body {
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.dh-welcome__foot {
+  margin-top: 16px;
+  color: var(--dim);
+  font-size: 14px;
+}
+
+.dh-welcome__foot b {
+  color: var(--ink);
 }

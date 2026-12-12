@@ -124,7 +124,7 @@ const messages: Translation<'living'> = {
   'grid.labelShiny': '色違いリビング図鑑の枠',
   'grid.labelHome': 'HOME図鑑の枠',
   'grid.labelHomeShiny': '色違いHOME図鑑の枠',
-  'grid.hint': '矢印キーで枠を移動し、Enterで開きます。',
+  'grid.hint': '矢印キーで枠を移動します。選択中の枠はボックスの横に表示され、Enterでその操作に移ります。',
   'grid.hintHome': '矢印キーで枠を移動します。Enterでゲット済みのポケモンにPokémon HOMEの印を付けます。記録が複数ある枠や空の枠では、枠を開きます。',
   'grid.otherPokemon': 'そのほかのポケモン',
   'grid.missing': { other: '未ゲット{count}匹' },
@@ -150,7 +150,21 @@ const messages: Translation<'living'> = {
   'toolbar.missingOnly.unavailable': '「保管場所」で絞り込んでいる間はオフです。未ゲットの枠には保管されたポケモンがいません。',
   'find.bodyStored': '{name}はその場所に保管されていないため、「保管場所」を「すべて」に戻しました。',
   'empty.stored.title': 'その場所に保管されたポケモンはいません',
-  'empty.stored.description': 'この表示には、その保管場所のゲット済みポケモンがいません。保管場所は記録の詳細で設定できます。'
+  'empty.stored.description': 'この表示には、その保管場所のゲット済みポケモンがいません。保管場所は記録の詳細で設定できます。',
+  'toolbar.label': '表示と絞り込み',
+  'picker.complete': '{complete}/{count} 完成',
+  'panel.title': '選択中の枠',
+  'panel.place': '{box} · {cell}',
+  'panel.game': 'ゲーム',
+  'panel.date': 'ゲット日',
+  'panel.ball': 'ボール',
+  'panel.entries': '記録',
+  'panel.allEntries': { other: '記録 {count}件' },
+  'jog.label': 'ボックス {number}/{count}',
+  'jog.labelNone': 'ボックス',
+  'jog.previous': '前のボックス: {box}',
+  'jog.next': '次のボックス: {box}',
+  'side.label': '選択中の枠とナビゲーション'
 }
 
 export default messages

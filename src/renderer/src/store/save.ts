@@ -11,7 +11,7 @@ import { useMemo } from 'react'
 import { create } from 'zustand'
 import { subscribeWithSelector } from 'zustand/middleware'
 import { isLanguageId, type LanguageId } from '@shared/languages'
-import { createEmptySave, type AppSettings, type CatchEntry, type DexRules, type SaveFile } from '@shared/save-types'
+import { createEmptySave, isShellId, type AppSettings, type CatchEntry, type DexRules, type SaveFile } from '@shared/save-types'
 import { t } from '@renderer/i18n/runtime'
 import { errorMessage } from '@renderer/lib/format'
 import { newId } from '@renderer/lib/id'
@@ -270,11 +270,20 @@ export function createSaveStore(options: SaveStoreOptions = {}) {
           const next: AppSettings = {
             rules,
             theme: patch.theme === 'dark' || patch.theme === 'light' ? patch.theme : old.theme,
+            shell: isShellId(patch.shell) ? patch.shell : old.shell,
             ...(isLanguageId(patch.language) ? { language: patch.language } : old.language !== undefined && { language: old.language }),
             reduceMotion: typeof patch.reduceMotion === 'boolean' ? patch.reduceMotion : old.reduceMotion,
+            assistant: typeof patch.assistant === 'boolean' ? patch.assistant : old.assistant,
             trainerName: typeof patch.trainerName === 'string' ? sanitizeSettings({ trainerName: patch.trainerName }).trainerName : old.trainerName
           }
-          const unchanged = rules === old.rules && next.theme === old.theme && next.language === old.language && next.reduceMotion === old.reduceMotion && next.trainerName === old.trainerName
+          const unchanged =
+            rules === old.rules &&
+            next.theme === old.theme &&
+            next.shell === old.shell &&
+            next.language === old.language &&
+            next.reduceMotion === old.reduceMotion &&
+            next.assistant === old.assistant &&
+            next.trainerName === old.trainerName
           if (unchanged) return
           commit({ ...save, settings: next }, now())
         },

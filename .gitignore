@@ -1,7 +1,10 @@
 node_modules/
 out/
 dist/
-dist-web/
+dist-test/
+.dev-data/
+src-tauri/target/
+src-tauri/gen/
 tools/extractor/.artifacts/
 tools/save-reader/.artifacts/
 data/pkhex/
@@ -11,8 +14,11 @@ data/pkhex/
 .DS_Store
 Thumbs.db
 
-# Reference source trees, needed only to regenerate the datasets with `npm run data`.
-# They are other projects' repositories: clone them here yourself (see README).
+# The save reader the app ships with. `npm run reader:build` writes it here; Tauri bundles it.
+src-tauri/binaries/
+
+# Reference source trees, needed only to regenerate the datasets with `npm run data` and to build
+# the save reader. They are other projects' repositories: clone them here yourself (see README).
 PKHeX/
 PokeAPI/
 docs/ROADMAP.md

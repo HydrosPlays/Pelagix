@@ -1,10 +1,11 @@
 import { useMemo } from 'react'
 import type { FormCategory, FormSummary, RegionalVariant, SpeciesSummary } from '@shared/dex-types'
 import { FormCategoryTag, Sprite } from '@renderer/components/pokemon'
-import { cx, Icon, Panel } from '@renderer/components/ui'
+import { cx, Icon } from '@renderer/components/ui'
 import { useT } from '@renderer/i18n'
 import { formFullName, formLabel, speciesName } from '@renderer/i18n/terms'
 import { rovingRadioKeyDown } from './hooks'
+import { SpSection } from './SpSection'
 
 const CATEGORY_ORDER: readonly FormCategory[] = ['base', 'regional', 'gender', 'cosmetic', 'changeable', 'fusion', 'event', 'partner', 'mega', 'battle', 'hidden']
 
@@ -46,13 +47,7 @@ export function FormPicker({ species, forms, selected, counts, shiny, onSelect }
   const spriteSize = dense ? 48 : 64
 
   return (
-    <Panel as="section" className="sp-forms" aria-labelledby="sp-forms-title">
-      <header className="sp-forms__head">
-        <h2 id="sp-forms-title" className="section-title">
-          {t('species.forms.title')}
-        </h2>
-        <span className="sp-forms__summary">{caught > 0 ? t('species.forms.summaryLogged', { count: forms.length, logged: caught }) : t('species.forms.summary', { count: forms.length })}</span>
-      </header>
+    <SpSection id="sp-forms-title" className="sp-forms" title={t('species.forms.title')} aside={caught > 0 ? t('species.forms.summaryLogged', { count: forms.length, logged: caught }) : t('species.forms.summary', { count: forms.length })}>
       <div className={cx('sp-forms__groups', dense && 'sp-forms__groups--dense')} role="radiogroup" aria-label={t('species.forms.label', { name: speciesName(species) })} onKeyDown={rovingRadioKeyDown}>
         {groups.map((group) => (
           <div key={group.key} className="sp-forms__group" role="presentation">
@@ -93,6 +88,6 @@ export function FormPicker({ species, forms, selected, counts, shiny, onSelect }
           </div>
         ))}
       </div>
-    </Panel>
+    </SpSection>
   )
 }

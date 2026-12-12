@@ -122,17 +122,33 @@ export interface DexRules {
   gmax: boolean
 }
 
+/** The screen: 'dark' is the Holo screen of the Smart Dex frame, 'light' its Light screen. */
 export type ThemeId = 'dark' | 'light'
+
+/**
+ * Colour of the Smart Dex frame (the device body) and of the accent: Heat (orange-red), Wash (blue),
+ * Frost (ice), Fan (violet) and Mow (green). Saves written before it existed read as Heat.
+ */
+export type ShellId = 'heat' | 'wash' | 'frost' | 'fan' | 'mow'
+
+export const SHELL_IDS: readonly ShellId[] = ['heat', 'wash', 'frost', 'fan', 'mow']
+
+export function isShellId(value: unknown): value is ShellId {
+  return typeof value === 'string' && (SHELL_IDS as readonly string[]).includes(value)
+}
 
 export interface AppSettings {
   rules: DexRules
   theme: ThemeId
+  shell: ShellId
   /**
    * Language of the interface and of the Pokémon terms. Absent until the user has chosen one
    * (the app asks once). It belongs to this computer: importing a save or resetting keeps it.
    */
   language?: LanguageId
   reduceMotion: boolean
+  /** The assistant's speech bubble in the top bar. */
+  assistant: boolean
   /** Shown on the trainer card and pre-filled as OT when logging. */
   trainerName: string
 }
@@ -166,7 +182,9 @@ export const DEFAULT_RULES: DexRules = {
 export const DEFAULT_SETTINGS: AppSettings = {
   rules: DEFAULT_RULES,
   theme: 'dark',
+  shell: 'heat',
   reduceMotion: false,
+  assistant: true,
   trainerName: ''
 }
 

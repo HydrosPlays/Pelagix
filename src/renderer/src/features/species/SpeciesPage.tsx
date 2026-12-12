@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useParams, useSearch } from 'wouter'
 import type { FormSummary, SpeciesSummary } from '@shared/dex-types'
 import type { CatchEntry } from '@shared/save-types'
-import { DexNumber, GenderIcon, Sprite, TypeBadges } from '@renderer/components/pokemon'
-import { Button, EmptyState, Icon, Skeleton, Tag, useScrollParent } from '@renderer/components/ui'
+import { GenderIcon, Sprite, TypeBadges } from '@renderer/components/pokemon'
+import { Button, cx, EmptyState, Icon, Skeleton, Tag, useScrollParent } from '@renderer/components/ui'
 import type { SourcePreset } from '@renderer/domain/encounters'
 import { generationName } from '@renderer/domain/generation'
 import { useT } from '@renderer/i18n'
@@ -17,9 +17,10 @@ import { useUiStore } from '@renderer/store/ui'
 import { FamilyTree } from './FamilyTree'
 import { FormPicker } from './FormPicker'
 import { useSpeciesDetailRetry, type DetailState } from './hooks'
-import { formatHeight, formatWeight, genderSplit, manualPreset, regionalNumbers, tagLabel, type ViewChoices } from './sources'
+import { genderSplit, heightParts, manualPreset, regionalNumbers, tagLabel, weightParts, type Measure, type ViewChoices } from './sources'
 import { SpeciesEntries } from './SpeciesEntries'
 import { SpeciesHero, type Celebration, type HeroView } from './SpeciesHero'
+import { SpSection } from './SpSection'
 import { WhereToFind } from './WhereToFind'
 import './SpeciesPage.css'
 
@@ -88,13 +89,13 @@ function Neighbour({ species, direction }: { species: SpeciesSummary | undefined
   const label = t(direction === 'prev' ? 'species.nav.previous' : 'species.nav.next', { number: dexNo(species.id), name: speciesName(species) })
   return (
     <button type="button" className={`sp-neighbour sp-neighbour--${direction}`} aria-label={label} aria-keyshortcuts={direction === 'prev' ? 'ArrowLeft' : 'ArrowRight'} onClick={() => replaceWith(species.id)}>
-      {direction === 'prev' && <Icon name="chevron-left" size={16} />}
-      <Sprite species={species} size={28} />
+      {direction === 'prev' && <Icon name="chevron-left" size={16} className="sp-neighbour__chev" />}
+      <Sprite species={species} size={30} />
       <span className="sp-neighbour__text">
         <span className="sp-neighbour__no">{dexNo(species.id)}</span>
         <span className="sp-neighbour__name">{speciesName(species)}</span>
       </span>
-      {direction === 'next' && <Icon name="chevron-right" size={16} />}
+      {direction === 'next' && <Icon name="chevron-right" size={16} className="sp-neighbour__chev" />}
     </button>
   )
 }
@@ -105,8 +106,8 @@ function GenderRatio({ species, form }: { species: SpeciesSummary; form: FormSum
   if (!split) {
     return (
       <span className="sp-gender sp-gender--none">
-        <GenderIcon gender="n" size={14} />
-        {t('common.genderless')}
+        <GenderIcon gender="n" size={16} />
+        <span className="sp-tile__value">{t('common.genderless')}</span>
       </span>
     )
   }
@@ -116,25 +117,46 @@ function GenderRatio({ species, form }: { species: SpeciesSummary; form: FormSum
   const male = fixed ? (fixed === 'm' ? 100 : 0) : split.male
   return (
     <span className="sp-gender" role="img" aria-label={text}>
-      <span className="sp-gender__bar" aria-hidden="true">
-        <span className="sp-gender__male" style={{ flexGrow: male }} />
-        <span className="sp-gender__female" style={{ flexGrow: 100 - male }} />
-      </span>
       <span className="sp-gender__text" aria-hidden="true">
         {male > 0 && (
           <span className="sp-gender__m">
-            <GenderIcon gender="m" size={13} />
+            <GenderIcon gender="m" size={14} />
             {percent(male)}
           </span>
         )}
         {male < 100 && (
           <span className="sp-gender__f">
-            <GenderIcon gender="f" size={13} />
+            <GenderIcon gender="f" size={14} />
             {percent(100 - male)}
           </span>
         )}
       </span>
+      <span className="sp-gender__bar" aria-hidden="true">
+        <span className="sp-gender__male" style={{ flexGrow: male }} />
+        <span className="sp-gender__female" style={{ flexGrow: 100 - male }} />
+      </span>
     </span>
+  )
+}
+
+/** A data tile: the metric figure large, the imperial one under it, the label last. */
+function MeasureTile({ label, value, detail }: { label: string; value: Measure | null; detail: DetailState }) {
+  return (
+    <div className="hud-panel sp-tile">
+      <dt className="sp-tile__label">{label}</dt>
+      <dd className="sp-tile__body">
+        {value ? (
+          <>
+            <span className="sp-tile__value">{value.metric}</span>
+            <span className="sp-tile__sub">{value.imperial}</span>
+          </>
+        ) : detail.error ? (
+          <span className="sp-tile__value">–</span>
+        ) : (
+          <Skeleton variant="text" width={84} />
+        )}
+      </dd>
+    </div>
   )
 }
 
@@ -148,70 +170,65 @@ function About({ dex, species, form, detail, shiny }: { dex: Dex; species: Speci
 
   return (
     <div className="sp-about">
-      {data ? (
-        <p className="sp-about__flavor u-selectable">{flavorText(species.id, data.flavor)}</p>
-      ) : detail.error ? (
-        <div className="sp-about__error" role="alert">
-          <Icon name="warning" size={16} />
-          <span>{t('species.about.flavorError')}</span>
-          <Button size="sm" icon="refresh" onClick={detail.retry}>
-            {t('species.retry')}
-          </Button>
-        </div>
-      ) : (
-        <div className="sp-about__flavor" aria-busy="true">
-          <Skeleton variant="text" width="96%" />
-          <Skeleton variant="text" width="88%" />
-          <Skeleton variant="text" width="52%" />
-        </div>
-      )}
+      <SpSection id="sp-about-title" title={t('species.about.title')}>
+        {data ? (
+          <p className="sp-about__flavor u-selectable">{flavorText(species.id, data.flavor)}</p>
+        ) : detail.error ? (
+          <div className="sp-about__error" role="alert">
+            <Icon name="warning" size={16} />
+            <span>{t('species.about.flavorError')}</span>
+            <Button size="sm" icon="refresh" onClick={detail.retry}>
+              {t('species.retry')}
+            </Button>
+          </div>
+        ) : (
+          <div className="sp-about__flavor" aria-busy="true">
+            <Skeleton variant="text" width="96%" />
+            <Skeleton variant="text" width="88%" />
+            <Skeleton variant="text" width="52%" />
+          </div>
+        )}
 
-      <dl className="sp-facts">
-        <div className="sp-fact">
-          <dt>{t('species.about.height')}</dt>
-          <dd>{data ? formatHeight(data.height) : detail.error ? '–' : <Skeleton variant="text" width={96} />}</dd>
-        </div>
-        <div className="sp-fact">
-          <dt>{t('species.about.weight')}</dt>
-          <dd>{data ? formatWeight(data.weight) : detail.error ? '–' : <Skeleton variant="text" width={104} />}</dd>
-        </div>
-        <div className="sp-fact sp-fact--gender">
-          <dt>{t('species.about.gender')}</dt>
-          <dd>
-            <GenderRatio species={species} form={form} />
-          </dd>
-        </div>
-      </dl>
+        <dl className="sp-tiles">
+          <MeasureTile label={t('species.about.height')} value={data ? heightParts(data.height) : null} detail={detail} />
+          <MeasureTile label={t('species.about.weight')} value={data ? weightParts(data.weight) : null} detail={detail} />
+          <div className="hud-panel sp-tile sp-tile--gender">
+            <dt className="sp-tile__label">{t('species.about.gender')}</dt>
+            <dd className="sp-tile__body">
+              <GenderRatio species={species} form={form} />
+            </dd>
+          </div>
+        </dl>
 
-      {(numbers.length > 0 || detail.loading) && (
-        <div className="sp-numbers">
-          <span className="u-eyebrow">{t('species.about.regional')}</span>
-          {data ? (
-            <ul className="sp-numbers__list">
-              {shownNumbers.map((n) => (
-                <li key={n.key} className="sp-number">
-                  <span>{n.label}</span>
-                  <b>{n.number}</b>
-                </li>
-              ))}
-              {numbers.length > 5 && (
-                <li>
-                  <button type="button" className="sp-numbers__toggle" aria-expanded={allNumbers} onClick={() => setAllNumbers(!allNumbers)}>
-                    {allNumbers ? t('species.showFewer') : t('species.about.regional.more', { count: numbers.length - 5 })}
-                  </button>
-                </li>
-              )}
-            </ul>
-          ) : (
-            <Skeleton variant="text" width="70%" />
-          )}
-        </div>
-      )}
+        {(numbers.length > 0 || detail.loading) && (
+          <div className="sp-numbers">
+            <h3 className="sp-numbers__title">{t('species.about.regional')}</h3>
+            {data ? (
+              <ul className="sp-numbers__list">
+                {shownNumbers.map((n) => (
+                  <li key={n.key} className="sp-number">
+                    <span>{n.label}</span>
+                    <b>{n.number}</b>
+                  </li>
+                ))}
+                {numbers.length > 5 && (
+                  <li>
+                    <button type="button" className="sp-numbers__toggle" aria-expanded={allNumbers} onClick={() => setAllNumbers(!allNumbers)}>
+                      {allNumbers ? t('species.showFewer') : t('species.about.regional.more', { count: numbers.length - 5 })}
+                    </button>
+                  </li>
+                )}
+              </ul>
+            ) : (
+              <Skeleton variant="text" width="70%" />
+            )}
+          </div>
+        )}
+      </SpSection>
 
-      <div className="sp-family">
-        <span className="u-eyebrow">{t('species.about.family')}</span>
-        {data ? <FamilyTree dex={dex} family={data.family} current={current} shiny={shiny} onOpen={(s, f) => (s === species.id ? replaceWith(s, f) : openSpecies(s, f))} /> : detail.error ? <p className="sp-fam__alone">{t('species.about.family.error')}</p> : <Skeleton height={76} radius={12} width="60%" />}
-      </div>
+      <SpSection id="sp-family-title" className="sp-family" title={t('species.about.family')}>
+        {data ? <FamilyTree dex={dex} family={data.family} current={current} shiny={shiny} onOpen={(s, f) => (s === species.id ? replaceWith(s, f) : openSpecies(s, f))} /> : detail.error ? <p className="sp-fam__alone">{t('species.about.family.error')}</p> : <Skeleton height={76} radius={0} width="60%" />}
+      </SpSection>
     </div>
   )
 }
@@ -253,7 +270,7 @@ function SpeciesView({ dex, species }: { dex: Dex; species: SpeciesSummary }) {
   const lastCapture = useUiStore((s) => s.lastCapture)
   const openCreate = useUiStore((s) => s.openCreate)
 
-  // What the stage shows. Each choice only applies while the selected form supports it.
+  // What the projector shows. Each choice only applies while the selected form supports it.
   const [shinyChoice, setShinyChoice] = useState<boolean | null>(null)
   const [femaleChoice, setFemaleChoice] = useState(false)
   const [gmaxChoice, setGmaxChoice] = useState(false)
@@ -337,52 +354,65 @@ function SpeciesView({ dex, species }: { dex: Dex; species: SpeciesSummary }) {
   }
 
   const baseNamed = form.cat === 'base' && form.name !== ''
+  const logged = entries.length
+
+  const plate = (
+    <div className="sp-plate">
+      <div className="sp-plate__row">
+        <h1 id="sp-name" className="sp-plate__name">
+          {formFullName(species, form)}
+        </h1>
+        <TypeBadges types={form.types} className="sp-plate__types" />
+      </div>
+      <div className="sp-plate__sub">
+        <span className="sp-plate__genus">{speciesGenus(species)}</span>
+        {baseNamed && <span className="sp-plate__form">{formLabel(species, form)}</span>}
+        {species.tags.map((tag) => (
+          <Tag key={tag} tone={tag === 'legendary' || tag === 'mythical' ? 'gold' : 'accent'}>
+            {tagLabel(tag)}
+          </Tag>
+        ))}
+      </div>
+    </div>
+  )
 
   return (
     <div className="page sp">
       <nav className="sp-nav" aria-label={t('species.nav.label')}>
-        <Button variant="ghost" icon="arrow-left" onClick={backToDex}>
-          {t('species.nav.back')}
-        </Button>
+        <button type="button" className="sp-back" onClick={backToDex}>
+          <Icon name="arrow-left" size={15} />
+          <span>{t('species.nav.back')}</span>
+        </button>
         <div className="sp-nav__neighbours">
           <Neighbour species={previous} direction="prev" />
           <Neighbour species={next} direction="next" />
         </div>
       </nav>
 
-      <div className="sp-hero">
-        <SpeciesHero
-          species={species}
-          form={form}
-          view={view}
-          shinyWanted={shinyWanted}
-          onShiny={setShinyChoice}
-          onFemale={setFemaleChoice}
-          onGmax={setGmaxChoice}
-          onVariant={setVariantChoice}
-          celebration={celebration}
-        />
-
-        <div className="sp-hero__info">
-          <header className="sp-id">
-            <div className="sp-id__meta">
-              <DexNumber id={species.id} />
-              <span className="sp-id__gen">{generationName(species.gen)}</span>
-              {species.tags.map((tag) => (
-                <Tag key={tag} tone={tag === 'legendary' || tag === 'mythical' ? 'gold' : 'accent'}>
-                  {tagLabel(tag)}
-                </Tag>
-              ))}
-            </div>
-            <h1 className="page-title sp-id__name">{formFullName(species, form)}</h1>
-            <div className="sp-id__sub">
-              <span className="sp-id__genus">{speciesGenus(species)}</span>
-              {baseNamed && <span className="sp-id__form">{formLabel(species, form)}</span>}
-              <TypeBadges types={form.types} />
+      <div className="sp-top">
+        <section className="sp-idcol" aria-labelledby="sp-name">
+          {/* The page's own heading is the name (h1) under the projector; this line only reads out the number. */}
+          <header className="hud-hd sp-part__hd">
+            <p className="hud-hd__title">{t('species.id.line', { number: dexNo(species.id), generation: generationName(species.gen) })}</p>
+            <div className="hud-hd__aside">
+              <span className={cx('sp-logged', logged === 0 && 'is-none')}>{logged > 0 ? t('species.entries.logged', { count: logged }) : t('species.id.notCaught')}</span>
             </div>
           </header>
-          <About dex={dex} species={species} form={form} detail={detail} shiny={view.shiny} />
-        </div>
+          <SpeciesHero
+            species={species}
+            form={form}
+            view={view}
+            shinyWanted={shinyWanted}
+            onShiny={setShinyChoice}
+            onFemale={setFemaleChoice}
+            onGmax={setGmaxChoice}
+            onVariant={setVariantChoice}
+            celebration={celebration}
+            plate={plate}
+          />
+        </section>
+
+        <About dex={dex} species={species} form={form} detail={detail} shiny={view.shiny} />
       </div>
 
       {forms.length > 1 && <FormPicker species={species} forms={forms} selected={form} counts={counts} shiny={shinyWanted} onSelect={(f) => replaceWith(species.id, f.f)} />}

@@ -342,20 +342,25 @@ export function rulesLine(rules: DexRules, slots: number, game?: string): string
 
 export const BOX_GAP = 16
 export const BOX_PAD = 10
-export const BOX_HEAD = 38
+/** The box's header: its name, range, count and fill line. */
+export const BOX_HEAD = 42
 export const BOX_BORDER = 1
-export const CELL_GAP = 4
-export const MIN_BOX_WIDTH = 330
+export const CELL_GAP = 6
+/** Narrowest box: six tiles of about 58 px. */
+export const MIN_BOX_WIDTH = 400
 export const MAX_BOXES_PER_ROW = 4
+/** Largest tile of the box view: a box alone in a narrow column stays a box, not a wall of renders. */
+export const MAX_BOX_CELL = 80
 
-export const LIST_GAP = 6
+export const LIST_GAP = 8
 export const LIST_MIN_CELL = 72
-/** Caption under each tile in the list view (the dex number). */
-export const LIST_CAPTION = 18
+/** The list view's tiles carry their dex number inside, as the boxes do: no caption line under them. */
+export const LIST_CAPTION = 0
 export const DIVIDER_HEIGHT = 46
 
 export interface BoxMetrics {
   perRow: number
+  /** Width of the space each box gets; the box itself is narrower when its tiles reach `MAX_BOX_CELL` (`boxSpan`). */
   boxWidth: number
   /** Side of one slot cell, px (whole pixels, so renders stay crisp). */
   cell: number
@@ -367,15 +372,20 @@ export function boxMetrics(width: number): BoxMetrics {
   const perRow = Math.max(1, Math.min(MAX_BOXES_PER_ROW, Math.floor((width + BOX_GAP) / (MIN_BOX_WIDTH + BOX_GAP))))
   const boxWidth = (width - BOX_GAP * (perRow - 1)) / perRow
   const inner = boxWidth - 2 * (BOX_PAD + BOX_BORDER)
-  const cell = Math.max(24, Math.floor((inner - CELL_GAP * (BOX_COLS - 1)) / BOX_COLS))
+  const cell = Math.max(24, Math.min(MAX_BOX_CELL, Math.floor((inner - CELL_GAP * (BOX_COLS - 1)) / BOX_COLS)))
   const boxHeight = 2 * (BOX_PAD + BOX_BORDER) + BOX_HEAD + BOX_ROWS * cell + (BOX_ROWS - 1) * CELL_GAP
   return { perRow, boxWidth, cell, boxHeight }
+}
+
+/** Width of one box drawn with `cell`-sized tiles: what the box view's columns are. */
+export function boxSpan(cell: number): number {
+  return 2 * (BOX_PAD + BOX_BORDER) + BOX_COLS * cell + (BOX_COLS - 1) * CELL_GAP
 }
 
 export interface ListMetrics {
   cols: number
   cell: number
-  /** Height of one line of tiles (tile plus caption). */
+  /** Height of one line of tiles. */
   lineHeight: number
 }
 
@@ -549,4 +559,56 @@ export function neighbour(order: readonly number[], from: number, step: 1 | -1):
 /** "#0025 Pikachu ♀" - how a slot is announced and titled everywhere on the page. */
 export function slotTitle(slot: Pick<LivingSlot, 'species' | 'label'>): string {
   return `${dexNo(slot.species)} ${slot.label}`
+}
+
+// ---------------------------------------------------------------- the selected slot and paging boxes
+
+const COLUMN_LETTERS = 'ABCDEF'
+
+/** "B3": the slot's column (A–F) and row (1–5) in its box, the way the projector panel names its place. */
+export function cellCode(box: Pick<BoxModel, 'start'>, index: number): string {
+  const local = Math.max(0, index - box.start)
+  return `${COLUMN_LETTERS[local % BOX_COLS] ?? '?'}${Math.floor(local / BOX_COLS) + 1}`
+}
+
+/** The box has at least one slot on screen in this layout (a filter can hide whole boxes, or every slot of one). */
+export function boxShown(layout: Pick<LivingLayout, 'rowOf'>, box: Pick<BoxModel, 'start' | 'slots'>): boolean {
+  for (let i = box.start; i < box.start + box.slots.length; i++) if ((layout.rowOf[i] ?? -1) >= 0) return true
+  return false
+}
+
+/**
+ * Paging through the boxes (the jog wheel, the box picker): the slot to select in the next box
+ * that has anything shown, `step` boxes on from the one holding `from`. The selection keeps its
+ * place in the box (same row and column) where that slot is shown, as the cursor does in the game's
+ * boxes; else it takes the box's first shown slot. From no selection (-1), the first or last box.
+ * -1 when there is no such box.
+ */
+export function pageBox(layout: Pick<LivingLayout, 'rowOf'>, boxes: readonly Pick<BoxModel, 'start' | 'slots'>[], from: number, step: 1 | -1): number {
+  const at = from >= 0 ? boxIndexAt(boxes, from) : -1
+  for (let b = at < 0 ? (step > 0 ? 0 : boxes.length - 1) : at + step; b >= 0 && b < boxes.length; b += step) {
+    const target = slotInBox(layout, boxes, b, from)
+    if (target >= 0) return target
+  }
+  return -1
+}
+
+/** The slot to select when a box is picked: the selection's place in it when shown there, else its first shown slot. -1 when nothing of it is shown. */
+export function slotInBox(layout: Pick<LivingLayout, 'rowOf'>, boxes: readonly Pick<BoxModel, 'start' | 'slots'>[], boxIndex: number, from: number): number {
+  const box = boxes[boxIndex]
+  if (!box || !boxShown(layout, box)) return -1
+  const at = from >= 0 ? boxIndexAt(boxes, from) : -1
+  const local = at >= 0 ? from - (boxes[at]?.start ?? 0) : 0
+  const same = box.start + Math.min(local, box.slots.length - 1)
+  if ((layout.rowOf[same] ?? -1) >= 0) return same
+  for (let i = box.start; i < box.start + box.slots.length; i++) if ((layout.rowOf[i] ?? -1) >= 0) return i
+  return -1
+}
+
+/** How full a box is, in the three steps the box picker draws: nothing yet, some, every slot. */
+export type BoxFill = 'empty' | 'partial' | 'complete'
+
+export function boxFill(filled: number, size: number): BoxFill {
+  if (size > 0 && filled >= size) return 'complete'
+  return filled > 0 ? 'partial' : 'empty'
 }

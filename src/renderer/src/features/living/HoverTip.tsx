@@ -106,7 +106,7 @@ export function FloatingTip({ target, side = 'top', children }: FloatingTipProps
   useFloating(true, () => target, ref, { side, align: 'center', offset: 8 })
   return (
     <Portal>
-      <div ref={ref} className="living-tip" aria-hidden="true">
+      <div ref={ref} className="ld-tip" aria-hidden="true">
         {children}
       </div>
     </Portal>

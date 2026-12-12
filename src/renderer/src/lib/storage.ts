@@ -15,7 +15,7 @@ import { BALL_BY_ID } from '@shared/balls'
 import { isLanguageId } from '@shared/languages'
 import { HOME_STORAGE, isInHome, isStorageLocation } from '@shared/storage-locations'
 import {
-  ATTEMPT_UNITS, createEmptySave, DEFAULT_RULES, DEFAULT_SETTINGS, MAX_ATTEMPTS, MAX_EV, MAX_IV, PID_PATTERN, SAVE_VERSION,
+  ATTEMPT_UNITS, createEmptySave, DEFAULT_RULES, DEFAULT_SETTINGS, isShellId, MAX_ATTEMPTS, MAX_EV, MAX_IV, PID_PATTERN, SAVE_VERSION,
   type AppSettings, type AttemptUnit, type CatchEntry, type DexRules, type EntryGender, type EntryKind, type SaveFile, type StatSpread
 } from '@shared/save-types'
 import { t } from '@renderer/i18n/runtime'
@@ -239,9 +239,12 @@ export function sanitizeSettings(raw: unknown): AppSettings {
   return {
     rules: sanitizeRules(src.rules),
     theme: src.theme === 'light' || src.theme === 'dark' ? src.theme : DEFAULT_SETTINGS.theme,
+    // Saves from before the Smart Dex frame have no shell: they get the default (Heat), as does an unknown one.
+    shell: isShellId(src.shell) ? src.shell : DEFAULT_SETTINGS.shell,
     // Absent means "not chosen yet": an unknown value is dropped, not replaced by a default.
     ...(isLanguageId(src.language) && { language: src.language }),
     reduceMotion: typeof src.reduceMotion === 'boolean' ? src.reduceMotion : DEFAULT_SETTINGS.reduceMotion,
+    assistant: typeof src.assistant === 'boolean' ? src.assistant : DEFAULT_SETTINGS.assistant,
     trainerName: typeof src.trainerName === 'string' ? src.trainerName.trim().slice(0, TRAINER_NAME_LIMIT) : DEFAULT_SETTINGS.trainerName
   }
 }

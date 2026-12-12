@@ -1,50 +1,52 @@
 import { useLayoutEffect, useRef } from 'react'
-import { ErrorBoundary, Panel } from '@renderer/components/ui'
+import { ErrorBoundary } from '@renderer/components/ui'
 import { useProgress } from '@renderer/domain/progress'
 import { useCollection } from '@renderer/domain/slots'
 import AchievementsSummaryCard from '@renderer/features/achievements/AchievementsSummaryCard'
 import { useT } from '@renderer/i18n'
 import { enterStagger } from '@renderer/lib/anim'
+import { paths } from '@renderer/shell/router'
 import { useEntries, useSettings } from '@renderer/store/save'
-import { ContinueHunt } from './ContinueHunt'
-import { Hero } from './Hero'
+import { BoxesSection, HuntSection, ProgressSection, StatusSection } from './dashboard'
 import { ActivityPanel, BallsPanel, GamesPanel, GenerationPanel, RecentPanel, TypesPanel } from './panels'
+import { HudSection, MoreLink } from './parts'
 import { Welcome } from './Welcome'
 import './HomePage.css'
 
-/** Where the user stands and what to do next. */
+/** Where the user stands and what to do next, in two columns of the holo screen. */
 function Dashboard() {
   const collection = useCollection()
   const progress = useProgress()
   const settings = useSettings()
-  const gridRef = useRef<HTMLDivElement>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
   const t = useT()
 
   useLayoutEffect(() => {
-    enterStagger(gridRef.current?.children, { delay: 140, step: 60, y: 14 })
+    const columns = rootRef.current?.querySelectorAll('.dh-col')
+    columns?.forEach((column, i) => enterStagger(Array.from(column.children).slice(0, 3), { delay: 60 + i * 90, step: 70, y: 10 }))
   }, [])
 
   return (
-    <div className="page home">
-      <Hero progress={progress} trainerName={settings.trainerName} rules={collection.rules} />
-      <ContinueHunt slots={progress.nextUncaught} missing={collection.totals.slots - collection.totals.caught} />
-      <div ref={gridRef} className="home-grid">
-        <GenerationPanel progress={progress} className="home-grid__wide" />
-        <RecentPanel progress={progress} className="home-grid__narrow" />
-        <GamesPanel progress={progress} className="home-grid__wide" />
-        <ActivityPanel progress={progress} className="home-grid__narrow" />
-        <TypesPanel progress={progress} className="home-grid__wide" />
-        {/* Built by the achievements feature: if it ever fails, the rest of the dashboard stays up. */}
-        <ErrorBoundary
-          fallback={() => (
-            <Panel title={t('home.achievements.title')} className="home-grid__narrow">
-              <p className="home-note">{t('home.achievements.failed')}</p>
-            </Panel>
-          )}
-        >
-          <AchievementsSummaryCard className="home-grid__narrow" />
-        </ErrorBoundary>
-        <BallsPanel progress={progress} className="home-grid__full" />
+    <div ref={rootRef} className="page dh">
+      <div className="dh-col">
+        <ProgressSection progress={progress} trainerName={settings.trainerName} collection={collection} />
+        <BoxesSection collection={collection} />
+        <GenerationPanel progress={progress} />
+        <ActivityPanel progress={progress} />
+        <TypesPanel progress={progress} />
+        <BallsPanel progress={progress} />
+      </div>
+      <div className="dh-col">
+        <StatusSection progress={progress} />
+        <HuntSection progress={progress} missing={collection.totals.slots - collection.totals.caught} />
+        <RecentPanel progress={progress} />
+        <GamesPanel progress={progress} />
+        <HudSection id="dh-achievements" className="dh-achievements" title={t('home.achievements.title')} aside={<MoreLink href={paths.achievements()}>{t('achievements.summary.viewAll')}</MoreLink>}>
+          {/* Built by the achievements feature: if it ever fails, the rest of the dashboard stays up. */}
+          <ErrorBoundary fallback={() => <p className="home-note">{t('home.achievements.failed')}</p>}>
+            <AchievementsSummaryCard bare />
+          </ErrorBoundary>
+        </HudSection>
       </div>
     </div>
   )

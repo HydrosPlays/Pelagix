@@ -52,7 +52,39 @@ const messages: Translation<'shell'> = {
   'language.title': '언어를 선택하세요',
   'language.description': 'Pelagix와 포켓몬, 게임, 장소의 이름이 이 언어로 표시됩니다. 나중에 설정에서 바꿀 수 있습니다.',
   'language.list': '언어',
-  'language.confirm': '계속'
+  'language.confirm': '계속',
+
+  // 창 버튼과 조그 다이얼
+  'window.label': '창',
+  'window.minimize': '최소화',
+  'window.maximize': '최대화',
+  'window.restore': '이전 크기로 복원',
+  'window.close': '닫기',
+  'jog.label': '이전 또는 다음 포켓몬',
+
+  // 상단 바의 어시스턴트
+  'assistant.greeting.morning': '좋은 아침이에요, {name} 님!',
+  'assistant.greeting.afternoon': '안녕하세요, {name} 님!',
+  'assistant.greeting.evening': '좋은 저녁이에요, {name} 님!',
+  'assistant.home.start': '{greeting} 첫 포획을 기록해 보세요. 세는 건 제가 할게요.',
+  'assistant.home.closest': { other: '{greeting} <b>{region}</b> 완성까지 {count}마리 남았어요.' },
+  'assistant.home.left': { other: '{greeting} 채울 칸이 <b>{count}</b>칸 남았어요.' },
+  'assistant.home.complete': '{greeting} 모든 칸을 채웠어요. 리빙 도감 완성!',
+  'assistant.dex': '<b>Ctrl K</b>로 어느 페이지에서든 이름이나 번호로 포켓몬을 찾을 수 있어요.',
+  'assistant.species.caught': '<b>{name}</b>은(는) 리빙 도감에 있어요.',
+  'assistant.species.missing': '<b>{name}</b>은(는) 아직 잡지 않았어요. 어디서 만날 수 있는지는 이 페이지에 있어요.',
+  'assistant.living': { other: '빈 칸이 <b>{count}</b>칸 남았어요.' },
+  'assistant.living.complete': '모든 박스가 가득 찼어요. 멋져요!',
+  'assistant.homedex': { other: '잡았지만 아직 HOME에 없는 포켓몬이 <b>{count}</b>마리 있어요.' },
+  'assistant.homedex.done': '잡은 포켓몬이 모두 HOME에 있어요.',
+  'assistant.homedex.empty': '포획을 기록하면 이 페이지에서 Pokémon HOME에 있는지 확인할 수 있어요.',
+  'assistant.journal': { other: '지금까지 기록 {count}개. 가장 최근 기록이 맨 위에 있어요.' },
+  'assistant.achievements': '도전 과제 {total}개 중 <b>{unlocked}</b>개를 달성했어요.',
+  'assistant.settings': '셸 색상, 화면, 언어는 모양에서 바꿀 수 있어요.',
+  'assistant.catch.new': { other: '<b>{name}</b>(으)로 새 칸을 채웠어요. {count}칸 남았어요.' },
+  'assistant.catch.shiny': '색이 다른 <b>{name}</b>! 기록했어요.',
+  'assistant.catch.again': '<b>{name}</b>을(를) 기록했어요. 이미 채워진 칸이에요.',
+  'assistant.catch.complete': '<b>{name}</b>이(가) 마지막이었어요. 리빙 도감 완성!'
 }
 
 export default messages

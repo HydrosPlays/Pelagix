@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { cx } from './cx'
 import { Icon } from './Icon'
+import './cut.css'
 import './Switch.css'
 
 export interface SwitchProps {

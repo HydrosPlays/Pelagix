@@ -137,7 +137,21 @@ const messages: Translation<'home'> = {
   'balls.noBall': { other: '有 {count} 条记录没有记下球种。' },
 
   'achievements.title': '成就',
-  'achievements.failed': '无法在此显示你的成就。它们安然无恙；请打开“成就”页面查看。'
+  'achievements.failed': '无法在此显示你的成就。它们安然无恙；请打开“成就”页面查看。',
+
+  'next.closest': '{region}最接近完成：还差 {missing} 只。',
+  'progress.title': '进度',
+  'headline': { other: '还差 {count} 格' },
+  'headline.complete': '所有格子都已填满',
+  'rings.living': 'Living Dex',
+  'rings.species': '种类',
+  'rings.shiny': '异色',
+  'rings.label': { other: 'Living Dex {living}，种类 {species}，异色格 {count}' },
+  'boxes.title': { other: '{count} 个箱子' },
+  'boxes.more': 'Living Dex',
+  'boxes.label': { other: '{count} 个 30 格的箱子，每个箱子一根柱，高度表示填满程度。已满 {full} 个，全空 {empty} 个。' },
+  'boxes.box': '箱子 {number}：{percent}',
+  'status.title': '状态'
 }
 
 export default messages

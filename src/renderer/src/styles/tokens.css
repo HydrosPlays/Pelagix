@@ -1,19 +1,20 @@
 /*
- * Pelagix design tokens - "Abyss".
+ * Pelagix design tokens.
  * Everything visual goes through these custom properties; components never hard-code a colour.
- * Theme-independent tokens live on :root, colours on :root[data-theme]. Dark is the default.
+ * Theme-independent tokens live on :root, colours on :root[data-theme]. Dark (the Holo screen) is
+ * the default. The palette itself is in smartdex.css; the colours below are drawn from it.
  */
 
 :root {
   /* ---- typography ---- */
-  --font-sans: 'Outfit Variable', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --font-sans: 'Saira Variable', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
   --font-mono: ui-monospace, 'Cascadia Mono', 'Consolas', monospace;
-  /* Outfit has Latin only. Japanese, Korean and the two Chinese scripts name the Windows interface
+  /* Saira has Latin only. Japanese, Korean and the two Chinese scripts name the Windows interface
      font of their own script, so shared Han characters are never drawn in another script's shapes. */
-  --font-ja: 'Outfit Variable', 'Yu Gothic UI', 'Meiryo UI', 'Meiryo', 'Segoe UI', system-ui, sans-serif;
-  --font-ko: 'Outfit Variable', 'Malgun Gothic', 'Segoe UI', system-ui, sans-serif;
-  --font-zh-hans: 'Outfit Variable', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Segoe UI', system-ui, sans-serif;
-  --font-zh-hant: 'Outfit Variable', 'Microsoft JhengHei UI', 'Microsoft JhengHei', 'Segoe UI', system-ui, sans-serif;
+  --font-ja: 'Saira Variable', 'Yu Gothic UI', 'Meiryo UI', 'Meiryo', 'Segoe UI', system-ui, sans-serif;
+  --font-ko: 'Saira Variable', 'Malgun Gothic', 'Segoe UI', system-ui, sans-serif;
+  --font-zh-hans: 'Saira Variable', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Segoe UI', system-ui, sans-serif;
+  --font-zh-hant: 'Saira Variable', 'Microsoft JhengHei UI', 'Microsoft JhengHei', 'Segoe UI', system-ui, sans-serif;
 
   --fs-2xs: 11px;
   --fs-xs: 12px;
@@ -69,13 +70,17 @@
   --ctl-lg: 44px;
 
   /* ---- layout ---- */
-  --rail-w: 228px;
-  --rail-w-collapsed: 68px;
-  --topbar-h: 40px;
+  /* The Smart Dex frame: --topbar-h is the height above the screen, --rail-w the rail beside it. */
+  --rail-w: var(--frame-rail);
+  --rail-w-collapsed: var(--frame-rail);
+  --topbar-h: var(--frame-top);
   --page-pad: 28px;
   --page-max: 1480px;
-  /* Width kept free for the native window buttons; set by the shell (0 in a browser). */
+  /* Width kept free for the window buttons; set by the shell (0 in a browser). */
   --wc-reserve: 0px;
+  /* One window button (minimise, maximise, close) as Windows draws them. */
+  --wc-button-w: 46px;
+  --wc-button-h: 32px;
   /* Height of that native button strip (0 in a browser). */
   --wc-height: 0px;
 
@@ -140,50 +145,53 @@
   --type-stellar-grad: conic-gradient(from 210deg, #f6a1c8, #f7d86a, #8fe3a1, #7cc8f5, #b59cf2, #f6a1c8);
 }
 
-/* ============================================================== dark (default) */
+/* ============================================================== Holo screen (dark, the default) */
+/* The colours come from smartdex.css (screen, shell and accent); these names are what the screens
+   built before the Smart Dex frame use. */
 :root,
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --bg-0: #050a14;
-  --bg-1: #0a1528;
-  --bg-2: #0f1f38;
-  --bg-3: #16294a;
+  --bg-0: var(--bg);
+  --bg-1: #0a1120;
+  --bg-2: #0e1729;
+  --bg-3: #142036;
   /* Opaque surfaces for anything that floats over content (menus, dialogs, toasts). */
-  --surface-solid: #0d1a30;
-  --surface-solid-2: #13243f;
-  /* Glass: translucent white over the navy stack. */
-  --surface-1: rgba(255, 255, 255, 0.04);
-  --surface-2: rgba(255, 255, 255, 0.058);
-  --surface-3: rgba(255, 255, 255, 0.085);
-  --surface-hover: rgba(140, 195, 255, 0.1);
-  --surface-press: rgba(140, 195, 255, 0.16);
-  --surface-inset: rgba(0, 8, 22, 0.42);
+  --surface-solid: var(--bg-raised);
+  --surface-solid-2: #111c30;
+  /* Holo panels: a faint blue film over the screen. */
+  --surface-1: var(--panel);
+  --surface-2: rgba(110, 170, 255, 0.075);
+  --surface-3: rgba(110, 170, 255, 0.11);
+  --surface-hover: rgba(63, 227, 255, 0.08);
+  --surface-press: rgba(63, 227, 255, 0.14);
+  --surface-inset: rgba(0, 4, 12, 0.45);
 
-  --line: rgba(124, 172, 255, 0.15);
-  --line-strong: rgba(124, 172, 255, 0.28);
-  --line-accent: rgba(60, 200, 255, 0.55);
-  --highlight-inset: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --line: rgba(120, 190, 255, 0.14);
+  --line-strong: var(--edge);
+  --line-accent: rgba(63, 227, 255, 0.55);
+  --highlight-inset: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   /* Resting elevation of a panel. */
-  --panel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  --switch-thumb: #a9bcda;
+  --panel-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --switch-thumb: #b4c6de;
 
-  --text-1: #eaf2ff;
-  --text-2: #a9bcda;
-  --text-3: #8a9ec0;
-  --text-disabled: #55688a;
-  --text-on-accent: #04121f;
+  --text-1: var(--ink);
+  --text-2: var(--ink-2);
+  --text-3: var(--dim);
+  --text-disabled: #52647f;
+  --text-on-accent: #04121a;
 
-  --accent-1: #1d7dff;
-  --accent-2: #3cc8ff;
-  --accent-3: #9be7ff;
+  /* The shell's accent runs into the screen's neon. */
+  --accent-1: var(--acc);
+  --accent-2: var(--neon);
+  --accent-3: #a6f3ff;
   /* Accent for text, icons and borders on the page background. */
-  --accent: #3cc8ff;
-  --accent-strong: #9be7ff;
-  --accent-grad: linear-gradient(135deg, #2f8cff 0%, #3cc8ff 55%, #9be7ff 100%);
-  --accent-soft: rgba(60, 200, 255, 0.13);
-  --accent-softer: rgba(60, 200, 255, 0.07);
-  --accent-glow: 0 0 0 1px rgba(60, 200, 255, 0.35), 0 0 22px rgba(60, 200, 255, 0.28);
+  --accent: var(--neon-ink);
+  --accent-strong: #a6f3ff;
+  --accent-grad: linear-gradient(135deg, var(--acc) 0%, var(--neon) 100%);
+  --accent-soft: rgba(63, 227, 255, 0.13);
+  --accent-softer: rgba(63, 227, 255, 0.07);
+  --accent-glow: 0 0 0 1px rgba(63, 227, 255, 0.35), 0 0 18px rgba(63, 227, 255, 0.22);
 
   --catch: #f0413e;
   --catch-text: #ff6f66;
@@ -191,10 +199,10 @@
   --catch-soft: rgba(240, 65, 62, 0.16);
   --text-on-catch: #ffffff;
 
-  --gold: #f7c64e;
-  --gold-text: #f7c64e;
-  --gold-grad: linear-gradient(135deg, #ffe89a 0%, #f7c64e 45%, #e29a1e 100%);
-  --gold-soft: rgba(247, 198, 78, 0.15);
+  --gold: var(--shiny);
+  --gold-text: var(--shiny-ink);
+  --gold-grad: linear-gradient(135deg, #ffe89a 0%, #ffd23f 45%, #e29a1e 100%);
+  --gold-soft: rgba(255, 210, 63, 0.14);
   --text-on-gold: #2a1c00;
 
   --success: #2fd6a3;
@@ -210,77 +218,77 @@
 
   --male: #5aa9ff;
   --female: #ff7eb6;
-  --genderless: #a9bcda;
+  --genderless: #b4c6de;
 
-  --focus-ring: #9be7ff;
-  --selection: rgba(60, 200, 255, 0.32);
-  --scrim: rgba(2, 6, 14, 0.7);
+  --focus-ring: var(--neon);
+  --selection: rgba(63, 227, 255, 0.3);
+  --scrim: rgba(2, 5, 12, 0.72);
 
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-2: 0 8px 22px -6px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
   --shadow-3: 0 28px 64px -16px rgba(0, 0, 0, 0.75), 0 8px 20px -8px rgba(0, 0, 0, 0.5);
 
   /* Far background art and Pokédex hardware. */
-  --backdrop-base: linear-gradient(180deg, #0a1528 0%, #071020 38%, #050a14 100%);
-  --backdrop-glow-1: rgba(29, 125, 255, 0.2);
-  --backdrop-glow-2: rgba(60, 200, 255, 0.1);
-  --contour: rgba(120, 190, 255, 0.075);
-  --contour-strong: rgba(120, 200, 255, 0.14);
-  --scan-grid: rgba(120, 200, 255, 0.08);
-  --stage-glow: rgba(60, 200, 255, 0.2);
+  --backdrop-base: var(--bg);
+  --backdrop-glow-1: transparent;
+  --backdrop-glow-2: transparent;
+  --contour: rgba(120, 190, 255, 0.06);
+  --contour-strong: rgba(120, 200, 255, 0.1);
+  --scan-grid: var(--line);
+  --stage-glow: rgba(63, 227, 255, 0.18);
   /* Uncaught slots: the render flattened to one colour, then faded into the surface. */
   --silhouette-filter: brightness(0) invert(1);
-  --silhouette-opacity: 0.15;
-  --skeleton-a: rgba(255, 255, 255, 0.05);
-  --skeleton-b: rgba(255, 255, 255, 0.11);
-  --lens-core: #9be7ff;
-  --lens-mid: #2aa6ff;
-  --lens-deep: #0b3c9a;
+  --silhouette-opacity: 0.13;
+  --skeleton-a: rgba(110, 170, 255, 0.05);
+  --skeleton-b: rgba(110, 170, 255, 0.11);
+  --lens-core: #a6f3ff;
+  --lens-mid: #3fe3ff;
+  --lens-deep: #0b3c6a;
   /* Hairline around ball icons so the dark ones do not sink into the background. */
   --ball-rim: rgba(190, 215, 255, 0.42);
-  --scrollbar: rgba(124, 172, 255, 0.24);
-  --scrollbar-hover: rgba(124, 172, 255, 0.42);
+  --scrollbar: rgba(120, 190, 255, 0.22);
+  --scrollbar-hover: rgba(120, 190, 255, 0.4);
 }
 
-/* ============================================================== light */
+/* ============================================================== Light screen */
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --bg-0: #eef4fb;
-  --bg-1: #e3ecf7;
+  --bg-0: var(--bg);
+  --bg-1: #e2eaf4;
   --bg-2: #ffffff;
-  --bg-3: #f5f9fe;
-  --surface-solid: #ffffff;
+  --bg-3: #f5f8fc;
+  --surface-solid: var(--bg-raised);
   --surface-solid-2: #f3f7fc;
-  --surface-1: #ffffff;
-  --surface-2: #f7fafe;
-  --surface-3: #ecf2fa;
-  --surface-hover: rgba(11, 87, 208, 0.08);
-  --surface-press: rgba(11, 87, 208, 0.14);
-  --surface-inset: rgba(18, 52, 110, 0.06);
+  --surface-1: var(--panel);
+  --surface-2: #f8fbfe;
+  --surface-3: #ebf1f8;
+  --surface-hover: rgba(0, 121, 168, 0.08);
+  --surface-press: rgba(0, 121, 168, 0.14);
+  --surface-inset: rgba(20, 70, 140, 0.06);
 
-  --line: rgba(22, 62, 128, 0.14);
-  --line-strong: rgba(22, 62, 128, 0.28);
-  --line-accent: rgba(11, 98, 214, 0.55);
+  --line: rgba(20, 70, 140, 0.13);
+  --line-strong: rgba(20, 70, 140, 0.26);
+  --line-accent: rgba(0, 121, 168, 0.55);
   --highlight-inset: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --panel-shadow: 0 1px 2px rgba(18, 44, 92, 0.05), 0 8px 20px -12px rgba(18, 44, 92, 0.16);
+  --panel-shadow: 0 1px 2px rgba(18, 44, 92, 0.05);
   --switch-thumb: #ffffff;
 
-  --text-1: #0b1830;
-  --text-2: #3a4c6b;
-  --text-3: #506487;
-  --text-disabled: #93a3bd;
+  --text-1: var(--ink);
+  --text-2: var(--ink-2);
+  --text-3: var(--dim);
+  --text-disabled: #8d9db6;
   --text-on-accent: #ffffff;
 
-  --accent-1: #0b57d0;
-  --accent-2: #0b74c4;
-  --accent-3: #1596dd;
-  --accent: #0a5bc8;
-  --accent-strong: #0a4fb8;
-  --accent-grad: linear-gradient(135deg, #0b57d0 0%, #0b6bcb 55%, #0b74c4 100%);
-  --accent-soft: rgba(11, 98, 214, 0.11);
-  --accent-softer: rgba(11, 98, 214, 0.06);
-  --accent-glow: 0 0 0 1px rgba(11, 98, 214, 0.3), 0 4px 18px rgba(11, 98, 214, 0.18);
+  --accent-1: var(--acc);
+  --accent-2: var(--neon-fill);
+  --accent-3: var(--neon);
+  --accent: var(--neon-ink);
+  --accent-strong: #005a7d;
+  --accent-grad: linear-gradient(135deg, var(--acc) 0%, var(--neon-ink) 100%);
+  --accent-soft: rgba(0, 121, 168, 0.11);
+  --accent-softer: rgba(0, 121, 168, 0.06);
+  --accent-glow: 0 0 0 1px rgba(0, 121, 168, 0.3), 0 4px 16px rgba(0, 121, 168, 0.16);
 
   --catch: #de3331;
   --catch-text: #b92323;
@@ -289,7 +297,7 @@
   --text-on-catch: #ffffff;
 
   --gold: #e0a41c;
-  --gold-text: #8a5a00;
+  --gold-text: var(--shiny-ink);
   --gold-grad: linear-gradient(135deg, #ffe08a 0%, #f2bd3c 45%, #dc971b 100%);
   --gold-soft: rgba(224, 164, 28, 0.17);
   --text-on-gold: #2a1c00;
@@ -309,31 +317,31 @@
   --female: #c22a72;
   --genderless: #566a8a;
 
-  --focus-ring: #0b62d6;
-  --selection: rgba(11, 98, 214, 0.22);
+  --focus-ring: var(--neon-ink);
+  --selection: rgba(0, 121, 168, 0.22);
   --scrim: rgba(16, 30, 58, 0.42);
 
   --shadow-1: 0 1px 2px rgba(18, 44, 92, 0.1);
   --shadow-2: 0 8px 22px -8px rgba(18, 44, 92, 0.22), 0 2px 6px rgba(18, 44, 92, 0.08);
   --shadow-3: 0 28px 64px -18px rgba(18, 44, 92, 0.34), 0 8px 20px -10px rgba(18, 44, 92, 0.16);
 
-  --backdrop-base: linear-gradient(180deg, #f4f8fd 0%, #eef4fb 40%, #e6eef9 100%);
-  --backdrop-glow-1: rgba(11, 98, 214, 0.1);
-  --backdrop-glow-2: rgba(21, 150, 221, 0.08);
-  --contour: rgba(22, 80, 170, 0.07);
-  --contour-strong: rgba(22, 80, 170, 0.12);
-  --scan-grid: rgba(22, 80, 170, 0.07);
-  --stage-glow: rgba(11, 116, 196, 0.16);
+  --backdrop-base: var(--bg);
+  --backdrop-glow-1: transparent;
+  --backdrop-glow-2: transparent;
+  --contour: rgba(22, 80, 170, 0.06);
+  --contour-strong: rgba(22, 80, 170, 0.1);
+  --scan-grid: var(--line);
+  --stage-glow: rgba(0, 145, 199, 0.14);
   --silhouette-filter: brightness(0);
-  --silhouette-opacity: 0.2;
-  --skeleton-a: rgba(22, 62, 128, 0.07);
-  --skeleton-b: rgba(22, 62, 128, 0.13);
+  --silhouette-opacity: 0.16;
+  --skeleton-a: rgba(20, 70, 140, 0.07);
+  --skeleton-b: rgba(20, 70, 140, 0.13);
   --lens-core: #d9f4ff;
-  --lens-mid: #3aa8f0;
-  --lens-deep: #0b57d0;
+  --lens-mid: #2fb4e6;
+  --lens-deep: #00628a;
   --ball-rim: rgba(11, 24, 48, 0);
-  --scrollbar: rgba(22, 62, 128, 0.24);
-  --scrollbar-hover: rgba(22, 62, 128, 0.42);
+  --scrollbar: rgba(20, 70, 140, 0.22);
+  --scrollbar-hover: rgba(20, 70, 140, 0.4);
 }
 
 /* ---- per-language font stacks: keyed on <html lang>, which applyLanguage() sets ---- */

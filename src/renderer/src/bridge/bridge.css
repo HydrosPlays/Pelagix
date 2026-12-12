@@ -1,0 +1,9 @@
+/*
+ * The Tauri window has no native title bar: the page draws minimise / maximise / close at the top
+ * right (shell/WindowControls.tsx), above everything else. Drawers that open on the right keep
+ * their header clear of them (components/ui/Dialog.css reads --wc-height).
+ */
+:root.is-electron.is-tauri {
+  --wc-reserve: calc(3 * var(--wc-button-w));
+  --wc-height: var(--wc-button-h);
+}

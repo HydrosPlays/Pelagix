@@ -7,6 +7,7 @@ import { Field } from './Field'
 import { Icon } from './Icon'
 import { Portal } from './Portal'
 import { useEscapeLayer, useFloating, useOutsidePress } from './layers'
+import './cut.css'
 import './Select.css'
 
 export interface SelectOption<T extends string | number = string> {

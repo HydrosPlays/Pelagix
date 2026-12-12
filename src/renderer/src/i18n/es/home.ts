@@ -128,7 +128,24 @@ const messages: Translation<'home'> = {
   'balls.ballShiny': { one: '{ball}: {count} captura, {shiny} variocolor', other: '{ball}: {count} capturas, {shiny} variocolor' },
   'balls.noBall': { one: '{count} entrada no tiene Ball registrada.', other: '{count} entradas no tienen Ball registrada.' },
   'achievements.title': 'Logros',
-  'achievements.failed': 'No se han podido mostrar tus logros aquí. Están a salvo; abre la página Logros para verlos.'
+  'achievements.failed': 'No se han podido mostrar tus logros aquí. Están a salvo; abre la página Logros para verlos.',
+
+  'next.closest': '{region} es la más cercana: faltan {missing} para completarla.',
+  'progress.title': 'Progreso',
+  'headline': { one: 'Falta {count} hueco.', other: 'Faltan {count} huecos.' },
+  'headline.complete': 'Todo está completo.',
+  'rings.living': 'Living Dex',
+  'rings.species': 'Especies',
+  'rings.shiny': 'Variocolor',
+  'rings.label': { one: 'Living Dex {living}, especies {species}, {count} hueco variocolor', other: 'Living Dex {living}, especies {species}, {count} huecos variocolor' },
+  'boxes.title': { one: '{count} caja', other: '{count} cajas' },
+  'boxes.more': 'Living Dex',
+  'boxes.label': {
+    one: '{count} caja de 30 huecos, una barra por caja, tan alta como llena está la caja. {full} llenas, {empty} vacías.',
+    other: '{count} cajas de 30 huecos, una barra por caja, tan alta como llena está la caja. {full} llenas, {empty} vacías.'
+  },
+  'boxes.box': 'Caja {number}: {percent}',
+  'status.title': 'Estado'
 }
 
 export default messages

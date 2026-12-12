@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Button, EmptyState, SegmentedControl, Select, useScrollParent } from '@renderer/components/ui'
+import { Button, EmptyState, PageHeader, SegmentedControl, Select, useScrollParent } from '@renderer/components/ui'
 import {
   ACHIEVEMENT_BY_ID, CATEGORY_BY_ID, useAchievementEvaluation, useAchievementSummary, useCategoryStats, type AchievementCategoryId
 } from '@renderer/domain/achievements'
@@ -133,12 +133,7 @@ export default function AchievementsPage() {
 
   return (
     <div className="page ach-page">
-      <header className="page-header">
-        <div>
-          <h1 className="page-title">{t('achievements.page.title')}</h1>
-          <p className="page-subtitle">{t('achievements.page.subtitle')}</p>
-        </div>
-      </header>
+      <PageHeader title={t('achievements.page.title')} subtitle={t('achievements.page.subtitle')} />
 
       <AchievementsHero summary={summary} onPick={showAchievement} />
 

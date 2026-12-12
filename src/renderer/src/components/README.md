@@ -120,11 +120,11 @@ applies it. `EntryEditorHost`, `CommandPalette` and `AchievementWatcher` are mou
 wait while the entry editor is open and are announced once it has closed.
 
 Updates (`features/updates`, CSS prefix `upd-`) exist in the desktop app only. There `App` mounts `UpdateWatcher`
-(headless: follows the update state of the main process) and `UpdateWindows` (the changelog of a newer version, and
+(headless: follows the update state of the Rust core) and `UpdateWindows` (the changelog of a newer version, and
 "What's new" after an update) next to the shell, not inside it, so that they still work when the shell cannot start
 or has crashed. The foot of the rail shows `UpdateIndicator` while a newer version is on offer; the start-up error
 and the crash message, which have no rail, show `UpdateNotice` instead. The state is in `useUpdateStore`
-(`features/updates/store.ts`); the main process owns it, so nothing there is decided "once" by the page. An update
+(`features/updates/store.ts`); the Rust core owns it, so nothing there is decided "once" by the page. An update
 window never opens by itself over a dialog, the entry editor, the command palette or an open dropdown, and one that
 does open by itself puts the keyboard focus on the window, not on a button (`openByItself`). Release
 notes are untrusted Markdown: show them only through `ReleaseNotes` (`markdown.ts` + `render.ts`, no HTML anywhere).

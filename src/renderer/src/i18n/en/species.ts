@@ -18,6 +18,10 @@ const messages = {
   'unknown.open': 'Open the Pokédex',
   'retry': 'Try again',
   'showFewer': 'Show fewer',
+  // The line over the projector: {number} is written like #0025, {generation} like "Generation I".
+  'id.line': '{number} · {generation}',
+  // At its right end when nothing of the species is logged yet.
+  'id.notCaught': 'Not caught yet',
 
   // ---- The large render and its switches.
   // What the picture shows, for a screen reader. Each of these wraps the name built so far: "Shiny Alcremie with Star Sweet (female)".
@@ -34,6 +38,8 @@ const messages = {
   // Heading of the picker of Alcremie's sweets, and of any other set of variants.
   'hero.sweet': 'Sweet',
   'hero.variant': 'Variant',
+  // Heading of the Pokédex text, the data tiles and the regional numbers.
+  'about.title': 'Pokédex data',
 
   // ---- About.
   'about.flavorError': 'The Pokédex entry could not be loaded.',
@@ -109,6 +115,8 @@ const messages = {
   'where.logManually': 'Log manually',
   'where.noGames': 'This form is not in any game yet.',
   'where.showUnavailable': 'Show unavailable',
+  // Key under the game chips for the tick on a game where the form is logged.
+  'where.legend.logged': 'Logged',
   // Group of the game list for Pokémon GO and Pokémon HOME.
   'where.otherGames': 'Other',
   // The line under the heading. The parts that apply are joined with " · ": "Obtainable in 12 games · event only in 2 · transfer only in 5".

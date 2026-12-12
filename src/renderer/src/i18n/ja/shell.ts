@@ -46,7 +46,39 @@ const messages: Translation<'shell'> = {
   'language.title': '言語を選んでください',
   'language.description': 'Pelagixと、ポケモン・ゲーム・場所の名前がこの言語で表示されます。あとから設定で変更できます。',
   'language.list': '言語',
-  'language.confirm': '続ける'
+  'language.confirm': '続ける',
+
+  // ウィンドウのボタンとジョグダイヤル
+  'window.label': 'ウィンドウ',
+  'window.minimize': '最小化',
+  'window.maximize': '最大化',
+  'window.restore': '元に戻す（縮小）',
+  'window.close': '閉じる',
+  'jog.label': '前または次のポケモン',
+
+  // 上部バーのアシスタント
+  'assistant.greeting.morning': 'おはようございます、{name}さん！',
+  'assistant.greeting.afternoon': 'こんにちは、{name}さん！',
+  'assistant.greeting.evening': 'こんばんは、{name}さん！',
+  'assistant.home.start': '{greeting}最初のゲットを記録しましょう。数はこちらで数えます。',
+  'assistant.home.closest': { other: '{greeting}<b>{region}</b>の完成まで、あと{count}匹です。' },
+  'assistant.home.left': { other: '{greeting}空いている枠は残り<b>{count}</b>です。' },
+  'assistant.home.complete': '{greeting}すべての枠が埋まりました。リビング図鑑の完成です！',
+  'assistant.dex': '<b>Ctrl K</b>で、どのページからでも名前や番号でポケモンを探せます。',
+  'assistant.species.caught': '<b>{name}</b>はリビング図鑑に登録済みです。',
+  'assistant.species.missing': '<b>{name}</b>はまだゲットしていません。見つかる場所はこのページにあります。',
+  'assistant.living': { other: '空いている枠は残り<b>{count}</b>です。' },
+  'assistant.living.complete': 'すべてのボックスが埋まりました。お見事です！',
+  'assistant.homedex': { other: 'ゲット済みでHOMEにまだいないポケモンが<b>{count}</b>匹います。' },
+  'assistant.homedex.done': 'ゲットしたポケモンはすべてHOMEにいます。',
+  'assistant.homedex.empty': 'ゲットを記録すると、ポケモンHOMEにいるかどうかをこのページで確認できます。',
+  'assistant.journal': { other: 'これまでの記録は{count}件です。新しいものが上に並びます。' },
+  'assistant.achievements': '実績を{total}個中<b>{unlocked}</b>個解除しました。',
+  'assistant.settings': 'シェルの色、画面、言語は「外観」で変えられます。',
+  'assistant.catch.new': { other: '<b>{name}</b>で新しい枠が埋まりました。残り{count}です。' },
+  'assistant.catch.shiny': '色違いの<b>{name}</b>！記録しました。',
+  'assistant.catch.again': '<b>{name}</b>を記録しました。この枠はすでに埋まっています。',
+  'assistant.catch.complete': '<b>{name}</b>で最後の枠が埋まりました。リビング図鑑の完成です！'
 }
 
 export default messages

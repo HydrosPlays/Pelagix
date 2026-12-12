@@ -10,10 +10,10 @@ export async function connect(port, { timeoutMs = 30_000, alive = () => true } =
   const deadline = Date.now() + timeoutMs
   let target
   while (!target) {
-    if (!alive()) throw new Error('Electron exited before its page was reachable.')
+    if (!alive()) throw new Error('The app exited before its page was reachable.')
     try {
       const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()
-      target = list.find((t) => t.type === 'page' && t.url.startsWith('file:'))
+      target = list.find((t) => t.type === 'page' && t.url.startsWith('http://tauri.localhost/'))
     } catch {
       // not listening yet
     }

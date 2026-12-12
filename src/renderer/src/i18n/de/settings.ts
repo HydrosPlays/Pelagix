@@ -64,10 +64,6 @@ const messages: Translation<'settings'> = {
   'rules.footnote': 'Eine Regeländerung löscht nie einen Eintrag. Ein Fang, dessen Form ihren Platz verliert, zählt einfach für den Basisplatz dieses Pokémon und bekommt seinen eigenen Platz zurück, wenn du die Regel wieder einschaltest.',
 
   'appearance.description': 'Wie Pelagix aussieht und sich bewegt.',
-  'theme.label': 'Design',
-  'theme.description': 'Dunkel schont nachts die Augen. Hell passt besser in einen hellen Raum.',
-  'theme.dark': 'Dunkel',
-  'theme.light': 'Hell',
   'reduceMotion.label': 'Bewegung reduzieren',
   'reduceMotion.description': 'Schaltet Animationen und Übergänge aus. Pelagix folgt außerdem der Einstellung für reduzierte Bewegung deines Systems.',
   'reduceMotion.system': 'Dein System verlangt bereits reduzierte Bewegung, daher sind Animationen so oder so aus.',
@@ -249,7 +245,21 @@ const messages: Translation<'settings'> = {
   'about.credit.renders.title': 'Bilder',
   'about.credit.renders.text': 'Die Bilder aus Pokémon HOME werden aus dem Repository <link>PokeAPI sprites</link> geladen. Sie sind kein Teil von Pelagix.',
   'about.legal':
-    'Pokémon und alle zugehörigen Namen und Bilder sind Marken und urheberrechtlich geschütztes Eigentum von Nintendo, Game Freak, Creatures und The Pokémon Company. Pelagix ist ein inoffizielles, von Fans erstelltes Werkzeug. Es steht in keiner Verbindung zu ihnen und wird von keinem von ihnen gesponsert oder unterstützt.'
+    'Pokémon und alle zugehörigen Namen und Bilder sind Marken und urheberrechtlich geschütztes Eigentum von Nintendo, Game Freak, Creatures und The Pokémon Company. Pelagix ist ein inoffizielles, von Fans erstelltes Werkzeug. Es steht in keiner Verbindung zu ihnen und wird von keinem von ihnen gesponsert oder unterstützt.',
+
+  'shell.label': 'Gehäuse',
+  'shell.description': 'Die Farbe des Rahmens um den Bildschirm und die Akzentfarbe darauf.',
+  'shell.heat': 'Hitze',
+  'shell.wash': 'Wasch',
+  'shell.frost': 'Frost',
+  'shell.fan': 'Wirbel',
+  'shell.mow': 'Schneid',
+  'screen.label': 'Bildschirm',
+  'screen.description': 'Holo ist der dunkle holografische Bildschirm, angenehm für die Augen bei Nacht. Hell passt besser in einen hellen Raum.',
+  'screen.holo': 'Holo',
+  'screen.light': 'Hell',
+  'assistant.label': 'Assistent',
+  'assistant.description': 'Eine kurze Zeile in der oberen Leiste dazu, wo du gerade stehst. Sie ist nie im Weg.'
 }
 
 export default messages

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import type { FormSummary, SpeciesSummary } from '@shared/dex-types'
-import { Sprite, SpriteStage, typeColor } from '@renderer/components/pokemon'
+import { Sprite } from '@renderer/components/pokemon'
 import { cx, Icon, Tooltip, type IconName } from '@renderer/components/ui'
 import { useT } from '@renderer/i18n'
 import { formFullName, variantName } from '@renderer/i18n/terms'
@@ -8,7 +8,7 @@ import { burst, popIn, safeAnimate } from '@renderer/lib/anim'
 import { resolveFormSprite } from '@renderer/lib/sprites'
 import { rovingRadioKeyDown } from './hooks'
 
-/** What the stage is showing on top of the selected form. */
+/** What the projector is showing on top of the selected form. */
 export interface HeroView {
   shiny: boolean
   female: boolean
@@ -16,7 +16,7 @@ export interface HeroView {
   variant: number | undefined
 }
 
-/** A catch that was just logged: the stage celebrates each new `nonce` once. */
+/** A catch that was just logged: the projector celebrates each new `nonce` once. */
 export interface Celebration {
   nonce: number
   shiny: boolean
@@ -33,6 +33,8 @@ export interface SpeciesHeroProps {
   onGmax: (on: boolean) => void
   onVariant: (id: number) => void
   celebration: Celebration | null
+  /** The name plate, drawn between the projector and the switches. */
+  plate?: ReactNode
 }
 
 const STAMP_MS = 2000
@@ -56,10 +58,11 @@ function ViewToggle({ pressed, onChange, icon, children, gold, unavailable, desc
 }
 
 /**
- * The scanner stage with a large render of the selected form, and the switches that change what
- * it shows: shiny, female, Gigantamax and (Alcremie) the sweet. Only the ones that apply appear.
+ * The holo projector: the selected form floating over a lit pad in a cone of light, with a slight
+ * flicker (both stop with reduced motion). Under it the name plate and the switches that change
+ * what it shows: shiny, female, Gigantamax and (Alcremie) the sweet. Only the ones that apply appear.
  */
-export function SpeciesHero({ species, form, view, shinyWanted, onShiny, onFemale, onGmax, onVariant, celebration }: SpeciesHeroProps) {
+export function SpeciesHero({ species, form, view, shinyWanted, onShiny, onFemale, onGmax, onVariant, celebration, plate }: SpeciesHeroProps) {
   const t = useT()
   const stageRef = useRef<HTMLDivElement>(null)
   const spriteRef = useRef<HTMLDivElement>(null)
@@ -97,8 +100,8 @@ export function SpeciesHero({ species, form, view, shinyWanted, onShiny, onFemal
   useEffect(() => {
     if (!celebration) return
     setStamp(celebration)
-    const colors = celebration.shiny ? ['var(--gold)', 'var(--ball-white)', 'var(--gold)'] : ['var(--accent-2)', 'var(--ball-white)', 'var(--accent-3)', 'var(--catch)']
-    const sparkle = setTimeout(() => burst(stageRef.current, { colors, count: celebration.shiny ? 28 : 20, distance: 150, y: 0.52 }), 260)
+    const colors = celebration.shiny ? ['var(--gold)', 'var(--ball-white)', 'var(--gold)'] : ['var(--neon)', 'var(--ball-white)', 'var(--acc)', 'var(--neon)']
+    const sparkle = setTimeout(() => burst(stageRef.current, { colors, count: celebration.shiny ? 28 : 20, distance: 150, y: 0.5 }), 260)
     const fade = setTimeout(() => safeAnimate(stampRef.current, { opacity: [1, 0], duration: 240, ease: 'linear' }), STAMP_MS - 280)
     const done = setTimeout(() => setStamp(null), STAMP_MS)
     return () => {
@@ -114,21 +117,23 @@ export function SpeciesHero({ species, form, view, shinyWanted, onShiny, onFemal
   }, [stamp])
 
   const shinyUnavailable = shinyExists ? undefined : variant ? t('species.hero.noShiny.sweet') : t('species.hero.noShiny.form')
-  const types = form.types
   // Decided on the English names of the datasets.
   const variantLabel = variants.length > 0 && variants.every((v) => v.name.endsWith('Sweet')) ? t('species.hero.sweet') : t('species.hero.variant')
 
   return (
-    <div className="sp-hero__stagecol">
-      <div ref={stageRef} className="sp-stagewrap">
-        <SpriteStage dexNumber={species.id} glow={types[0] ? typeColor(types[0]) : undefined} glow2={types[1] ? typeColor(types[1]) : undefined} className={cx('sp-stage', view.shiny && 'is-shiny')}>
-          <div ref={spriteRef} className="sp-stage__sprite">
-            <Sprite path={resolved.path} size="fill" resolution={340} lazy={false} alt={name} />
+    <div className="sp-hero">
+      <div ref={stageRef} className={cx('sp-proj', view.shiny && 'is-shiny')}>
+        <span className="sp-proj__cone" aria-hidden="true" />
+        <span className="sp-proj__pad" aria-hidden="true" />
+        <div className="sp-proj__float">
+          {/* The pop when the picture changes runs on this inner box; the float runs on the outer one. */}
+          <div ref={spriteRef} className="sp-proj__pop">
+            <Sprite path={resolved.path} size="fill" resolution={300} lazy={false} alt={name} />
           </div>
-        </SpriteStage>
+        </div>
         {resolved.approx && (
           <Tooltip content={t('species.hero.approx.hint')} placement="bottom">
-            <span className="sp-stage__approx">
+            <span className="sp-proj__approx" tabIndex={0}>
               <Icon name="info" size={13} />
               {t('species.hero.approx')}
             </span>
@@ -141,6 +146,8 @@ export function SpeciesHero({ species, form, view, shinyWanted, onShiny, onFemal
           </div>
         )}
       </div>
+
+      {plate}
 
       <div className="sp-toggles" role="group" aria-label={t('species.hero.options')}>
         <ViewToggle pressed={shinyWanted} onChange={onShiny} icon="sparkle" gold unavailable={shinyUnavailable} describedBy={noteId}>
@@ -166,7 +173,7 @@ export function SpeciesHero({ species, form, view, shinyWanted, onShiny, onFemal
       {variants.length > 0 && !(view.gmax && form.gmax !== undefined) && (
         <div className="sp-variants">
           <div className="sp-variants__label">
-            <span className="u-eyebrow">{variantLabel}</span>
+            <span className="sp-variants__title">{variantLabel}</span>
             <span className="sp-variants__name">{variant ? nameOf(variant) : variants[0] ? nameOf(variants[0]) : undefined}</span>
           </div>
           <div className="sp-variants__list" role="radiogroup" aria-label={variantLabel} onKeyDown={rovingRadioKeyDown}>

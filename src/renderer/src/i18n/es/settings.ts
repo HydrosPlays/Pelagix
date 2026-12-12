@@ -60,10 +60,6 @@ const messages: Translation<'settings'> = {
   'rules.impact.slots': { one: '{count} hueco', other: '{count} huecos' },
   'rules.footnote': 'Cambiar las reglas nunca elimina una entrada. Una captura cuya forma pierde su hueco pasa a contar para el hueco base de ese Pokémon, y recupera el suyo cuando vuelves a activar la regla.',
   'appearance.description': 'Cómo se ve y se mueve Pelagix.',
-  'theme.label': 'Tema',
-  'theme.description': 'El oscuro descansa la vista de noche. El claro va mejor en una habitación luminosa.',
-  'theme.dark': 'Oscuro',
-  'theme.light': 'Claro',
   'reduceMotion.label': 'Reducir movimiento',
   'reduceMotion.description': 'Desactiva las animaciones y las transiciones. Pelagix también respeta el ajuste de movimiento reducido de tu sistema.',
   'reduceMotion.system': 'Tu sistema ya pide movimiento reducido, así que las animaciones están desactivadas en cualquier caso.',
@@ -236,7 +232,21 @@ const messages: Translation<'settings'> = {
   'about.credit.renders.title': 'Renders',
   'about.credit.renders.text': 'Los renders de Pokémon HOME se cargan del repositorio <link>PokeAPI sprites</link>. No forman parte de Pelagix.',
   'about.legal':
-    'Pokémon y todos los nombres e imágenes relacionados son marcas comerciales y propiedad intelectual de Nintendo, Game Freak, Creatures y The Pokémon Company. Pelagix es una herramienta no oficial hecha por fans. No está afiliada a ninguna de estas empresas ni cuenta con su patrocinio o aprobación.'
+    'Pokémon y todos los nombres e imágenes relacionados son marcas comerciales y propiedad intelectual de Nintendo, Game Freak, Creatures y The Pokémon Company. Pelagix es una herramienta no oficial hecha por fans. No está afiliada a ninguna de estas empresas ni cuenta con su patrocinio o aprobación.',
+
+  'shell.label': 'Carcasa',
+  'shell.description': 'El color del marco que rodea la pantalla y del acento sobre ella.',
+  'shell.heat': 'Calor',
+  'shell.wash': 'Lavado',
+  'shell.frost': 'Frío',
+  'shell.fan': 'Ventilador',
+  'shell.mow': 'Corte',
+  'screen.label': 'Pantalla',
+  'screen.description': 'Holo es la pantalla holográfica oscura, cómoda para la vista de noche. Clara funciona mejor en una habitación luminosa.',
+  'screen.holo': 'Holo',
+  'screen.light': 'Clara',
+  'assistant.label': 'Asistente',
+  'assistant.description': 'Una frase breve en la barra superior sobre cómo vas. Nunca estorba.'
 }
 
 export default messages

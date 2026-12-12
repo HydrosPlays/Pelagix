@@ -1,23 +1,26 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'wouter'
-import { BallIcon, EntryCard, GameIcon, ShinyMark, SystemIcon, typeColor } from '@renderer/components/pokemon'
-import { Chip, Icon, Panel, Tooltip, cx } from '@renderer/components/ui'
+import { BallIcon, GameIcon, ShinyMark, Sprite, SystemIcon, typeColor } from '@renderer/components/pokemon'
+import { Chip, Icon, Tooltip, cx } from '@renderer/components/ui'
+import { describeEntry } from '@renderer/domain/entries'
 import type { Progress } from '@renderer/domain/progress'
 import { useT } from '@renderer/i18n'
 import { ballName, gameName, typeName } from '@renderer/i18n/terms'
 import { burst } from '@renderer/lib/anim'
-import { editEntry } from '@renderer/lib/entry-actions'
+import { useDex } from '@renderer/lib/data'
+import { editEntry, entrySummary } from '@renderer/lib/entry-actions'
 import { formatCount, formatDate, percent, ratio, todayIso } from '@renderer/lib/format'
 import { paths } from '@renderer/shell/router'
 import { useUiStore } from '@renderer/store/ui'
 import { SYSTEM_BY_ID } from '@shared/games'
+import type { CatchEntry } from '@shared/save-types'
 import { coveredTypes, daysText, monthRangeText, recentMonths, regionOfGeneration, roman, timelineSummary, usedBalls, usedGames, usedSystems } from './home-model'
 import { growIn, useRevealOnce } from './motion'
-import { Meter, MoreLink, StatTile } from './parts'
+import { HudSection, Meter, MoreLink, StatTile } from './parts'
 
 /** Slides a panel's bars in the first time it is on screen. */
 function useBars(axis: 'x' | 'y', selector: string) {
-  const ref = useRef<HTMLDivElement>(null)
+  const ref = useRef<HTMLElement>(null)
   useRevealOnce(ref, (panel) => growIn(panel.querySelectorAll(selector), axis, { delay: 140 }))
   return ref
 }
@@ -26,35 +29,38 @@ function useBars(axis: 'x' | 'y', selector: string) {
 
 /** Nine rows, one per generation; each opens the Pokédex narrowed to that generation. */
 export function GenerationPanel({ progress, className }: { progress: Progress; className?: string }) {
-  const ref = useBars('x', '.home-meter__grow')
+  const ref = useBars('x', '.dh-bar__fill')
   const t = useT()
   return (
-    <Panel ref={ref} className={cx('home-gens', className)} title={t('home.gens.title')} eyebrow={t('home.gens.eyebrow')} actions={<MoreLink href={paths.dex()}>{t('home.gens.more')}</MoreLink>}>
-      <ol className="home-gens__list">
+    <HudSection ref={ref} id="dh-gens" className={cx('dh-gens', className)} title={t('home.gens.title')} aside={<MoreLink href={paths.dex()}>{t('home.gens.more')}</MoreLink>}>
+      <ol className="dh-gens__list">
         {progress.byGeneration.map((g) => {
           const region = regionOfGeneration(g.gen)
           const done = g.slots > 0 && g.caught >= g.slots
           return (
             <li key={g.gen}>
-              <Link href={`${paths.dex()}?gen=${g.gen}`} className={cx('home-gen', done && 'is-complete')} aria-label={t('home.gens.row', { region, generation: g.name, caught: g.caught, total: g.slots, percent: percent(g.caught, g.slots) })}>
-                <span className="home-gen__numeral" aria-hidden="true">
+              <Link href={`${paths.dex()}?gen=${g.gen}`} className={cx('dh-gen', done && 'is-complete')} aria-label={t('home.gens.row', { region, generation: g.name, caught: g.caught, total: g.slots, percent: percent(g.caught, g.slots) })}>
+                <span className="dh-gen__numeral" aria-hidden="true">
                   {roman(g.gen)}
                 </span>
-                <span className="home-gen__name">
-                  <span className="home-gen__region">{region}</span>
-                  <span className="home-gen__sub">{g.name}</span>
+                <span className="dh-gen__region" aria-hidden="true">
+                  {region}
                 </span>
-                <Meter value={ratio(g.caught, g.slots)} tone={done ? 'gold' : 'accent'} className="home-gen__meter" />
-                <span className="home-gen__count">
-                  <b>{formatCount(g.caught)}</b> / {formatCount(g.slots)}
+                <span className="dh-bar" aria-hidden="true">
+                  <span className="dh-bar__fill" style={{ width: `${(ratio(g.caught, g.slots) * 100).toFixed(2)}%` }} />
                 </span>
-                <span className="home-gen__pct">{done ? <Icon name="check" size={16} /> : percent(g.caught, g.slots, 0)}</span>
+                <span className="dh-gen__count" aria-hidden="true">
+                  {formatCount(g.caught)} / {formatCount(g.slots)}
+                </span>
+                <span className="dh-gen__pct" aria-hidden="true">
+                  {done ? <Icon name="check" size={14} strokeWidth={2.4} /> : percent(g.caught, g.slots, 0)}
+                </span>
               </Link>
             </li>
           )
         })}
       </ol>
-    </Panel>
+    </HudSection>
   )
 }
 
@@ -63,7 +69,34 @@ export function GenerationPanel({ progress, className }: { progress: Progress; c
 const RECENT_SHOWN = 7
 const HIGHLIGHT_MS = 4200
 
-/** The newest entries. A catch logged a moment ago is ringed in gold and gets a burst of sparkles. */
+/** One catch in the feed: render, name, game and day, ball; opens the entry. */
+function FeedRow({ entry, highlight }: { entry: CatchEntry; highlight: boolean }) {
+  const dex = useDex()
+  const t = useT()
+  const view = describeEntry(dex, entry)
+  const game = view.game ? gameName(view.game.id) : t('components.game.unknown')
+  const ball = view.ball ? (ballName(view.ball.id) ?? view.ball.name) : undefined
+  return (
+    <button type="button" className={cx('dh-feed__row', entry.shiny && 'is-shiny', highlight && 'is-new')} aria-label={t('components.entry.open', { summary: entrySummary(dex, entry) })} onClick={() => void editEntry(entry.id)}>
+      <span className="dh-feed__art">
+        <Sprite path={view.sprite.path} size={44} resolution={96} />
+      </span>
+      <span className="dh-feed__text">
+        <span className="dh-feed__name">
+          {view.title}
+          {entry.shiny && <ShinyMark size={13} label={t('common.shiny')} />}
+        </span>
+        <span className="dh-feed__meta">
+          {game} · {formatDate(view.day)}
+        </span>
+      </span>
+      {view.ball && <BallIcon ball={view.ball} size={22} label={ball ?? ''} />}
+      <Icon name="chevron-right" size={14} className="dh-feed__go" />
+    </button>
+  )
+}
+
+/** The newest entries. A catch logged a moment ago is edged in gold and gets a burst of sparkles. */
 export function RecentPanel({ progress, className }: { progress: Progress; className?: string }) {
   const recent = progress.recent.slice(0, RECENT_SHOWN)
   const lastCapture = useUiStore((s) => s.lastCapture)
@@ -78,7 +111,7 @@ export function RecentPanel({ progress, className }: { progress: Progress; class
     const id = useUiStore.getState().consumeLastCapture()
     if (id === null) return
     setHighlight(id)
-    burst(listRef.current?.querySelector<HTMLElement>('.home-recent__item'), { x: 0.08, distance: 56, count: 12 })
+    burst(listRef.current?.querySelector<HTMLElement>('.dh-feed__item'), { x: 0.08, distance: 56, count: 12 })
   }, [lastCapture, newest])
 
   // Its own effect: taking the marker above re-runs that one, which must not cancel this timer.
@@ -89,20 +122,30 @@ export function RecentPanel({ progress, className }: { progress: Progress; class
   }, [highlight])
 
   return (
-    <Panel className={cx('home-recent', className)} title={t('home.recent.title')} eyebrow={t('home.entries', { count: progress.totals.entries })} actions={<MoreLink href={paths.journal()}>{t('home.recent.more')}</MoreLink>}>
-      <ul ref={listRef} className="home-recent__list">
+    <HudSection
+      id="dh-recent"
+      className={cx('dh-recent', className)}
+      title={t('home.recent.title')}
+      aside={
+        <>
+          <span className="dh-aside-dim">{t('home.entries', { count: progress.totals.entries })}</span>
+          <MoreLink href={paths.journal()}>{t('home.recent.more')}</MoreLink>
+        </>
+      }
+    >
+      <ul ref={listRef} className="dh-feed">
         {recent.map((entry) => (
-          <li key={entry.id} className="home-recent__item">
-            <EntryCard variant="compact" entry={entry} highlight={entry.id === highlight} onOpen={(e) => void editEntry(e.id)} />
+          <li key={entry.id} className="dh-feed__item">
+            <FeedRow entry={entry} highlight={entry.id === highlight} />
           </li>
         ))}
       </ul>
       {progress.totals.entries > recent.length && (
-        <Link href={paths.journal()} className="home-recent__all">
+        <Link href={paths.journal()} className="dh-feed__all">
           {t('home.recent.all', { count: progress.totals.entries })}
         </Link>
       )}
-    </Panel>
+    </HudSection>
   )
 }
 
@@ -122,7 +165,7 @@ export function GamesPanel({ progress, className }: { progress: Progress; classN
   const t = useT()
 
   return (
-    <Panel ref={ref} className={cx('home-games', className)} title={t('home.games.title')} eyebrow={games.length === 0 ? t('home.games.eyebrow.none') : t('home.games.eyebrow', { count: games.length, systems: t('home.games.systemCount', { count: systems.length }) })}>
+    <HudSection ref={ref} id="dh-games" className={cx('home-games', className)} title={t('home.games.title')} aside={<span className="dh-aside-dim">{games.length === 0 ? t('home.games.eyebrow.none') : t('home.games.eyebrow', { count: games.length, systems: t('home.games.systemCount', { count: systems.length }) })}</span>}>
       {games.length === 0 ? (
         <p className="home-note">{t('home.games.none')}</p>
       ) : (
@@ -199,7 +242,7 @@ export function GamesPanel({ progress, className }: { progress: Progress; classN
       {unknown > 0 && (
         <p className="home-note">{t('home.games.unknown', { count: unknown })}</p>
       )}
-    </Panel>
+    </HudSection>
   )
 }
 
@@ -215,7 +258,7 @@ export function ActivityPanel({ progress, className }: { progress: Progress; cla
   const t = useT()
 
   return (
-    <Panel ref={ref} className={cx('home-activity', className)} title={t('home.activity.title')} eyebrow={monthRangeText(months)}>
+    <HudSection ref={ref} id="dh-activity" className={cx('home-activity', className)} title={t('home.activity.title')} aside={<span className="dh-aside-dim">{monthRangeText(months)}</span>}>
       <ul className="home-streaks">
         <StatTile icon="flame" tone={streaks.current > 0 ? 'catch' : 'neutral'} label={t('home.activity.streak.current')} value={daysText(streaks.current)} note={streaks.caughtToday ? t('home.activity.streak.caughtToday') : streaks.current > 0 ? t('home.activity.streak.logToday') : t('home.activity.streak.starts')} />
         <StatTile icon="trophy" tone={streaks.longest > 0 && streaks.longest === streaks.current ? 'gold' : 'neutral'} label={t('home.activity.streak.best')} value={daysText(streaks.longest)} note={streaks.longest > 0 && streaks.longest === streaks.current ? t('home.activity.streak.stillGoing') : streaks.longestEnd ? t('home.activity.streak.ended', { date: formatDate(streaks.longestEnd) }) : undefined} />
@@ -247,7 +290,7 @@ export function ActivityPanel({ progress, className }: { progress: Progress; cla
         </ol>
         <figcaption className="home-timeline__caption">{summary}</figcaption>
       </figure>
-    </Panel>
+    </HudSection>
   )
 }
 
@@ -259,7 +302,7 @@ export function TypesPanel({ progress, className }: { progress: Progress; classN
   const types = useMemo(() => coveredTypes(progress.byType), [progress.byType])
   const t = useT()
   return (
-    <Panel ref={ref} className={cx('home-types', className)} title={t('home.types.title')} eyebrow={t('home.types.eyebrow', { count: types.length })}>
+    <HudSection ref={ref} id="dh-types" className={cx('home-types', className)} title={t('home.types.title')} aside={<span className="dh-aside-dim">{t('home.types.eyebrow', { count: types.length })}</span>}>
       <ul className="home-types__list" style={{ '--type-rows': Math.ceil(types.length / 2) } as CSSProperties}>
         {types.map((row) => {
           const name = typeName(row.type)
@@ -276,7 +319,7 @@ export function TypesPanel({ progress, className }: { progress: Progress; classN
         })}
       </ul>
       <p className="home-note home-types__note">{t('home.types.note')}</p>
-    </Panel>
+    </HudSection>
   )
 }
 
@@ -291,7 +334,7 @@ export function BallsPanel({ progress, className }: { progress: Progress; classN
   const t = useT()
 
   return (
-    <Panel className={cx('home-balls', className)} title={t('home.balls.title')} eyebrow={balls.length === 0 ? t('home.balls.eyebrow.none') : t('home.balls.eyebrow', { count: balls.length })}>
+    <HudSection id="dh-balls" className={cx('home-balls', className)} title={t('home.balls.title')} aside={<span className="dh-aside-dim">{balls.length === 0 ? t('home.balls.eyebrow.none') : t('home.balls.eyebrow', { count: balls.length })}</span>}>
       {favourite === undefined ? (
         <p className="home-note">{t('home.balls.none')}</p>
       ) : (
@@ -327,6 +370,6 @@ export function BallsPanel({ progress, className }: { progress: Progress; classN
       {noBall > 0 && favourite !== undefined && (
         <p className="home-note">{t('home.balls.noBall', { count: noBall })}</p>
       )}
-    </Panel>
+    </HudSection>
   )
 }

@@ -7,12 +7,11 @@ import CommandPalette from '@renderer/features/search/CommandPalette'
 import { useT } from '@renderer/i18n'
 import { pageEnter } from '@renderer/lib/anim'
 import { useUiStore } from '@renderer/store/ui'
-import { Backdrop } from './Backdrop'
 import { NavRail } from './NavRail'
 import { navigate, navigationType, paths } from './router'
 import { matchRoute, ROUTES } from './routes'
 import { TopBar } from './TopBar'
-import './AppShell.css'
+import './Frame.css'
 
 function NotFound() {
   const t = useT()
@@ -37,10 +36,10 @@ function NotFound() {
 const scrollMemory = new Map<string, number>()
 
 /**
- * The application frame: navigation rail, title bar, the scrolling main region with the routed
- * page, and the app-wide hosts (entry editor, achievement watcher, command palette). The toasts
- * and the update windows are mounted one level up, by `App`: they also have to work when this
- * frame cannot be shown.
+ * The Smart Dex frame: the top bar and the rail on the shell, and the holo screen with the
+ * scrolling main region and the routed page in it; plus the app-wide hosts (entry editor,
+ * achievement watcher, command palette). The toasts, the update windows and the window buttons
+ * are mounted one level up, by `App`: they also have to work when this frame cannot be shown.
  */
 export function AppShell() {
   const t = useT()
@@ -102,35 +101,38 @@ export function AppShell() {
   }, [])
 
   return (
-    <div className="shell">
-      <Backdrop />
+    <div className="shell frame">
       <a href="#main" className="shell-skip" onClick={(e) => (e.preventDefault(), document.getElementById('main')?.focus())}>
         {t('shell.skipToContent')}
       </a>
-      <NavRail />
       <TopBar />
-      <ScrollArea className="shell-main" scrollRef={mainRef}>
-        <main id="main" tabIndex={-1} className="shell-main__content">
-          <div ref={outletRef} className="shell-outlet" data-route={routeId}>
-            <ErrorBoundary resetKeys={[path]} title={t('shell.pageError')}>
-              <Suspense
-                fallback={
-                  <div className="shell-suspense">
-                    <Spinner size={22} />
-                  </div>
-                }
-              >
-                <Switch>
-                  {ROUTES.map((r) => (
-                    <Route key={r.id} path={r.path} component={r.component} />
-                  ))}
-                  <Route component={NotFound} />
-                </Switch>
-              </Suspense>
-            </ErrorBoundary>
-          </div>
-        </main>
-      </ScrollArea>
+      <NavRail />
+      <div className="frame-screen" data-route={routeId}>
+        <ScrollArea className="shell-main" scrollRef={mainRef}>
+          <main id="main" tabIndex={-1} className="shell-main__content">
+            <div ref={outletRef} className="shell-outlet" data-route={routeId}>
+              <ErrorBoundary resetKeys={[path]} title={t('shell.pageError')}>
+                <Suspense
+                  fallback={
+                    <div className="shell-suspense">
+                      <Spinner size={22} />
+                    </div>
+                  }
+                >
+                  <Switch>
+                    {ROUTES.map((r) => (
+                      <Route key={r.id} path={r.path} component={r.component} />
+                    ))}
+                    <Route component={NotFound} />
+                  </Switch>
+                </Suspense>
+              </ErrorBoundary>
+            </div>
+          </main>
+        </ScrollArea>
+        {/* The slow scan line of the holo screen, over everything on it; gone with reduced motion. */}
+        <span className="frame-screen__scan" aria-hidden="true" />
+      </div>
 
       <ErrorBoundary fallback={() => null}>
         <EntryEditorHost />
