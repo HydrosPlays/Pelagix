@@ -7,7 +7,6 @@ import type { Messages } from '../types'
 const messages = {
   // ---- Top of the page.
   'nav.label': 'Pokédex navigation',
-  'nav.back': 'Pokédex',
   // {number} is written like #0025.
   'nav.previous': 'Previous: {number} {name}',
   'nav.next': 'Next: {number} {name}',

@@ -2,7 +2,6 @@ import type { Translation } from '../en'
 
 const messages: Translation<'species'> = {
   'nav.label': '도감 탐색',
-  'nav.back': '포켓몬 도감',
   'nav.previous': '이전: {number} {name}',
   'nav.next': '다음: {number} {name}',
   'unknown.title': '그 번호의 포켓몬이 없습니다',

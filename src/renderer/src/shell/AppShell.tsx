@@ -9,7 +9,7 @@ import { pageEnter } from '@renderer/lib/anim'
 import { useUiStore } from '@renderer/store/ui'
 import { NavRail } from './NavRail'
 import { navigate, navigationType, paths } from './router'
-import { matchRoute, ROUTES } from './routes'
+import { matchRoute, ROUTES, type RouteId } from './routes'
 import { TopBar } from './TopBar'
 import './Frame.css'
 
@@ -34,6 +34,12 @@ function NotFound() {
 
 /** Scroll positions of the main region per location, so Back returns to where the user was. */
 const scrollMemory = new Map<string, number>()
+
+/**
+ * Pages that open where the user left them however they are reached, the nav rail included (until
+ * the app closes): long grids worked through a box at a time. Their selected slot is kept too.
+ */
+const KEEPS_PLACE: ReadonlySet<RouteId> = new Set<RouteId>(['living', 'homedex'])
 
 /**
  * The Smart Dex frame: the top bar and the rail on the shell, and the holo screen with the
@@ -72,7 +78,10 @@ export function AppShell() {
     // A language switch mounts the shell afresh on the page it was on: stay where the user was.
     const remounted = firstLayout.current && scrollMemory.has(keyRef.current)
     firstLayout.current = false
-    const target = navigationType() === 'pop' || remounted ? (scrollMemory.get(keyRef.current) ?? 0) : 0
+    const id = matchRoute(path)?.id ?? 'home'
+    // After a catch the Living Dex brings the caught slot into view itself, to celebrate it: no place to keep then.
+    const keepsPlace = KEEPS_PLACE.has(id) && !(id === 'living' && useUiStore.getState().lastCapture !== null)
+    const target = navigationType() === 'pop' || remounted || keepsPlace ? (scrollMemory.get(keyRef.current) ?? 0) : 0
     main.scrollTop = target
     if (target === 0) return
     // Virtualised pages reach their full height a frame or two after mounting.

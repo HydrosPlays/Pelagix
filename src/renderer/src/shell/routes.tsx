@@ -1,6 +1,5 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 import type { IconName } from '@renderer/components/ui'
-import { t, type MessageKey } from '@renderer/i18n'
 import AchievementsPage from '@renderer/features/achievements/AchievementsPage'
 import HomePage from '@renderer/features/home/HomePage'
 import HomeDexPage from '@renderer/features/homedex/HomeDexPage'
@@ -9,9 +8,10 @@ import LivingDexPage from '@renderer/features/living/LivingDexPage'
 import PokedexPage from '@renderer/features/pokedex/PokedexPage'
 import SettingsPage from '@renderer/features/settings/SettingsPage'
 import SpeciesPage from '@renderer/features/species/SpeciesPage'
+import { routeIdOfPath, routeTitle, type RouteId } from './route-names'
 import { paths } from './router'
 
-export type RouteId = 'home' | 'dex' | 'species' | 'living' | 'homedex' | 'journal' | 'achievements' | 'settings' | 'kit'
+export { routeIdOfPath, routeTitle, type RouteId }
 
 export interface RouteDef {
   id: RouteId
@@ -28,27 +28,6 @@ export interface RouteDef {
 
 // The component gallery only exists in development builds.
 const KitPage = import.meta.env.DEV ? lazy(() => import('@renderer/features/kit/KitPage')) : null
-
-const ROUTE_TITLES: Readonly<Record<RouteId, MessageKey>> = {
-  home: 'shell.route.home',
-  dex: 'shell.route.dex',
-  species: 'shell.route.species',
-  living: 'shell.route.living',
-  homedex: 'shell.route.homedex',
-  journal: 'shell.route.journal',
-  achievements: 'shell.route.achievements',
-  settings: 'shell.route.settings',
-  kit: 'shell.route.kit'
-}
-
-/**
- * The name of a route in the active language. The tables below are built once, at module top
- * level, where no text may be resolved (it would stay English for good): so `title` and `label`
- * are getters that look the text up each time they are read.
- */
-export function routeTitle(id: RouteId): string {
-  return t(ROUTE_TITLES[id])
-}
 
 const route = (def: Omit<RouteDef, 'title'>): RouteDef => ({
   ...def,
@@ -98,9 +77,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
 
 /** The route a path belongs to, or null for an unknown path. */
 export function matchRoute(path: string): RouteDef | null {
-  const segments = path.split('/').filter(Boolean)
-  if (segments.length === 0) return ROUTE_BY_ID.get('home') ?? null
-  if (segments[0] === 'dex') return segments.length === 1 ? (ROUTE_BY_ID.get('dex') ?? null) : segments.length === 2 ? (ROUTE_BY_ID.get('species') ?? null) : null
-  if (segments.length !== 1) return null
-  return ROUTES.find((r) => r.path === `/${segments[0]}`) ?? null
+  const id = routeIdOfPath(path)
+  return id === null ? null : (ROUTE_BY_ID.get(id) ?? null)
 }

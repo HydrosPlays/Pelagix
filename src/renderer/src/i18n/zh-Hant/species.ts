@@ -2,7 +2,6 @@ import type { Translation } from '../en'
 
 const messages: Translation<'species'> = {
   'nav.label': '圖鑑導覽',
-  'nav.back': '寶可夢圖鑑',
   'nav.previous': '上一隻：{number} {name}',
   'nav.next': '下一隻：{number} {name}',
   'unknown.title': '沒有這個編號的寶可夢',

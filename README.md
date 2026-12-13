@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <sub>Windows 10 and 11 · version 1.0.0 · GPL-3.0 · an unofficial fan project</sub>
+  <sub>Windows 10 and 11 · version 1.0.1 · GPL-3.0 · an unofficial fan project</sub>
 </p>
 
 > **1.0.0 is a rebuild.** Pelagix now runs on [Tauri](https://tauri.app/) (a Rust core and the
@@ -176,6 +176,9 @@ still need* switched on.
 
 Every Pokémon has a page with:
 
+- a **Back** button named after the page you came from (the Pokédex, the Living Dex, the HOME
+  Dex, the Journal and so on), from 1.0.1. It takes you back to that page as you left it, even
+  after you have stepped on to other Pokémon from here;
 - its Pokémon HOME render, with **Shiny**, **Female** and **Gigantamax** toggles where those
   renders exist, and a sweet picker for Alcremie;
 - its number, generation, category, types, Pokédex text, height, weight, gender ratio and
@@ -275,6 +278,9 @@ An entry records:
 - Click a slot to select it. The panel beside the boxes shows its render, its types and its first
   entry, with **Where to find it** and **Log this Pokémon**, already set to the slot's form and
   gender. Its entries button opens the slot's drawer with every entry in that slot.
+- **Keeps its place**, from 1.0.1: leave the Living Dex and come back, from the rail or with Back on
+  a Pokémon's page, and it is scrolled where you left it with the same slot selected, until you
+  close Pelagix. A catch you have just logged still takes you to its slot.
 - The whole grid is one keyboard stop: arrow keys move between slots, `Home` and `End` along a
   row, `Ctrl+Home` and `Ctrl+End` to the first and last slot.
 
@@ -296,6 +302,7 @@ and boxes of 30 as the Living Dex, and follows the same rules and the same Shiny
   undone straight afterwards. If several of
   your entries fill the slot, a list opens and you choose which one went to HOME.
 - **Mark box** marks every caught Pokémon of a box at once, and can be undone straight afterwards.
+- Like the Living Dex, it **keeps its place** from 1.0.1: coming back finds it where you left it.
 - The mark belongs to the entry. From 0.10.0 it is the entry's **Storage location** set to
   Pokémon HOME: marking a Pokémon moves it to HOME from wherever it was stored (Pokémon Bank, a
   game), and Undo puts the old location back. Entries in HOME carry a small HOME icon on their
@@ -671,23 +678,23 @@ Things to know before the first run:
 
 ### Moving from 0.x
 
-**Installed copies (0.2.0 or newer)** offer 1.0.0 like any other update: **Download and install**,
-then **Restart and update**. Pelagix closes, 1.0.0 installs in the background and opens by itself.
-You can also download `Pelagix-1.0.0-setup.exe` from the
+**Installed copies (0.2.0 or newer)** offer the newest version like any other update: **Download and
+install**, then **Restart and update**. Pelagix closes, the new version installs in the background
+and opens by itself. You can also download `Pelagix-<version>-setup.exe` from the
 [Releases page](https://github.com/HydrosPlays/Pelagix/releases) and run it; that is the way for
 0.1.0, which has no updater. Either way:
 
-- **Your collection comes with you.** 1.0.0 reads the same save in `%APPDATA%\Pelagix`, so every
+- **Your collection comes with you.** 1.x reads the same save in `%APPDATA%\Pelagix`, so every
   entry, setting and achievement is there on the first start.
 - **The old version is removed for you.** The installer closes a running 0.x copy (asking first
   when you run the setup yourself), uninstalls it, and deletes its update cache
-  (`%LOCALAPPDATA%\pelagix-updater`; 1.0.0 removes the last of it after its first start). Your save
+  (`%LOCALAPPDATA%\pelagix-updater`; 1.x removes the last of it after its first start). Your save
   is not touched; the installer even keeps a copy while the old version is removed and puts it
   back should it go missing.
 - **The install folder changes** from `%LOCALAPPDATA%\Programs\Pelagix` to `%LOCALAPPDATA%\Pelagix`.
   Shortcuts are recreated.
-- **Portable users** are told about 1.0.0 as before, and replace the old exe with
-  `Pelagix-1.0.0-portable.exe`. The data folder is the same.
+- **Portable users** are told about the new version as before, and replace the old exe with
+  `Pelagix-<version>-portable.exe`. The data folder is the same.
 
 The Electron source of 0.11.0 stays on the branch
 [`pelagix-v0.11.0-electron`](https://github.com/HydrosPlays/Pelagix/tree/pelagix-v0.11.0-electron).

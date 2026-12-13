@@ -2,7 +2,6 @@ import type { Translation } from '../en'
 
 const messages: Translation<'species'> = {
   'nav.label': 'ポケモン図鑑のナビゲーション',
-  'nav.back': 'ポケモン図鑑',
   'nav.previous': '前へ：{number} {name}',
   'nav.next': '次へ：{number} {name}',
   'unknown.title': 'その番号のポケモンはいません',

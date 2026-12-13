@@ -2,7 +2,6 @@ import type { Translation } from '../en'
 
 const messages: Translation<'species'> = {
   'nav.label': 'Navigazione del Pokédex',
-  'nav.back': 'Pokédex',
   'nav.previous': 'Precedente: {number} {name}',
   'nav.next': 'Successivo: {number} {name}',
   'unknown.title': 'Nessun Pokémon con questo numero',

@@ -11,12 +11,14 @@ import { flavorText, formFullName, formLabel, speciesGenus, speciesName } from '
 import { motionOK } from '@renderer/lib/anim'
 import { useDex, type Dex } from '@renderer/lib/data'
 import { dexNo, percent as percentOf } from '@renderer/lib/format'
+import { routeTitle } from '@renderer/shell/route-names'
 import { navigate, paths } from '@renderer/shell/router'
 import { useEntriesForSpecies } from '@renderer/store/save'
 import { useUiStore } from '@renderer/store/ui'
 import { FamilyTree } from './FamilyTree'
 import { FormPicker } from './FormPicker'
 import { useSpeciesDetailRetry, type DetailState } from './hooks'
+import { findOrigin, NO_ORIGIN, type Origin } from './origin'
 import { genderSplit, heightParts, manualPreset, regionalNumbers, tagLabel, weightParts, type Measure, type ViewChoices } from './sources'
 import { SpeciesEntries } from './SpeciesEntries'
 import { SpeciesHero, type Celebration, type HeroView } from './SpeciesHero'
@@ -51,31 +53,26 @@ interface NavigationLike {
 }
 
 /**
- * Back to the Pokédex the way the browser's Back button would: to the history entry of the grid,
- * so its filters and scroll position are as they were. Falls back to opening the Pokédex afresh
- * when the user did not come from it.
+ * The page Back leads to: the one this run of Pokémon pages was opened from (see findOrigin), or
+ * the Pokédex, opened afresh, when there is none.
  */
-function backToDex(): void {
+function readOrigin(): Origin {
   const navigation = (window as unknown as { navigation?: NavigationLike }).navigation
   try {
     const entries = navigation?.entries?.() ?? []
     const at = navigation?.currentEntry?.index
-    if (entries.length > 0 && typeof at === 'number') {
-      for (let i = at - 1; i >= 0; i--) {
-        const hash = new URL(entries[i]?.url ?? '', window.location.href).hash.replace(/^#\/?/, '')
-        if (hash.split('?')[0] === 'dex') {
-          window.history.go(i - at)
-          return
-        }
-      }
-      navigate(paths.dex())
-      return
-    }
+    if (entries.length > 0 && typeof at === 'number') return findOrigin(entries.map((entry) => entry.url ?? ''), at) ?? NO_ORIGIN
   } catch {
     // No Navigation API here (or it refused): use the remembered depth instead.
   }
+  // Without the Navigation API the list behind the Pokémon pages cannot be named: it was the Pokédex before 1.0.1.
   const steps = currentDepth() + 1
-  if (window.history.length > steps) window.history.go(-steps)
+  return window.history.length > steps ? { route: 'dex', steps: -steps } : NO_ORIGIN
+}
+
+/** Back the way the browser's Back button would, so that page's scroll position, selection and filters are as they were. */
+function goBackTo(origin: Origin): void {
+  if (origin.steps < 0) window.history.go(origin.steps)
   else navigate(paths.dex())
 }
 
@@ -257,6 +254,8 @@ function UnknownSpecies({ id }: { id: string | undefined }) {
 function SpeciesView({ dex, species }: { dex: Dex; species: SpeciesSummary }) {
   const t = useT()
   const search = useSearch()
+  // Read on every render: each navigation that could change where Back leads also changes the location this page renders.
+  const origin = readOrigin()
   const scroller = useScrollParent()
   const whereRef = useRef<HTMLHeadingElement>(null)
 
@@ -379,9 +378,9 @@ function SpeciesView({ dex, species }: { dex: Dex; species: SpeciesSummary }) {
   return (
     <div className="page sp">
       <nav className="sp-nav" aria-label={t('species.nav.label')}>
-        <button type="button" className="sp-back" onClick={backToDex}>
+        <button type="button" className="sp-back" onClick={() => goBackTo(readOrigin())}>
           <Icon name="arrow-left" size={15} />
-          <span>{t('species.nav.back')}</span>
+          <span>{routeTitle(origin.route)}</span>
         </button>
         <div className="sp-nav__neighbours">
           <Neighbour species={previous} direction="prev" />

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { paths } from './router'
-import { matchRoute, NAV_ITEMS, ROUTE_BY_ID, ROUTES } from './routes'
+import { matchRoute, NAV_ITEMS, ROUTE_BY_ID, routeIdOfPath, ROUTES } from './routes'
 
 describe('routes', () => {
   it('lists the HOME Dex right under the Living Dex in the navigation', () => {
@@ -14,6 +14,15 @@ describe('routes', () => {
       expect(matchRoute(item.href)?.id).toBe(item.id)
     }
     expect(new Set(ROUTES.map((r) => r.path)).size).toBe(ROUTES.length)
+  })
+
+  it('knows the route of every path without the route table (routeIdOfPath)', () => {
+    for (const r of ROUTES) expect(routeIdOfPath(r.path.replace(':id', '25'))).toBe(r.id)
+    expect(routeIdOfPath('/dex/25')).toBe('species')
+    expect(routeIdOfPath('/dex/25/more')).toBeNull()
+    expect(routeIdOfPath('/home-dex/extra')).toBeNull()
+    expect(routeIdOfPath('/hasOwnProperty')).toBeNull()
+    expect(routeIdOfPath('')).toBe('home')
   })
 
   it('routes /home-dex to the HOME Dex page', () => {
