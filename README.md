@@ -1,8 +1,4 @@
 <p align="center">
-  <img src="logo.png" alt="Pelagix logo" width="340">
-</p>
-
-<p align="center">
   <b>Pelagix is a desktop Living Dex tracker for the Pokémon games.</b><br>
   Find a Pokémon, see every game and place it can be obtained, and log each one you catch.
 </p>
